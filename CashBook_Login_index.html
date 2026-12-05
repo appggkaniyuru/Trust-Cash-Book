@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trust Cash Book Login</title>
+  <style>
+    :root {
+      --primary: #174ea6;
+      --primary-dark: #123d83;
+      --page: #f3f6fb;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #d8e0ec;
+      --danger: #b42318;
+      --success: #067647;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: linear-gradient(145deg, #eaf1fb, var(--page));
+      color: var(--text);
+      font-family: "Noto Sans Kannada", "Nirmala UI", Arial, sans-serif;
+    }
+    .login-card {
+      width: min(100%, 420px);
+      background: #fff;
+      border: 1px solid #e5eaf2;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 14px 40px rgba(25, 50, 90, .11);
+    }
+    .brand { text-align: center; margin-bottom: 26px; }
+    .brand-mark {
+      width: 58px; height: 58px; margin: 0 auto 12px;
+      display: grid; place-items: center; border-radius: 16px;
+      background: #eaf1ff; color: var(--primary); font-size: 29px;
+    }
+    h1 { margin: 0; font-size: 25px; font-weight: 700; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .field { margin: 18px 0; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+    input {
+      width: 100%; height: 48px; padding: 0 13px;
+      border: 1px solid var(--border); border-radius: 9px;
+      font: inherit; font-size: 15px; outline: none;
+      background: #fff; color: var(--text);
+    }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23,78,166,.12); }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 48px; }
+    .toggle {
+      position: absolute; right: 5px; top: 5px; height: 38px; width: 38px;
+      border: 0; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 18px;
+    }
+    .login-btn {
+      width: 100%; height: 48px; margin-top: 8px;
+      border: 0; border-radius: 9px; background: var(--primary);
+      color: white; font: inherit; font-size: 16px; font-weight: 700;
+      cursor: pointer;
+    }
+    .login-btn:hover { background: var(--primary-dark); }
+    .login-btn:disabled { opacity: .65; cursor: wait; }
+    .message {
+      display: none; margin-top: 16px; padding: 11px 12px;
+      border-radius: 8px; font-size: 13px; line-height: 1.5;
+    }
+    .message.error { display: block; color: var(--danger); background: #fef3f2; }
+    .message.ok { display: block; color: var(--success); background: #ecfdf3; }
+    .footnote { margin: 20px 0 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    @media (max-width: 480px) { .login-card { padding: 25px 20px; } }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">▤</div>
+      <h1>Cash Book Login</h1>
+      <p class="subtitle">Trust Cash Book Web Application</p>
+    </header>
+
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="gmailId">Gmail ID</label>
+        <input id="gmailId" name="username" type="email"
+          placeholder="example@gmail.com" autocomplete="username"
+          required maxlength="254">
+      </div>
+
+      <div class="field">
+        <label for="cashPassword">Cash Book Password</label>
+        <div class="password-wrap">
+          <input id="cashPassword" name="password" type="password"
+            placeholder="Cash Book Password" autocomplete="current-password"
+            required maxlength="256">
+          <button class="toggle" id="togglePassword" type="button"
+            aria-label="Password ತೋರಿಸಿ" title="Password ತೋರಿಸಿ">◉</button>
+        </div>
+      </div>
+
+      <button class="login-btn" id="loginButton" type="submit">Login</button>
+      <div id="message" class="message" role="alert" aria-live="polite"></div>
+    </form>
+
+    <p class="footnote">
+      ನೋಂದಾಯಿತ Gmail ID ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
+      <br>Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const gmailInput = document.getElementById("gmailId");
+    const passwordInput = document.getElementById("cashPassword");
+    const loginButton = document.getElementById("loginButton");
+    const messageBox = document.getElementById("message");
+
+    document.getElementById("togglePassword").addEventListener("click", () => {
+      const show = passwordInput.type === "password";
+      passwordInput.type = show ? "text" : "password";
+      document.getElementById("togglePassword").setAttribute(
+        "aria-label", show ? "Password ಮರೆಮಾಡಿ" : "Password ತೋರಿಸಿ"
+      );
+    });
+
+    function showMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = "message " + type;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      messageBox.className = "message";
+      const gmail = gmailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      if (!gmail || !password) {
+        showMessage("Gmail ID ಮತ್ತು Cash Book Password ನಮೂದಿಸಿ.", "error");
+        return;
+      }
+
+      if (!window.google || !google.script || !google.script.run) {
+        showMessage(
+          "ಈ Login ಪುಟವನ್ನು Google Apps Script Web App ಮೂಲಕ ತೆರೆಯಬೇಕು. GitHub Pages‌ನಿಂದ ನೇರವಾಗಿ Login API ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+          "error"
+        );
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...";
+
+      google.script.run
+        .withSuccessHandler((result) => {
+          loginButton.disabled = false;
+          loginButton.textContent = "Login";
+
+          if (!result || !result.ok) {
+            showMessage(result && result.message ? result.message : "Login ವಿಫಲವಾಗಿದೆ.", "error");
+            return;
+          }
+
+          // Store only the short-lived session token for this browser tab.
+          sessionStorage.setItem("cashBookSessionToken", result.token);
+          sessionStorage.setItem("cashBookGmailId", result.gmailId);
+          showMessage("Login ಯಶಸ್ವಿಯಾಗಿದೆ. ಮುಂದಿನ Main Menu ಹಂತವನ್ನು ಸಂಪರ್ಕಿಸಬೇಕು.", "ok");
+          passwordInput.value = "";
+        })
+        .withFailureHandler((error) => {
+          loginButton.disabled = false;
+          loginButton.textContent = "Login";
+          showMessage(error && error.message ? error.message : "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", "error");
+        })
+        .loginCashBook(gmail, password);
+    });
+  </script>
+</body>
+</html>
