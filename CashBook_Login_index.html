@@ -111,6 +111,34 @@
       ನೋಂದಾಯಿತ Gmail ID ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
       <br>Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
     </p>
+    <p style="text-align:center;margin:16px 0 0">
+      <button type="button" id="showCreate" style="border:0;background:none;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
+        ಮೊದಲ ಬಾರಿ Password ರಚಿಸಿ
+      </button>
+    </p>
+
+    <section id="createPanel" hidden style="margin-top:18px;border-top:1px solid #e5eaf2;padding-top:18px">
+      <h2 style="font-size:18px;text-align:center;margin:0 0 16px">Create Cash Book Password</h2>
+      <div class="field">
+        <label for="createGmail">Gmail ID</label>
+        <input id="createGmail" type="email" placeholder="example@gmail.com" maxlength="254">
+      </div>
+      <div class="field">
+        <label for="activationCode">Activation Code</label>
+        <input id="activationCode" type="password" placeholder="Activation Code" maxlength="100">
+      </div>
+      <div class="field">
+        <label for="newPassword">New Cash Book Password</label>
+        <input id="newPassword" type="password" placeholder="ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು" maxlength="256">
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm Cash Book Password</label>
+        <input id="confirmPassword" type="password" placeholder="Password ಮತ್ತೆ ನಮೂದಿಸಿ" maxlength="256">
+      </div>
+      <button class="login-btn" id="savePasswordButton" type="button">Save Password</button>
+      <button type="button" id="backToLogin" style="width:100%;margin-top:10px;padding:10px;border:0;background:transparent;color:#174ea6;cursor:pointer">Login‌ಗೆ ಹಿಂತಿರುಗಿ</button>
+      <div id="createMessage" class="message" role="alert" aria-live="polite"></div>
+    </section>
   </main>
 
   <script>
@@ -132,6 +160,59 @@
       messageBox.textContent = text;
       messageBox.className = "message " + type;
     }
+
+    const createPanel = document.getElementById("createPanel");
+    const createMessage = document.getElementById("createMessage");
+    document.getElementById("showCreate").addEventListener("click", () => {
+      createPanel.hidden = false;
+      form.hidden = true;
+      document.querySelector(".footnote").hidden = true;
+      document.getElementById("createGmail").value = gmailInput.value.trim().toLowerCase();
+    });
+    document.getElementById("backToLogin").addEventListener("click", () => {
+      createPanel.hidden = true;
+      form.hidden = false;
+      document.querySelector(".footnote").hidden = false;
+      createMessage.className = "message";
+    });
+    document.getElementById("savePasswordButton").addEventListener("click", () => {
+      const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
+      const activation = document.getElementById("activationCode").value;
+      const p1 = document.getElementById("newPassword").value;
+      const p2 = document.getElementById("confirmPassword").value;
+      if (!gmail || !activation || !p1 || !p2) {
+        createMessage.textContent = "ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.";
+        createMessage.className = "message error"; return;
+      }
+      if (p1.length < 10) {
+        createMessage.textContent = "Password ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳಿರಬೇಕು.";
+        createMessage.className = "message error"; return;
+      }
+      if (p1 !== p2) {
+        createMessage.textContent = "ಎರಡು Passwordಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.";
+        createMessage.className = "message error"; return;
+      }
+      if (!window.google || !google.script || !google.script.run) {
+        createMessage.textContent = "Password ರಚಿಸಲು ಈ ಪುಟವನ್ನು Apps Script Web App ಮೂಲಕ ತೆರೆಯಬೇಕು. GitHub API ಸಂಪರ್ಕ ಇನ್ನೂ ಜೋಡಿಸಬೇಕಿದೆ.";
+        createMessage.className = "message error"; return;
+      }
+      const btn = document.getElementById("savePasswordButton");
+      btn.disabled = true; btn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
+      google.script.run.withSuccessHandler(result => {
+        btn.disabled = false; btn.textContent = "Save Password";
+        createMessage.textContent = result && result.message ? result.message : "ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಗಿದೆ.";
+        createMessage.className = "message " + (result && result.ok ? "ok" : "error");
+        if (result && result.ok) {
+          document.getElementById("activationCode").value = "";
+          document.getElementById("newPassword").value = "";
+          document.getElementById("confirmPassword").value = "";
+        }
+      }).withFailureHandler(err => {
+        btn.disabled = false; btn.textContent = "Save Password";
+        createMessage.textContent = err && err.message ? err.message : "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.";
+        createMessage.className = "message error";
+      }).createCashBookPassword(gmail, activation, p1);
+    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
