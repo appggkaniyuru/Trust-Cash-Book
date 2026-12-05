@@ -125,7 +125,10 @@
       </div>
       <div class="field">
         <label for="activationCode">Activation Code</label>
-        <input id="activationCode" type="password" placeholder="Activation Code" maxlength="100">
+        <input id="activationCode" type="text" placeholder="Email ಮೂಲಕ ಬಂದ Code ನಮೂದಿಸಿ" maxlength="32" autocomplete="one-time-code">
+        <button type="button" id="sendActivationButton" style="margin-top:8px;width:100%;padding:10px;border:1px solid #174ea6;border-radius:8px;background:#fff;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
+          ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ
+        </button>
       </div>
       <div class="field">
         <label for="newPassword">New Cash Book Password</label>
@@ -175,6 +178,29 @@
       document.querySelector(".footnote").hidden = false;
       createMessage.className = "message";
     });
+    document.getElementById("sendActivationButton").addEventListener("click", () => {
+      const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
+      if (!gmail) {
+        createMessage.textContent = "ಮೊದಲು Gmail ID ನಮೂದಿಸಿ.";
+        createMessage.className = "message error"; return;
+      }
+      if (!window.google || !google.script || !google.script.run) {
+        createMessage.textContent = "Activation Code ಕಳುಹಿಸಲು Apps Script Web App ಸಂಪರ್ಕ ಅಗತ್ಯ.";
+        createMessage.className = "message error"; return;
+      }
+      const sendBtn = document.getElementById("sendActivationButton");
+      sendBtn.disabled = true; sendBtn.textContent = "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...";
+      google.script.run.withSuccessHandler(result => {
+        sendBtn.disabled = false; sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
+        createMessage.textContent = result && result.message ? result.message : "Code ಕಳುಹಿಸುವಲ್ಲಿ ಸಮಸ್ಯೆ.";
+        createMessage.className = "message " + (result && result.ok ? "ok" : "error");
+      }).withFailureHandler(err => {
+        sendBtn.disabled = false; sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
+        createMessage.textContent = err && err.message ? err.message : "Email ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.";
+        createMessage.className = "message error";
+      }).sendActivationCode(gmail);
+    });
+
     document.getElementById("savePasswordButton").addEventListener("click", () => {
       const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
       const activation = document.getElementById("activationCode").value;
