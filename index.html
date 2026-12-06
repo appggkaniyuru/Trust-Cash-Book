@@ -118,7 +118,9 @@
       margin:0 0 10px; font-size:14px; color:#17456e;
     }
     #ledgerPanel .ledger-fields {
-      display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px;
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:9px;
       align-items:start;
     }
     #ledgerPanel .ledger-field { min-width:0; }
@@ -305,7 +307,7 @@
     <h3>Ledger Details</h3>
     <form id="ledgerForm">
       <input type="hidden" id="editLedgerID" value="">
-      <div class="ledger-fields>
+      <div class="ledger-fields">
         <div class="ledger-field">
           <label for="ledgerName">Ledger Name *</label>
           <input id="ledgerName" type="text" required maxlength="150"
@@ -558,6 +560,10 @@
     }
     function setAppMessage(id, text, ok) {
       const el = document.getElementById(id);
+      if (!el) {
+        console.error("Message element not found:", id);
+        return;
+      }
       el.textContent = text || "";
       el.className = "app-message " + (ok ? "ok" : "error");
     }
@@ -656,8 +662,11 @@ document.getElementById("ledgerClearButton").addEventListener("click", () => {
   document.getElementById("openingBalance").value = "0";
   document.getElementById("openingDrCr").value = "Dr";
   document.getElementById("ledgerActive").checked = true;
-  document.getElementById("ledgerFormMessage").textContent = "ಹೊಸ Ledger ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ Save ಮಾಡಿ.";
-  document.getElementById("ledgerFormMessage").className = "app-message";
+  const ledgerFormMessage = document.getElementById("ledgerFormMessage");
+  if (ledgerFormMessage) {
+    ledgerFormMessage.textContent = "ಹೊಸ Ledger ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ Save ಮಾಡಿ.";
+    ledgerFormMessage.className = "app-message";
+  }
 });
 
 // Data Management back button (bind only if present).
@@ -803,6 +812,10 @@ document.getElementById("ledgerForm").addEventListener("submit", async function(
 
   const btn = this.querySelector('button[type="submit"]');
   const status = document.getElementById("ledgerFormMessage");
+  if (!status) {
+    alert("Ledger Form Message element ಕಂಡುಬಂದಿಲ್ಲ. index.html ಸರಿಯಾಗಿ ಪ್ರಕಟವಾಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ.");
+    return;
+  }
 
   const data = {
     LedgerName: document.getElementById("ledgerName").value.trim(),
@@ -888,8 +901,10 @@ document.getElementById("ledgerTableBody").addEventListener("click", async funct
       document.querySelector('#ledgerForm button[type="submit"]').textContent = "Update Ledger";
 
       const formMessage = document.getElementById("ledgerFormMessage");
-      formMessage.textContent = "Ledger ID " + item.LedgerID + " ಬದಲಾವಣೆ ಮಾಡಿ Update Ledger ಒತ್ತಿ.";
-      formMessage.className = "app-message ok";
+      if (formMessage) {
+        formMessage.textContent = "Ledger ID " + item.LedgerID + " ಬದಲಾವಣೆ ಮಾಡಿ Update Ledger ಒತ್ತಿ.";
+        formMessage.className = "app-message ok";
+      }
       document.getElementById("ledgerForm").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
