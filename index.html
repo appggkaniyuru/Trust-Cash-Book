@@ -590,6 +590,54 @@ document.getElementById("ledgerClearButton").addEventListener("click", () => {
       } catch (_) { /* user can login again */ }
     })();
 
+document.getElementById("ledgerForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const btn = this.querySelector('button[type="submit"]');
+  const status = document.getElementById("ledgerFormMessage");
+
+  const data = {
+    LedgerName: document.getElementById("ledgerName").value.trim(),
+    LedgerType: document.getElementById("ledgerType").value,
+    BankAccountNo: document.getElementById("bankAccountNo").value.trim(),
+    OpeningBalance: Number(document.getElementById("openingBalance").value || 0),
+    DrCr: document.getElementById("openingDrCr").value,
+    IsActive: document.getElementById("ledgerActive").checked
+  };
+
+  if (!data.LedgerName || !data.LedgerType) {
+    status.textContent = "Ledger Name ಮತ್ತು Ledger Type ಕಡ್ಡಾಯ.";
+    status.className = "app-message error";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+
+  try {
+    const result = await apiWithSession("saveLedger", { data });
+
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "Ledger Save ಆಗಲಿಲ್ಲ.");
+    }
+
+    status.textContent = result.message + " Ledger ID: " + result.LedgerID;
+    status.className = "app-message ok";
+
+    this.reset();
+    document.getElementById("openingBalance").value = "0";
+    document.getElementById("openingDrCr").value = "Dr";
+    document.getElementById("ledgerActive").checked = true;
+
+  } catch (err) {
+    status.textContent = "Save ಆಗಲಿಲ್ಲ: " + err.message;
+    status.className = "app-message error";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save Ledger";
+  }
+});
+
   </script>
 </body>
 </html>
