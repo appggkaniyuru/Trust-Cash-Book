@@ -73,6 +73,32 @@
     .message.error { display: block; color: var(--danger); background: #fef3f2; }
     .message.ok { display: block; color: var(--success); background: #ecfdf3; }
     .footnote { margin: 20px 0 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    .app-shell { display:none; width:min(100%,1100px); margin:24px auto; }
+    .app-top { background:#fff; border:1px solid #e5eaf2; border-radius:16px; padding:18px 22px; box-shadow:0 8px 26px rgba(25,50,90,.08); }
+    .app-top-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .app-top h1 { font-size:23px; }
+    .app-meta { color:var(--muted); font-size:13px; margin-top:6px; }
+    .app-btn { border:1px solid var(--border); background:#fff; border-radius:9px; padding:10px 14px; font:inherit; cursor:pointer; color:var(--text); }
+    .app-btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); font-weight:700; }
+    .app-btn:disabled { opacity:.6; cursor:wait; }
+    .menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .menu-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; min-height:112px; text-align:left; cursor:pointer; box-shadow:0 5px 18px rgba(25,50,90,.05); }
+    .menu-card:hover { border-color:var(--primary); transform:translateY(-1px); }
+    .menu-card strong { display:block; font-size:17px; color:#174ea6; margin-bottom:7px; }
+    .menu-card span { font-size:13px; color:var(--muted); }
+    .app-panel { display:none; margin-top:18px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; box-shadow:0 5px 18px rgba(25,50,90,.05); }
+    .app-panel.active { display:block; }
+    .app-panel h2 { margin:0 0 16px; font-size:20px; }
+    .app-panel .field { max-width:650px; }
+    .app-panel textarea { width:100%; min-height:90px; padding:12px; border:1px solid var(--border); border-radius:9px; font:inherit; }
+    .year-list { margin-top:16px; display:grid; gap:9px; max-width:700px; }
+    .year-item { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--border); border-radius:9px; padding:12px; flex-wrap:wrap; }
+    .app-message { display:none; margin-top:13px; padding:11px 12px; border-radius:8px; font-size:13px; line-height:1.5; }
+    .app-message.ok { display:block; color:var(--success); background:#ecfdf3; }
+    .app-message.error { display:block; color:var(--danger); background:#fef3f2; }
+    @media(max-width:650px) { .menu-grid { grid-template-columns:1fr; } .app-top { padding:16px; } .app-panel { padding:17px; } }
+
     @media (max-width: 480px) { .login-card { padding: 25px 20px; } }
   </style>
 </head>
@@ -141,6 +167,58 @@
       <button class="login-btn" id="savePasswordButton" type="button">Save Password</button>
       <button type="button" id="backToLogin" style="width:100%;margin-top:10px;padding:10px;border:0;background:transparent;color:#174ea6;cursor:pointer">Login‌ಗೆ ಹಿಂತಿರುಗಿ</button>
       <div id="createMessage" class="message" role="alert" aria-live="polite"></div>
+    </section>
+  </main>
+
+
+  <main id="appShell" class="app-shell">
+    <section class="app-top">
+      <div class="app-top-row">
+        <div>
+          <h1>Trust Cash Book</h1>
+          <div class="app-meta">Login: <strong id="activeGmail"></strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
+        </div>
+        <button class="app-btn" id="logoutAppButton" type="button">Logout</button>
+      </div>
+    </section>
+
+    <section id="mainMenuPanel" class="app-panel active">
+      <h2>Main Menu</h2>
+      <div class="menu-grid">
+        <button class="menu-card" data-open-panel="dataManagementPanel" type="button"><strong>1. Data Management</strong><span>ಸಂಸ್ಥೆಯ ವಿವರಗಳು ಮತ್ತು Financial Year Cash Book ನಿರ್ವಹಣೆ</span></button>
+        <button class="menu-card" data-module="Ledger Entry" type="button"><strong>2. Ledger Entry</strong><span>Ledger ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Voucher Entry" type="button"><strong>3. Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು FD – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>Donation Receipt ಮತ್ತು ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>Cash Book ಮತ್ತು ಇತರೆ Reports – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+      </div>
+      <div id="menuMessage" class="app-message"></div>
+    </section>
+
+    <section id="dataManagementPanel" class="app-panel">
+      <div class="app-top-row"><h2>Data Management</h2><button class="app-btn" id="backToMenuButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button></div>
+      <div class="field">
+        <label for="organizationName">ಸಂಸ್ಥೆಯ ಪೂರ್ಣ ಹೆಸರು</label>
+        <input id="organizationName" maxlength="255" placeholder="ಸಂಸ್ಥೆಯ ಪೂರ್ಣ ಹೆಸರು">
+      </div>
+      <div class="field">
+        <label for="organizationAddress">ಸಂಸ್ಥೆಯ ಪೂರ್ಣ ವಿಳಾಸ</label>
+        <textarea id="organizationAddress" maxlength="2000" placeholder="ಗ್ರಾಮ, ಅಂಚೆ, ತಾಲೂಕು, ಜಿಲ್ಲೆ, PIN"></textarea>
+      </div>
+      <button class="app-btn primary" id="saveOrganizationButton" type="button">ಸಂಸ್ಥೆಯ ವಿವರ Save ಮಾಡಿ</button>
+      <div id="organizationMessage" class="app-message"></div>
+      <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
+      <h2>Create New Cash Book</h2>
+      <div class="field">
+        <label for="financialYear">Financial Year ಆಯ್ಕೆಮಾಡಿ</label>
+        <select id="financialYear" style="width:100%;height:48px;padding:0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff">
+          <option value="">Financial Year ಆಯ್ಕೆಮಾಡಿ</option>
+        </select>
+      </div>
+      <button class="app-btn primary" id="createYearButton" type="button">Create New Cash Book</button>
+      <div id="yearMessage" class="app-message"></div>
+      <h2 style="margin-top:26px">ನಿಮ್ಮ Cash Book Financial Years</h2>
+      <p class="app-meta">ಒಂದು Gmail IDಗೆ ಪ್ರತ್ಯೇಕ Financial Year Spreadsheet.</p>
+      <div id="yearList" class="year-list"><div class="app-meta">ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div></div>
     </section>
   </main>
 
@@ -268,15 +346,16 @@
       loginButton.disabled = true;
       loginButton.textContent = "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...";
       callCashBookApi("loginCashBook", { gmailId: gmail, password: password })
-        .then(result => {
+        .then(async result => {
           if (!result || !result.ok) {
             showMessage(result && result.message ? result.message : "Login ವಿಫಲವಾಗಿದೆ.", "error");
             return;
           }
           sessionStorage.setItem("cashBookSessionToken", result.token);
           sessionStorage.setItem("cashBookGmailId", result.gmailId);
-          showMessage("Login ಯಶಸ್ವಿಯಾಗಿದೆ. ಮುಂದಿನ Main Menu ಹಂತವನ್ನು ಸಂಪರ್ಕಿಸಬೇಕು.", "ok");
+          sessionStorage.setItem("cashBookRole", result.role || "USER");
           passwordInput.value = "";
+          await openCashBookApp(result.gmailId);
         })
         .catch(error => showMessage(error.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", "error"))
         .finally(() => {
@@ -284,6 +363,140 @@
           loginButton.textContent = "Login";
         });
     });
+
+    // Main Menu + Data Management (Google Sheets via Apps Script API)
+    const appShell = document.getElementById("appShell");
+    const loginCard = document.querySelector(".login-card");
+    const mainMenuPanel = document.getElementById("mainMenuPanel");
+    const dataManagementPanel = document.getElementById("dataManagementPanel");
+    const appToken = () => sessionStorage.getItem("cashBookSessionToken") || "";
+
+    function showAppPanel(panelId) {
+      document.querySelectorAll("#appShell .app-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(panelId).classList.add("active");
+    }
+    function setAppMessage(id, text, ok) {
+      const el = document.getElementById(id);
+      el.textContent = text || "";
+      el.className = "app-message " + (ok ? "ok" : "error");
+    }
+    async function apiWithSession(action, extra = {}) {
+      return callCashBookApi(action, { token: appToken(), ...extra });
+    }
+    async function openCashBookApp(gmail) {
+      loginCard.style.display = "none";
+      appShell.style.display = "block";
+      document.getElementById("activeGmail").textContent = gmail || sessionStorage.getItem("cashBookGmailId") || "";
+      showAppPanel("mainMenuPanel");
+      const result = await apiWithSession("getCashBookDashboard");
+      if (!result || !result.ok) {
+        sessionStorage.clear();
+        appShell.style.display = "none";
+        loginCard.style.display = "block";
+        showMessage(result && result.message ? result.message : "Cash Book ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.", "error");
+        return;
+      }
+      const org = result.organization || {};
+      document.getElementById("organizationName").value = org.name || "";
+      document.getElementById("organizationAddress").value = org.address || "";
+      renderYearList(result.cashBooks || []);
+      populateFinancialYears();
+      if (result.selectedFinancialYear) {
+        document.getElementById("activeYear").textContent = result.selectedFinancialYear;
+      }
+    }
+    function populateFinancialYears() {
+      const select = document.getElementById("financialYear");
+      if (select.options.length > 1) return;
+      const now = new Date();
+      const start = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+      for (let y = start - 10; y <= start + 2; y++) {
+        const fy = y + "-" + String((y + 1) % 100).padStart(2, "0");
+        const option = document.createElement("option");
+        option.value = fy; option.textContent = fy;
+        select.appendChild(option);
+      }
+      select.value = start + "-" + String((start + 1) % 100).padStart(2, "0");
+    }
+    function renderYearList(items) {
+      const host = document.getElementById("yearList");
+      host.innerHTML = "";
+      if (!items.length) {
+        host.textContent = "ಇನ್ನೂ ಯಾವುದೇ Financial Year Cash Book ರಚಿಸಲಾಗಿಲ್ಲ.";
+        return;
+      }
+      items.forEach(item => {
+        const row = document.createElement("div"); row.className = "year-item";
+        const label = document.createElement("strong"); label.textContent = item.financialYear;
+        const button = document.createElement("button"); button.className = "app-btn"; button.type = "button";
+        button.textContent = item.selected ? "ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ" : "ಈ Cash Book ತೆರೆಯಿರಿ";
+        button.disabled = !!item.selected;
+        button.addEventListener("click", () => selectFinancialYear(item.financialYear));
+        row.append(label, button); host.appendChild(row);
+      });
+    }
+    async function selectFinancialYear(financialYear) {
+      const result = await apiWithSession("selectCashBook", { financialYear });
+      if (!result || !result.ok) { setAppMessage("yearMessage", result.message || "Cash Book ಆಯ್ಕೆ ವಿಫಲವಾಗಿದೆ.", false); return; }
+      document.getElementById("activeYear").textContent = financialYear;
+      setAppMessage("yearMessage", financialYear + " Cash Book ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ.", true);
+      const dash = await apiWithSession("getCashBookDashboard");
+      if (dash && dash.ok) renderYearList(dash.cashBooks || []);
+    }
+    document.querySelectorAll("[data-open-panel]").forEach(button => button.addEventListener("click", () => showAppPanel(button.dataset.openPanel)));
+    document.querySelectorAll("[data-module]").forEach(button => button.addEventListener("click", () => {
+      setAppMessage("menuMessage", button.dataset.module + " ವಿಭಾಗದ ಮೂಲ Cash Book ಕಾರ್ಯವಿಧಾನವನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheets APIಗೆ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ. ಈಗಿನ Login ಮತ್ತು ಲೆಕ್ಕಾಚಾರದ ಮೂಲವನ್ನು ಬದಲಾಯಿಸಿಲ್ಲ.", false);
+    }));
+    document.getElementById("backToMenuButton").addEventListener("click", () => showAppPanel("mainMenuPanel"));
+    document.getElementById("saveOrganizationButton").addEventListener("click", async () => {
+      const name = document.getElementById("organizationName").value.trim();
+      const address = document.getElementById("organizationAddress").value.trim();
+      if (!name || !address) { setAppMessage("organizationMessage", "ಸಂಸ್ಥೆಯ ಪೂರ್ಣ ಹೆಸರು ಮತ್ತು ವಿಳಾಸ ನಮೂದಿಸಿ.", false); return; }
+      const btn = document.getElementById("saveOrganizationButton"); btn.disabled = true;
+      try {
+        const result = await apiWithSession("saveOrganizationDetails", { name, address });
+        setAppMessage("organizationMessage", result.message || (result.ok ? "ಸಂಸ್ಥೆಯ ವಿವರ Save ಆಗಿದೆ." : "Save ವಿಫಲವಾಗಿದೆ."), !!result.ok);
+      } catch (err) { setAppMessage("organizationMessage", err.message, false); }
+      finally { btn.disabled = false; }
+    });
+    document.getElementById("createYearButton").addEventListener("click", async () => {
+      const financialYear = document.getElementById("financialYear").value;
+      if (!financialYear) { setAppMessage("yearMessage", "Financial Year ಆಯ್ಕೆಮಾಡಿ.", false); return; }
+      const btn = document.getElementById("createYearButton"); btn.disabled = true; btn.textContent = "ರಚಿಸಲಾಗುತ್ತಿದೆ...";
+      try {
+        const result = await apiWithSession("createCashBook", { financialYear });
+        setAppMessage("yearMessage", result.message || (result.ok ? "ಹೊಸ Cash Book ರಚಿಸಲಾಗಿದೆ." : "ರಚನೆ ವಿಫಲವಾಗಿದೆ."), !!result.ok);
+        if (result.ok) {
+          document.getElementById("activeYear").textContent = financialYear;
+          const dash = await apiWithSession("getCashBookDashboard");
+          if (dash && dash.ok) renderYearList(dash.cashBooks || []);
+        }
+      } catch (err) { setAppMessage("yearMessage", err.message, false); }
+      finally { btn.disabled = false; btn.textContent = "Create New Cash Book"; }
+    });
+    async function logoutApp() {
+      const token = appToken();
+      try { if (token) await callCashBookApi("logoutCashBook", { token }); } catch (_) {}
+      sessionStorage.removeItem("cashBookSessionToken");
+      sessionStorage.removeItem("cashBookGmailId");
+      sessionStorage.removeItem("cashBookRole");
+      appShell.style.display = "none"; loginCard.style.display = "block";
+      showAppPanel("mainMenuPanel");
+      showMessage("Logout ಯಶಸ್ವಿಯಾಗಿದೆ.", "ok");
+    }
+    document.getElementById("logoutAppButton").addEventListener("click", logoutApp);
+
+    // Restore a valid session after a page refresh in the same browser tab.
+    (async function restoreSession() {
+      const token = appToken();
+      if (!token) return;
+      try {
+        const result = await callCashBookApi("validateCashBookSession", { token });
+        if (result && result.ok) await openCashBookApp(sessionStorage.getItem("cashBookGmailId"));
+        else sessionStorage.clear();
+      } catch (_) { /* user can login again */ }
+    })();
+
   </script>
 </body>
 </html>
