@@ -155,6 +155,11 @@
     .ledger-table td { padding:7px 6px; border:1px solid #d2dfed; white-space:nowrap; }
     .ledger-table tbody tr:nth-child(even) { background:#f7faff; }
     .ledger-empty { text-align:center; color:#64748b; padding:12px !important; }
+    .ledger-row-action { padding:5px 8px; margin:1px 2px; border:1px solid #b9cde2; border-radius:6px; background:#fff; color:#174ea6; font:inherit; font-size:10px; cursor:pointer; }
+    .ledger-row-action.danger { color:#b42318; border-color:#efc4c0; }
+    .ledger-row-action:disabled { opacity:.45; cursor:not-allowed; }
+    #ledgerBulkUploadBox input[type="file"] { max-width:100%; }
+
     @media(max-width:900px) {
       #ledgerPanel .ledger-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
@@ -299,7 +304,8 @@
   <div class="ledger-details-card">
     <h3>Ledger Details</h3>
     <form id="ledgerForm">
-      <div class="ledger-fields">
+      <input type="hidden" id="editLedgerID" value="">
+      <div class="ledger-fields>
         <div class="ledger-field">
           <label for="ledgerName">Ledger Name *</label>
           <input id="ledgerName" type="text" required maxlength="150"
@@ -349,6 +355,23 @@
       <div id="ledgerFormMessage" class="app-message">ಹೊಸ Ledger ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ Save ಮಾಡಿ.</div>
     </form>
   </div>
+
+  <!-- LEDGER BULK UPLOAD -->
+  <div class="ledger-list-box" id="ledgerBulkUploadBox">
+    <div class="ledger-list-heading">
+      <h3>Ledger Bulk Upload</h3>
+      <span>CSV File Import</span>
+    </div>
+    <p class="app-meta">Excel‌ನಿಂದ CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ ಇಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ. ಒಂದೇ ಬಾರಿ ಗರಿಷ್ಠ 1000 ದಾಖಲೆಗಳು.</p>
+    <div class="ledger-actions">
+      <input type="file" id="ledgerCsvFile" accept=".csv,text/csv"
+             style="max-width:320px;font-size:12px">
+      <button type="button" class="app-btn primary" id="importLedgerButton">Import Ledgers</button>
+      <button type="button" class="app-btn" id="downloadLedgerTemplate">Download CSV Template</button>
+    </div>
+    <div id="ledgerImportMessage" class="app-message">CSV File ಆಯ್ಕೆಮಾಡಿ Import Ledgers ಕ್ಲಿಕ್ ಮಾಡಿ.</div>
+  </div>
+  <!-- END LEDGER BULK UPLOAD -->
 
   <div class="ledger-list-box">
     <div class="ledger-list-heading">
@@ -628,6 +651,8 @@ document.getElementById("ledgerBackToMenuButton").addEventListener("click", () =
 // Clear the Ledger form for a new entry.
 document.getElementById("ledgerClearButton").addEventListener("click", () => {
   document.getElementById("ledgerForm").reset();
+  document.getElementById("editLedgerID").value = "";
+  document.querySelector('#ledgerForm button[type="submit"]').textContent = "Save Ledger";
   document.getElementById("openingBalance").value = "0";
   document.getElementById("openingDrCr").value = "Dr";
   document.getElementById("ledgerActive").checked = true;
@@ -701,7 +726,9 @@ async function loadLedgerList() {
 
   try {
     const result = await apiWithSession("getLedgers");
-    if (!result || !result.ok) throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    }
 
     const items = result.items || [];
     count.textContent = items.length + " Records";
@@ -713,19 +740,51 @@ async function loadLedgerList() {
       items.forEach(item => {
         const tr = document.createElement("tr");
         const values = [
-          item.LedgerID, item.LedgerName, item.LedgerType,
+          item.LedgerID,
+          item.LedgerName,
+          item.LedgerType,
           item.BankAccountNo || "-",
-          Number(item.OpeningBalance || 0).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2}),
-          item.DrCr, item.IsActive ? "Active" : "Inactive", "—"
+          Number(item.OpeningBalance || 0).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }),
+          item.DrCr,
+          item.IsActive ? "Active" : "Inactive"
         ];
+
         values.forEach(value => {
           const td = document.createElement("td");
           td.textContent = String(value ?? "");
           tr.appendChild(td);
         });
+
+        const actionCell = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "ledger-row-action";
+        editButton.textContent = "Edit";
+        editButton.dataset.ledgerAction = "edit";
+        editButton.dataset.ledgerId = String(item.LedgerID);
+        actionCell.appendChild(editButton);
+
+        const deactivateButton = document.createElement("button");
+        deactivateButton.type = "button";
+        deactivateButton.className = "ledger-row-action danger";
+        deactivateButton.textContent = "Delete";
+        deactivateButton.dataset.ledgerAction = "deactivate";
+        deactivateButton.dataset.ledgerId = String(item.LedgerID);
+        deactivateButton.disabled = !item.IsActive;
+        deactivateButton.title = item.IsActive
+          ? "Ledger ಅನ್ನು Inactive ಮಾಡಿ"
+          : "ಈ Ledger ಈಗಾಗಲೇ Inactive ಆಗಿದೆ";
+        actionCell.appendChild(deactivateButton);
+
+        tr.appendChild(actionCell);
         tbody.appendChild(tr);
       });
     }
+
     message.textContent = items.length + " Ledger ದಾಖಲೆಗಳು Google Sheets‌ನಿಂದ ಲೋಡ್ ಆಗಿವೆ.";
     message.className = "app-message ok";
   } catch (error) {
@@ -764,19 +823,26 @@ document.getElementById("ledgerForm").addEventListener("submit", async function(
   btn.textContent = "Saving...";
 
   try {
-    const result = await apiWithSession("saveLedger", { data });
+    const editID = document.getElementById("editLedgerID").value;
+    const result = editID
+      ? await apiWithSession("updateLedger", {
+          data: { ...data, LedgerID: Number(editID) }
+        })
+      : await apiWithSession("saveLedger", { data });
 
     if (!result || !result.ok) {
-      throw new Error(result?.message || "Ledger Save ಆಗಲಿಲ್ಲ.");
+      throw new Error(result?.message || (editID ? "Ledger Update ಆಗಲಿಲ್ಲ." : "Ledger Save ಆಗಲಿಲ್ಲ."));
     }
 
-    status.textContent = result.message + " Ledger ID: " + result.LedgerID;
+    status.textContent = result.message + (editID ? " Ledger ID: " + editID : " Ledger ID: " + result.LedgerID);
     status.className = "app-message ok";
 
     this.reset();
+    document.getElementById("editLedgerID").value = "";
     document.getElementById("openingBalance").value = "0";
     document.getElementById("openingDrCr").value = "Dr";
     document.getElementById("ledgerActive").checked = true;
+    btn.textContent = "Save Ledger";
     await loadLedgerList();
 
   } catch (err) {
@@ -784,7 +850,237 @@ document.getElementById("ledgerForm").addEventListener("submit", async function(
     status.className = "app-message error";
   } finally {
     btn.disabled = false;
-    btn.textContent = "Save Ledger";
+    btn.textContent = document.getElementById("editLedgerID").value
+      ? "Update Ledger"
+      : "Save Ledger";
+  }
+});
+
+
+// ============================================
+// LEDGER EDIT AND SAFE DELETE (INACTIVE)
+// ============================================
+document.getElementById("ledgerTableBody").addEventListener("click", async function(event) {
+  const button = event.target.closest("button[data-ledger-action]");
+  if (!button) return;
+
+  const ledgerId = Number(button.dataset.ledgerId);
+  const action = button.dataset.ledgerAction;
+  button.disabled = true;
+
+  try {
+    const listResult = await apiWithSession("getLedgers");
+    if (!listResult || !listResult.ok) {
+      throw new Error(listResult?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    }
+
+    const item = (listResult.items || []).find(x => Number(x.LedgerID) === ledgerId);
+    if (!item) throw new Error("Ledger ದಾಖಲೆ ಕಂಡುಬಂದಿಲ್ಲ.");
+
+    if (action === "edit") {
+      document.getElementById("editLedgerID").value = item.LedgerID;
+      document.getElementById("ledgerName").value = item.LedgerName || "";
+      document.getElementById("ledgerType").value = item.LedgerType || "";
+      document.getElementById("bankAccountNo").value = item.BankAccountNo || "";
+      document.getElementById("openingBalance").value = Number(item.OpeningBalance || 0);
+      document.getElementById("openingDrCr").value = item.DrCr || "Dr";
+      document.getElementById("ledgerActive").checked = !!item.IsActive;
+      document.querySelector('#ledgerForm button[type="submit"]').textContent = "Update Ledger";
+
+      const formMessage = document.getElementById("ledgerFormMessage");
+      formMessage.textContent = "Ledger ID " + item.LedgerID + " ಬದಲಾವಣೆ ಮಾಡಿ Update Ledger ಒತ್ತಿ.";
+      formMessage.className = "app-message ok";
+      document.getElementById("ledgerForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    if (action === "deactivate") {
+      const confirmed = confirm(
+        item.LedgerName + " (Ledger ID: " + item.LedgerID + ") ಅನ್ನು Inactive ಮಾಡಬೇಕೇ?\n\n" +
+        "ಇದು ಶಾಶ್ವತ Delete ಅಲ್ಲ. ಹಳೆಯ Voucher ದಾಖಲೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡಲು Ledger ಅನ್ನು Inactive ಮಾಡಲಾಗುತ್ತದೆ."
+      );
+      if (!confirmed) return;
+
+      const updateResult = await apiWithSession("updateLedger", {
+        data: {
+          LedgerID: item.LedgerID,
+          LedgerName: item.LedgerName,
+          LedgerType: item.LedgerType,
+          BankAccountNo: item.BankAccountNo || "",
+          OpeningBalance: Number(item.OpeningBalance || 0),
+          DrCr: item.DrCr || "Dr",
+          IsActive: false
+        }
+      });
+
+      if (!updateResult || !updateResult.ok) {
+        throw new Error(updateResult?.message || "Ledger Inactive ಆಗಲಿಲ್ಲ.");
+      }
+
+      const listMessage = document.getElementById("ledgerListMessage");
+      listMessage.textContent = item.LedgerName + " Ledger Inactive ಮಾಡಲಾಗಿದೆ.";
+      listMessage.className = "app-message ok";
+      await loadLedgerList();
+    }
+  } catch (error) {
+    alert(error.message || "Ledger ಕಾರ್ಯ ವಿಫಲವಾಗಿದೆ.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+// ============================================
+// LEDGER BULK UPLOAD - CSV
+// ============================================
+function parseLedgerCSV(csvText) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+
+    if (ch === '"') {
+      if (inQuotes && csvText[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      row.push(field.trim());
+      field = "";
+    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && csvText[i + 1] === "\n") i++;
+      row.push(field.trim());
+      if (row.some(value => value !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += ch;
+    }
+  }
+
+  row.push(field.trim());
+  if (row.some(value => value !== "")) rows.push(row);
+
+  if (inQuotes) throw new Error("CSVಯಲ್ಲಿ ಮುಚ್ಚದ quotation mark ಇದೆ.");
+  if (rows.length < 2) throw new Error("CSV ಫೈಲ್‌ನಲ್ಲಿ Import ಮಾಡಲು ದಾಖಲೆಗಳಿಲ್ಲ.");
+
+  const headers = rows[0].map(value =>
+    value.replace(/^\uFEFF/, "").trim().toLowerCase()
+  );
+  const requiredHeaders = [
+    "ledgername", "ledgertype", "bankaccountno",
+    "openingbalance", "drcr", "isactive"
+  ];
+
+  requiredHeaders.forEach(header => {
+    if (!headers.includes(header)) {
+      throw new Error("CSV Header ಕಾಣೆಯಾಗಿದೆ: " + header);
+    }
+  });
+
+  const col = header => headers.indexOf(header);
+  const allowedTypes = ["Cash", "Bank", "FD", "Asset", "Income", "Expense", "Liability", "Capital"];
+
+  return rows.slice(1).map((values, index) => {
+    const rawBalance = values[col("openingbalance")] || "0";
+    const balance = Number(rawBalance.replace(/,/g, ""));
+    const activeText = (values[col("isactive")] || "TRUE").toLowerCase();
+    const item = {
+      LedgerName: values[col("ledgername")] || "",
+      LedgerType: values[col("ledgertype")] || "",
+      BankAccountNo: values[col("bankaccountno")] || "",
+      OpeningBalance: balance,
+      DrCr: values[col("drcr")] || "Dr",
+      IsActive: !["false", "0", "no", "inactive"].includes(activeText)
+    };
+
+    if (!item.LedgerName) throw new Error("CSV ಸಾಲು " + (index + 2) + ": Ledger Name ಖಾಲಿಯಿದೆ.");
+    if (!allowedTypes.includes(item.LedgerType)) throw new Error("CSV ಸಾಲು " + (index + 2) + ": Ledger Type ಸರಿಯಿಲ್ಲ.");
+    if (!Number.isFinite(item.OpeningBalance) || item.OpeningBalance < 0) {
+      throw new Error("CSV ಸಾಲು " + (index + 2) + ": Opening Balance ಸರಿಯಿಲ್ಲ.");
+    }
+    if (!["Dr", "Cr"].includes(item.DrCr)) throw new Error("CSV ಸಾಲು " + (index + 2) + ": Dr/Cr Dr ಅಥವಾ Cr ಆಗಿರಬೇಕು.");
+    return item;
+  }).filter(item => item.LedgerName);
+}
+
+
+// Download a blank CSV template with the required column headings.
+document.getElementById("downloadLedgerTemplate").addEventListener("click", function() {
+  const csv = [
+    "LedgerName,LedgerType,BankAccountNo,OpeningBalance,DrCr,IsActive",
+    "ನಗದು,Cash,,10000,Dr,TRUE",
+    "ಬ್ಯಾಂಕ್ ಖಾತೆ,Bank,1234567890,50000,Dr,TRUE"
+  ].join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Ledger_Import_Template.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+});
+
+
+// Import the selected CSV file into the currently selected Financial Year.
+document.getElementById("importLedgerButton").addEventListener("click", async function() {
+  const fileInput = document.getElementById("ledgerCsvFile");
+  const message = document.getElementById("ledgerImportMessage");
+  const button = this;
+
+  if (!fileInput.files || !fileInput.files.length) {
+    message.textContent = "ಮೊದಲು CSV File ಆಯ್ಕೆಮಾಡಿ.";
+    message.className = "app-message error";
+    return;
+  }
+
+  const file = fileInput.files[0];
+  if (!file.name.toLowerCase().endsWith(".csv")) {
+    message.textContent = "CSV File ಮಾತ್ರ ಆಯ್ಕೆಮಾಡಿ.";
+    message.className = "app-message error";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Import ಆಗುತ್ತಿದೆ...";
+
+  try {
+    const csvText = await file.text();
+    const items = parseLedgerCSV(csvText);
+
+    if (items.length > 1000) {
+      throw new Error("ಒಂದು ಬಾರಿ ಗರಿಷ್ಠ 1000 Ledger ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬಹುದು.");
+    }
+
+    const confirmed = confirm(
+      "ಪ್ರಸ್ತುತ ಆಯ್ಕೆಮಾಡಿರುವ Financial Yearಗೆ " + items.length +
+      " Ledger ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬೇಕೇ?\n\nಈಗಿರುವ Ledger ದಾಖಲೆಗಳನ್ನು ಅಳಿಸಲಾಗುವುದಿಲ್ಲ."
+    );
+    if (!confirmed) return;
+
+    const result = await apiWithSession("importLedgers", { items });
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "Ledger Import ವಿಫಲವಾಗಿದೆ.");
+    }
+
+    message.textContent = result.message || items.length + " Ledger ದಾಖಲೆಗಳು Import ಆಗಿವೆ.";
+    message.className = "app-message ok";
+    fileInput.value = "";
+    await loadLedgerList();
+  } catch (error) {
+    message.textContent = "Import ದೋಷ: " + (error.message || "ತಿಳಿಯದ ದೋಷ.");
+    message.className = "app-message error";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Import Ledgers";
   }
 });
 
