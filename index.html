@@ -216,6 +216,12 @@
 @media(max-width:600px) { #voucherPanel .voucher-fields { grid-template-columns:1fr 1fr; } #voucherPanel .voucher-inline-row { grid-template-columns:1fr; gap:3px; } }
 @media(max-width:420px) { #voucherPanel .voucher-fields { grid-template-columns:1fr; } }
 
+  
+/* FD Entry selector: checkbox always visible; five choices appear when checked */
+#voucherPanel #vFDArea { display:block; min-width:0; }
+#voucherPanel #vFDOptionArea { min-width:0; }
+#voucherPanel #vFDOptionArea select { width:100%; }
+
   </style>
 </head>
 <body>
@@ -488,17 +494,20 @@
       </div>
 
       <div class="voucher-fields voucher-row-two">
-        <div id="vFDArea" style="display:none">
+        <div id="vFDArea">
           <label class="voucher-check fd-check" for="vFDEnabled">
             <input type="checkbox" id="vFDEnabled"> FD Entry
           </label>
         </div>
         <div id="vFDOptionArea" style="display:none">
-          <label for="vFDOption">FD Interest ಆಯ್ಕೆ</label>
+          <label for="vFDOption">FD Transaction Type ಆಯ್ಕೆ</label>
           <select id="vFDOption">
-            <option value="">ಆಯ್ಕೆಮಾಡಿ</option>
-            <option value="FDR">FD Interest → FD Renewal</option>
-            <option value="FDI">FD Interest → SB Account</option>
+            <option value="">FD ವ್ಯವಹಾರ ಆಯ್ಕೆಮಾಡಿ</option>
+            <option value="FDN_BANK">1. FD New - Bank A/c ನಿಂದ</option>
+            <option value="FDN_CASH">2. FD New - Cash A/c ನಿಂದ</option>
+            <option value="FDI_BANK">3. FD Interest - Bank A/c ಜಮೆ</option>
+            <option value="FDR">4. FD Interest - FD Renewal</option>
+            <option value="FDC">5. FD A/c Close</option>
           </select>
         </div>
         <div>
@@ -911,6 +920,8 @@ document.getElementById("voucherBackToMenuButton").addEventListener("click", () 
 document.getElementById("vNewBtn").addEventListener("click", () => {
   document.getElementById("vDate").value = "";
   document.getElementById("vContra").checked = false;
+  document.getElementById("vFDEnabled").checked = false;
+  document.getElementById("vFDOption").value = "";
   document.getElementById("vPayMode").value = "Cash";
   document.getElementById("vDrCr").value = "Dr";
   document.getElementById("vNo").value = "";
@@ -1459,11 +1470,7 @@ async function loadVoucherSetup() {
   const result = await apiWithSession("getVoucherSetup");
   if (!result || !result.ok) throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
   voucherState.ledgers = result.ledgers || [];
-  fillVoucherSelect(
-  "vLedger",
-  voucherState.ledgers,
-  "Ledger ಆಯ್ಕೆಮಾಡಿ"
-);
+  fillVoucherSelect("vLedger", voucherState.ledgers.filter(x => !["Cash","Bank","FD"].includes(x.LedgerType)), "Ledger ಆಯ್ಕೆಮಾಡಿ");
   fillVoucherSelect("vBankLedger", result.bankLedgers || [], "Bank Ledger ಆಯ್ಕೆಮಾಡಿ");
   fillVoucherSelect("vFDLedger", result.fdLedgers || [], "FD Ledger ಆಯ್ಕೆಮಾಡಿ");
 }
@@ -1538,7 +1545,15 @@ function resetVoucherForm() {
 function updateVoucherMode() {
   const mode = document.getElementById("vPayMode").value;
   const contra = document.getElementById("vContra").checked;
-  document.getElementById("vBankArea").style.display = mode === "Bank" || contra ? "grid" : "none";
+  const fdEnabled = document.getElementById("vFDEnabled").checked;
+
+  document.getElementById("vBankArea").style.display =
+    mode === "Bank" || contra ? "grid" : "none";
+
+  // FD Entry checkbox is visible; show the five FD options only when checked.
+  document.getElementById("vFDOptionArea").style.display =
+    fdEnabled ? "block" : "none";
+
   document.getElementById("vContraInfo").textContent = contra
     ? "Contra Entry ON – Bank ಮತ್ತು Cash ಎರಡೂ ದಾಖಲೆಗಳು ಒಂದೇ Voucher Numberನಲ್ಲಿ ಸೇರುತ್ತವೆ."
     : "Contra Entry OFF – ಸಾಮಾನ್ಯ Voucher Entry.";
@@ -1562,6 +1577,12 @@ async function editVoucher(id) {
 }
 document.getElementById("vPayMode").addEventListener("change", updateVoucherMode);
 document.getElementById("vContra").addEventListener("change", updateVoucherMode);
+document.getElementById("vFDEnabled").addEventListener("change", () => {
+  if (!document.getElementById("vFDEnabled").checked) {
+    document.getElementById("vFDOption").value = "";
+  }
+  updateVoucherMode();
+});
 document.getElementById("vNewBtn").addEventListener("click", resetVoucherForm);
 document.getElementById("vSaveBtn").addEventListener("click", async () => {
   const data = {
