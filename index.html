@@ -303,7 +303,7 @@
       <div class="menu-grid">
         <button class="menu-card" data-open-panel="dataManagementPanel" type="button"><strong>1. Data Management</strong><span>ಸಂಸ್ಥೆಯ ವಿವರಗಳು ಮತ್ತು Financial Year Cash Book ನಿರ್ವಹಣೆ</span></button>
         <button class="menu-card" data-module="Ledger Entry" type="button"><strong>2. Ledger Entry</strong><span>Ledger ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
-        <button class="menu-card" data-module="Voucher Entry" type="button"><strong>3. Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು FD – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Voucher Entry" type="button"><strong>3. Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು Voucher History</span></button>
         <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>Donation Receipt ಮತ್ತು ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
         <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>Cash Book ಮತ್ತು ಇತರೆ Reports – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
       </div>
@@ -467,6 +467,7 @@
     <div class="tile">
       <h3>Voucher Details</h3>
 
+      <input type="hidden" id="vVoucherID" value="">
       <div class="voucher-fields voucher-row-one">
         <div>
           <label for="vDate">ದಿನಾಂಕ</label>
@@ -619,7 +620,7 @@
 
       <tbody id="vTransactionRows">
         <tr>
-          <td colspan="7">Voucher History API ಸಂಪರ್ಕ ಮುಂದಿನ ಹಂತದಲ್ಲಿ.</td>
+          <td colspan="7">Voucher History ಲೋಡ್ ಆಗುತ್ತದೆ.</td>
         </tr>
       </tbody>
     </table>
@@ -920,15 +921,6 @@ document.getElementById("vNewBtn").addEventListener("click", () => {
   document.getElementById("vNarration").value = "";
   document.getElementById("vStatus").textContent = "ಹೊಸ Voucher ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.";
 });
-document.getElementById("vSaveBtn").addEventListener("click", () => {
-  document.getElementById("vStatus").textContent =
-    "Voucher Save API ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheetsಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.";
-});
-document.getElementById("vEditBtn").addEventListener("click", () => {
-  document.getElementById("vStatus").textContent =
-    "Voucher Edit API ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.";
-});
-
 // Data Management back button (bind only if present).
 const backToMenuButton = document.getElementById("backToMenuButton");
 if (backToMenuButton) {
@@ -1433,6 +1425,208 @@ document.getElementById("importLedgerButton").addEventListener("click", async fu
   }
 });
 
-  </script>
+  
+// ===== VOUCHER ENTRY: Google Sheets API integration =====
+const voucherState = { ledgers: [], items: [], loaded: false };
+
+function moneyText(value) {
+  return "₹ " + Number(value || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+}
+function setVoucherStatus(message, ok) {
+  const el = document.getElementById("vStatus");
+  el.textContent = message || "";
+  el.style.background = ok ? "#ecfdf3" : "#eef5fb";
+  el.style.color = ok ? "#067647" : "#486176";
+}
+function fillVoucherSelect(id, items, firstText) {
+  const select = document.getElementById(id);
+  const oldValue = select.value;
+  select.innerHTML = "";
+  const first = document.createElement("option");
+  first.value = ""; first.textContent = firstText;
+  select.appendChild(first);
+  items.forEach(item => {
+    const opt = document.createElement("option");
+    opt.value = String(item.LedgerID);
+    opt.textContent = item.LedgerName;
+    select.appendChild(opt);
+  });
+  if ([...select.options].some(o => o.value === oldValue)) select.value = oldValue;
+}
+async function loadVoucherSetup() {
+  const result = await apiWithSession("getVoucherSetup");
+  if (!result || !result.ok) throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
+  voucherState.ledgers = result.ledgers || [];
+  fillVoucherSelect("vLedger", voucherState.ledgers.filter(x => !["Cash","Bank","FD"].includes(x.LedgerType)), "Ledger ಆಯ್ಕೆಮಾಡಿ");
+  fillVoucherSelect("vBankLedger", result.bankLedgers || [], "Bank Ledger ಆಯ್ಕೆಮಾಡಿ");
+  fillVoucherSelect("vFDLedger", result.fdLedgers || [], "FD Ledger ಆಯ್ಕೆಮಾಡಿ");
+}
+async function loadVoucherHistory() {
+  const body = document.getElementById("vTransactionRows");
+  body.innerHTML = '<tr><td colspan="8">Voucher History ಲೋಡ್ ಆಗುತ್ತಿದೆ...</td></tr>';
+  const result = await apiWithSession("getVouchers", { limit: 300 });
+  if (!result || !result.ok) throw new Error(result?.message || "Voucher History ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
+  voucherState.items = result.items || [];
+  body.innerHTML = "";
+  if (!voucherState.items.length) {
+    body.innerHTML = '<tr><td colspan="8">ಇನ್ನೂ Voucher ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>';
+    return;
+  }
+  voucherState.items.forEach(item => {
+    const tr = document.createElement("tr");
+    const checkTd = document.createElement("td");
+    const check = document.createElement("input");
+    check.type = "checkbox"; check.className = "voucher-select";
+    check.value = String(item.VoucherID); checkTd.appendChild(check); tr.appendChild(checkTd);
+    [item.VoucherDate, item.VoucherNo, item.LedgerName, item.DrCr, moneyText(item.Amount), item.Narration].forEach(value => {
+      const td = document.createElement("td"); td.textContent = String(value ?? ""); tr.appendChild(td);
+    });
+    tr.title = "Edit ಮಾಡಲು ಈ ಸಾಲಿನ ಮೇಲೆ ಎರಡು ಬಾರಿ ಕ್ಲಿಕ್ ಮಾಡಿ";
+    tr.addEventListener("dblclick", () => editVoucher(item.VoucherID));
+    body.appendChild(tr);
+  });
+}
+async function loadVoucherBalances() {
+  const result = await apiWithSession("getVoucherBalances");
+  if (!result || !result.ok) throw new Error(result?.message || "Balance ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
+  document.getElementById("vCashBalance").textContent = moneyText(result.cashBalance);
+  document.getElementById("vFDBalance").textContent = moneyText(result.fdBalance);
+  document.getElementById("vBankBalance").textContent = moneyText(result.bankTotal);
+  document.getElementById("vCashBankTotal").textContent = moneyText(result.cashBankTotal);
+  const host = document.getElementById("vBankBalanceList");
+  host.innerHTML = "";
+  (result.bankBalances || []).forEach(item => {
+    const row = document.createElement("div"); row.className = "bank-balance-row";
+    const name = document.createElement("span"); name.textContent = item.LedgerName;
+    const amount = document.createElement("strong"); amount.textContent = moneyText(item.Balance);
+    row.append(name, amount); host.appendChild(row);
+  });
+  if (!(result.bankBalances || []).length) host.textContent = "Bank Ledger ಇಲ್ಲ.";
+}
+async function refreshVoucherScreen() {
+  try {
+    await loadVoucherSetup();
+    await Promise.all([loadVoucherHistory(), loadVoucherBalances()]);
+    voucherState.loaded = true;
+    document.getElementById("voucherApiNotice").textContent =
+      "Google Sheets API ಸಂಪರ್ಕ ಯಶಸ್ವಿಯಾಗಿದೆ. Voucher Save ಮಾಡಿದಾಗ ಆಯ್ಕೆ ಮಾಡಿದ Financial Year Sheetನ tblTransactionsಗೆ ದಾಖಲಾಗುತ್ತದೆ.";
+  } catch (err) {
+    setVoucherStatus("API ದೋಷ: " + err.message, false);
+  }
+}
+function resetVoucherForm() {
+  document.getElementById("vVoucherID").value = "";
+  document.getElementById("vDate").value = new Date().toLocaleDateString("en-CA");
+  document.getElementById("vContra").checked = false;
+  document.getElementById("vPayMode").value = "Cash";
+  document.getElementById("vDrCr").value = "Dr";
+  document.getElementById("vNo").value = "Auto Number";
+  document.getElementById("vLedger").value = "";
+  document.getElementById("vBankLedger").value = "";
+  document.getElementById("vFDLedger").value = "";
+  document.getElementById("vAmount").value = "";
+  document.getElementById("vNarration").value = "";
+  updateVoucherMode();
+  setVoucherStatus("ಹೊಸ Voucher ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.", true);
+}
+function updateVoucherMode() {
+  const mode = document.getElementById("vPayMode").value;
+  const contra = document.getElementById("vContra").checked;
+  document.getElementById("vBankArea").style.display = mode === "Bank" || contra ? "grid" : "none";
+  document.getElementById("vContraInfo").textContent = contra
+    ? "Contra Entry ON – Bank ಮತ್ತು Cash ಎರಡೂ ದಾಖಲೆಗಳು ಒಂದೇ Voucher Numberನಲ್ಲಿ ಸೇರುತ್ತವೆ."
+    : "Contra Entry OFF – ಸಾಮಾನ್ಯ Voucher Entry.";
+}
+async function editVoucher(id) {
+  const item = voucherState.items.find(x => Number(x.VoucherID) === Number(id));
+  if (!item) return;
+  if (item.PayMode === "Contra") { setVoucherStatus("ಈ Contra Voucher ಅನ್ನು ಪ್ರಸ್ತುತ Edit ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.", false); return; }
+  document.getElementById("vVoucherID").value = item.VoucherID;
+  document.getElementById("vDate").value = item.VoucherDate;
+  document.getElementById("vContra").checked = false;
+  document.getElementById("vPayMode").value = item.PayMode;
+  document.getElementById("vDrCr").value = item.DrCr;
+  document.getElementById("vNo").value = item.VoucherNo;
+  document.getElementById("vLedger").value = String(item.LedgerID);
+  document.getElementById("vBankLedger").value = item.BankLedgerID ? String(item.BankLedgerID) : "";
+  document.getElementById("vAmount").value = item.Amount;
+  document.getElementById("vNarration").value = item.Narration;
+  updateVoucherMode();
+  setVoucherStatus("Voucher " + item.VoucherNo + " Edit ಮಾಡಲು ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ.", true);
+}
+document.getElementById("vPayMode").addEventListener("change", updateVoucherMode);
+document.getElementById("vContra").addEventListener("change", updateVoucherMode);
+document.getElementById("vNewBtn").addEventListener("click", resetVoucherForm);
+document.getElementById("vSaveBtn").addEventListener("click", async () => {
+  const data = {
+    VoucherID: document.getElementById("vVoucherID").value || "",
+    VoucherDate: document.getElementById("vDate").value,
+    Contra: document.getElementById("vContra").checked,
+    PayMode: document.getElementById("vPayMode").value,
+    DrCr: document.getElementById("vDrCr").value,
+    LedgerID: document.getElementById("vLedger").value,
+    BankLedgerID: document.getElementById("vBankLedger").value,
+    Amount: document.getElementById("vAmount").value,
+    Narration: document.getElementById("vNarration").value.trim()
+  };
+  if (!data.VoucherDate || !data.LedgerID || !data.Amount || Number(data.Amount) <= 0) {
+    setVoucherStatus("ದಿನಾಂಕ, Ledger ಮತ್ತು ಮೊತ್ತವನ್ನು ಸರಿಯಾಗಿ ನಮೂದಿಸಿ.", false); return;
+  }
+  if (data.PayMode === "Bank" && !data.BankLedgerID) {
+    setVoucherStatus("Bank Pay Modeಗೆ Bank Ledger ಆಯ್ಕೆಮಾಡಿ.", false); return;
+  }
+  const btn = document.getElementById("vSaveBtn");
+  btn.disabled = true; btn.textContent = "Saving...";
+  try {
+    const result = await apiWithSession("saveVoucher", { data });
+    if (!result || !result.ok) throw new Error(result?.message || "Voucher Save ವಿಫಲವಾಗಿದೆ.");
+    document.getElementById("vNo").value = result.VoucherNo || "";
+    setVoucherStatus(result.message + " Voucher No: " + result.VoucherNo, true);
+    await Promise.all([loadVoucherHistory(), loadVoucherBalances()]);
+    resetVoucherForm();
+    setVoucherStatus(result.message + " Voucher No: " + result.VoucherNo, true);
+  } catch (err) {
+    setVoucherStatus("ದೋಷ: " + err.message, false);
+  } finally {
+    btn.disabled = false; btn.textContent = "SAVE";
+  }
+});
+document.getElementById("vEditBtn").addEventListener("click", async () => {
+  if (!document.getElementById("vVoucherID").value) {
+    setVoucherStatus("Voucher Historyಯಲ್ಲಿ ಸಾಲಿನ ಮೇಲೆ ಎರಡು ಬಾರಿ ಕ್ಲಿಕ್ ಮಾಡಿ Edit ಆಯ್ಕೆಮಾಡಿ.", false); return;
+  }
+  document.getElementById("vSaveBtn").click();
+});
+document.getElementById("selectAllTransactions").addEventListener("change", e => {
+  document.querySelectorAll(".voucher-select").forEach(c => c.checked = e.target.checked);
+});
+document.getElementById("deleteSelectedBtn").addEventListener("click", async () => {
+  const ids = [...document.querySelectorAll(".voucher-select:checked")].map(x => Number(x.value));
+  if (!ids.length) { document.getElementById("deleteStatus").textContent = "ಮೊದಲು Voucher ಆಯ್ಕೆಮಾಡಿ."; return; }
+  if (!confirm(ids.length + " ಆಯ್ಕೆ ಮಾಡಿದ Transaction ದಾಖಲೆಗಳನ್ನು Delete ಮಾಡಬೇಕೇ?")) return;
+  try {
+    const result = await apiWithSession("deleteVouchers", { voucherIds: ids });
+    if (!result || !result.ok) throw new Error(result?.message || "Delete ವಿಫಲವಾಗಿದೆ.");
+    document.getElementById("deleteStatus").textContent = result.message;
+    document.getElementById("selectAllTransactions").checked = false;
+    await Promise.all([loadVoucherHistory(), loadVoucherBalances()]);
+  } catch (err) {
+    document.getElementById("deleteStatus").textContent = "ದೋಷ: " + err.message;
+  }
+});
+
+// Load Voucher lists and balances when the panel is opened.
+const originalShowAppPanel = showAppPanel;
+showAppPanel = function(panelId) {
+  originalShowAppPanel(panelId);
+  if (panelId === "voucherPanel") {
+    refreshVoucherScreen();
+  }
+};
+updateVoucherMode();
+
+</script>
 </body>
 </html>
