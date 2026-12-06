@@ -285,6 +285,95 @@
 
     <div id="ledgerFormMessage" class="app-message"></div>
   </form>
+  
+/* =========================================
+   LEDGER LIST - GOOGLE SHEETS
+========================================= */
+
+async function loadLedgerList() {
+  const tbody = document.getElementById("ledgerTableBody");
+  const count = document.getElementById("ledgerRecordCount");
+  const message = document.getElementById("ledgerListMessage");
+  const refreshButton = document.getElementById("refreshLedgerBtn");
+
+  if (!tbody) return;
+
+  tbody.innerHTML = `
+    <tr><td colspan="8" class="ledger-empty">
+      Ledger ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...
+    </td></tr>`;
+
+  if (refreshButton) refreshButton.disabled = true;
+
+  try {
+    const result = await apiWithSession("getLedgers");
+
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    }
+
+    const items = result.items || [];
+
+    count.textContent = items.length + " Records";
+    tbody.innerHTML = "";
+
+    if (items.length === 0) {
+      tbody.innerHTML = `
+        <tr><td colspan="8" class="ledger-empty">
+          ಯಾವುದೇ Ledger ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.
+        </td></tr>`;
+      message.textContent = "Ledger ಪಟ್ಟಿ ಖಾಲಿಯಿದೆ.";
+      message.className = "app-message";
+      return;
+    }
+
+    items.forEach(item => {
+      const tr = document.createElement("tr");
+
+      const values = [
+        item.LedgerID,
+        item.LedgerName,
+        item.LedgerType,
+        item.BankAccountNo || "-",
+        Number(item.OpeningBalance || 0).toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }),
+        item.DrCr,
+        item.IsActive ? "Active" : "Inactive",
+        "—"
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = String(value ?? "");
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+
+    message.textContent =
+      items.length + " Ledger ದಾಖಲೆಗಳು Google Sheets‌ನಿಂದ ಲೋಡ್ ಆಗಿವೆ.";
+    message.className = "app-message ok";
+
+  } catch (error) {
+    tbody.innerHTML = `
+      <tr><td colspan="8" class="ledger-empty">
+        ${error.message}
+      </td></tr>`;
+
+    message.textContent = "ದೋಷ: " + error.message;
+    message.className = "app-message error";
+
+  } finally {
+    if (refreshButton) refreshButton.disabled = false;
+  }
+}
+
+document.getElementById("refreshLedgerBtn")
+  .addEventListener("click", loadLedgerList);
+
 </section>
 <!-- END LEDGER ENTRY PANEL -->
   </main>
