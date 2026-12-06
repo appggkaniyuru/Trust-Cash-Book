@@ -145,6 +145,22 @@
   </main>
 
   <script>
+    // Set this to your deployed Cloudflare Worker URL after setup.
+    const CASHBOOK_API_URL = "https://trust-cash-book-api.appggkaniyuru.workers.dev";
+
+    async function callCashBookApi(action, payload) {
+      if (!CASHBOOK_API_URL || CASHBOOK_API_URL.includes("PASTE_")) {
+        throw new Error("API ಸಂಪರ್ಕ URL ಇನ್ನೂ ಹೊಂದಿಸಲಾಗಿಲ್ಲ.");
+      }
+      const response = await fetch(CASHBOOK_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!response.ok) throw new Error("API ಸಂಪರ್ಕ ದೋಷ: " + response.status);
+      return await response.json();
+    }
+
     const form = document.getElementById("loginForm");
     const gmailInput = document.getElementById("gmailId");
     const passwordInput = document.getElementById("cashPassword");
@@ -184,21 +200,21 @@
         createMessage.textContent = "ಮೊದಲು Gmail ID ನಮೂದಿಸಿ.";
         createMessage.className = "message error"; return;
       }
-      if (!window.google || !google.script || !google.script.run) {
-        createMessage.textContent = "Activation Code ಕಳುಹಿಸಲು Apps Script Web App ಸಂಪರ್ಕ ಅಗತ್ಯ.";
-        createMessage.className = "message error"; return;
-      }
       const sendBtn = document.getElementById("sendActivationButton");
       sendBtn.disabled = true; sendBtn.textContent = "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...";
-      google.script.run.withSuccessHandler(result => {
-        sendBtn.disabled = false; sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
-        createMessage.textContent = result && result.message ? result.message : "Code ಕಳುಹಿಸುವಲ್ಲಿ ಸಮಸ್ಯೆ.";
-        createMessage.className = "message " + (result && result.ok ? "ok" : "error");
-      }).withFailureHandler(err => {
-        sendBtn.disabled = false; sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
-        createMessage.textContent = err && err.message ? err.message : "Email ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.";
-        createMessage.className = "message error";
-      }).sendActivationCode(gmail);
+      callCashBookApi("sendActivationCode", { gmailId: gmail })
+        .then(result => {
+          createMessage.textContent = result && result.message ? result.message : "Code ಕಳುಹಿಸುವಲ್ಲಿ ಸಮಸ್ಯೆ.";
+          createMessage.className = "message " + (result && result.ok ? "ok" : "error");
+        })
+        .catch(err => {
+          createMessage.textContent = err.message || "Email ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.";
+          createMessage.className = "message error";
+        })
+        .finally(() => {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
+        });
     });
 
     document.getElementById("savePasswordButton").addEventListener("click", () => {
@@ -218,14 +234,11 @@
         createMessage.textContent = "ಎರಡು Passwordಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.";
         createMessage.className = "message error"; return;
       }
-      if (!window.google || !google.script || !google.script.run) {
-        createMessage.textContent = "Password ರಚಿಸಲು ಈ ಪುಟವನ್ನು Apps Script Web App ಮೂಲಕ ತೆರೆಯಬೇಕು. GitHub API ಸಂಪರ್ಕ ಇನ್ನೂ ಜೋಡಿಸಬೇಕಿದೆ.";
-        createMessage.className = "message error"; return;
-      }
       const btn = document.getElementById("savePasswordButton");
       btn.disabled = true; btn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
-      google.script.run.withSuccessHandler(result => {
-        btn.disabled = false; btn.textContent = "Save Password";
+      callCashBookApi("createCashBookPassword", {
+        gmailId: gmail, activationCode: activation, newPassword: p1
+      }).then(result => {
         createMessage.textContent = result && result.message ? result.message : "ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಗಿದೆ.";
         createMessage.className = "message " + (result && result.ok ? "ok" : "error");
         if (result && result.ok) {
@@ -233,11 +246,12 @@
           document.getElementById("newPassword").value = "";
           document.getElementById("confirmPassword").value = "";
         }
-      }).withFailureHandler(err => {
-        btn.disabled = false; btn.textContent = "Save Password";
-        createMessage.textContent = err && err.message ? err.message : "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.";
+      }).catch(err => {
+        createMessage.textContent = err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.";
         createMessage.className = "message error";
-      }).createCashBookPassword(gmail, activation, p1);
+      }).finally(() => {
+        btn.disabled = false; btn.textContent = "Save Password";
+      });
     });
 
     form.addEventListener("submit", (event) => {
@@ -251,39 +265,24 @@
         return;
       }
 
-      if (!window.google || !google.script || !google.script.run) {
-        showMessage(
-          "ಈ Login ಪುಟವನ್ನು Google Apps Script Web App ಮೂಲಕ ತೆರೆಯಬೇಕು. GitHub Pages‌ನಿಂದ ನೇರವಾಗಿ Login API ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
-          "error"
-        );
-        return;
-      }
-
       loginButton.disabled = true;
       loginButton.textContent = "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...";
-
-      google.script.run
-        .withSuccessHandler((result) => {
-          loginButton.disabled = false;
-          loginButton.textContent = "Login";
-
+      callCashBookApi("loginCashBook", { gmailId: gmail, password: password })
+        .then(result => {
           if (!result || !result.ok) {
             showMessage(result && result.message ? result.message : "Login ವಿಫಲವಾಗಿದೆ.", "error");
             return;
           }
-
-          // Store only the short-lived session token for this browser tab.
           sessionStorage.setItem("cashBookSessionToken", result.token);
           sessionStorage.setItem("cashBookGmailId", result.gmailId);
           showMessage("Login ಯಶಸ್ವಿಯಾಗಿದೆ. ಮುಂದಿನ Main Menu ಹಂತವನ್ನು ಸಂಪರ್ಕಿಸಬೇಕು.", "ok");
           passwordInput.value = "";
         })
-        .withFailureHandler((error) => {
+        .catch(error => showMessage(error.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", "error"))
+        .finally(() => {
           loginButton.disabled = false;
           loginButton.textContent = "Login";
-          showMessage(error && error.message ? error.message : "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", "error");
-        })
-        .loginCashBook(gmail, password);
+        });
     });
   </script>
 </body>
