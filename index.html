@@ -169,6 +169,53 @@
       #ledgerPanel .ledger-fields { grid-template-columns:1fr; }
       .ledger-rule { width:100%; }
     }
+  
+/* ===== Voucher Entry layout based on supplied Access form screenshot ===== */
+#voucherPanel { padding:12px !important; }
+#voucherPanel .ledger-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
+#voucherPanel .ledger-heading h2 { margin:0 0 3px; font-size:19px; color:#17456e; }
+#voucherPanel .ledger-heading p { margin:0; color:#64748b; font-size:11px; }
+#voucherPanel .voucher-heading-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+#voucherPanel .voucher-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(280px,.92fr); gap:10px; align-items:start; }
+#voucherPanel .voucher-layout > .tile, #voucherPanel > .tile { min-width:0; padding:10px; margin:0; border:1px solid #d4e0ec; border-radius:12px; background:#fff; }
+#voucherPanel h3 { margin:0 0 8px; color:#17456e; font-size:14px; }
+#voucherPanel .voucher-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px 9px; align-items:end; }
+#voucherPanel label { display:block; margin:4px 0 3px; color:#334e68; font-size:11px; font-weight:600; }
+#voucherPanel input:not([type=checkbox]), #voucherPanel select, #voucherPanel textarea { width:100%; min-width:0; box-sizing:border-box; height:33px; padding:5px 8px; border:1px solid #b9cde2; border-radius:7px; background:#fff; color:#263746; font:inherit; font-size:12px; }
+#voucherPanel textarea { height:48px; min-height:48px; resize:vertical; }
+#voucherPanel .voucher-check { display:flex; align-items:center; gap:7px; min-height:33px; padding:5px 8px; border:1px solid #d4e0ec; border-radius:7px; background:#f5f9fd; font-size:12px; }
+#voucherPanel input[type=checkbox] { width:auto; height:auto; }
+#voucherPanel .voucher-inline-row { display:grid; grid-template-columns:112px minmax(0,1fr); gap:8px; align-items:center; margin:6px 0; }
+#voucherPanel .voucher-inline-row label { margin:0; font-size:12px; }
+#voucherPanel .voucher-inline-row select, #voucherPanel .voucher-inline-row input { margin:0; }
+#voucherPanel #vContraInfo, #voucherPanel #vStatus, #voucherPanel #deleteStatus { padding:7px 9px; margin:6px 0; border-radius:8px; background:#eef5fb; color:#486176; font-size:11px; }
+#voucherPanel .voucher-actions { display:flex; gap:7px; flex-wrap:wrap; margin:7px 0; }
+#voucherPanel .voucher-actions .app-btn { min-width:76px; padding:7px 16px; font-size:11px; font-weight:700; }
+#voucherPanel .voucher-actions .app-btn.primary { background:#246b8c; color:#fff; border-color:#246b8c; }
+#voucherPanel .voucher-balance-card { border:1px solid #d4e0ec; border-left:4px solid #4d91b3; border-radius:10px; padding:9px 11px; margin:6px 0; background:#f5f9fc; font-size:11px; color:#526b7f; }
+#voucherPanel .voucher-balance-card span { display:block; }
+#voucherPanel .voucher-balance-card strong { display:block; margin-top:3px; text-align:right; color:#17633f; font-size:17px; }
+#voucherPanel .voucher-balance-card.compact { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+#voucherPanel .voucher-balance-card.compact strong { margin:0; white-space:nowrap; }
+#voucherPanel .voucher-balance-card.total { border-left-color:#2b9b67; background:#edf8f2; }
+#voucherPanel .bank-balance-list { margin-top:7px; border-top:1px solid #d5e2ef; }
+#voucherPanel .bank-balance-row { display:flex; justify-content:space-between; gap:10px; padding:6px 1px; border-bottom:1px solid #e1eaf3; }
+#voucherPanel .bank-balance-row strong { white-space:nowrap; }
+#voucherPanel .bank-balance-total { border-top:1px solid #b8cadd; border-bottom:0; font-weight:700; }
+#voucherPanel .voucher-history { margin-top:12px !important; }
+#voucherPanel .list-heading { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+#voucherPanel .list-heading h3 { margin:0; }
+#voucherPanel .list-heading .spacer { flex:1; }
+#voucherPanel .table-wrap { width:100%; overflow-x:auto; margin-top:8px; }
+#voucherPanel table { width:100%; min-width:760px; border-collapse:collapse; font-size:11px; }
+#voucherPanel th { padding:8px 7px; text-align:left; background:#e5eef8; border:1px solid #d2dfed; white-space:nowrap; }
+#voucherPanel td { padding:7px; border:1px solid #d2dfed; }
+#voucherPanel .danger { color:#a32626; border-color:#e6bcbc; background:#fff7f7; }
+#voucherPanel #voucherApiNotice { display:block; margin-top:7px; padding:8px 10px; font-size:11px; }
+@media(max-width:850px) { #voucherPanel .voucher-layout { grid-template-columns:1fr; } }
+@media(max-width:600px) { #voucherPanel .voucher-fields { grid-template-columns:1fr 1fr; } #voucherPanel .voucher-inline-row { grid-template-columns:1fr; gap:3px; } }
+@media(max-width:420px) { #voucherPanel .voucher-fields { grid-template-columns:1fr; } }
+
   </style>
 </head>
 <body>
@@ -404,6 +451,187 @@
   </div>
 </section>
 <!-- END LEDGER ENTRY PANEL -->
+<section id="voucherPanel" class="app-panel voucher-panel">
+  <div class="ledger-heading">
+    <div>
+      <h2>Voucher Entry</h2>
+      <p class="muted">Access Form: frmVoucherEntry · Table: tblTransactions</p>
+    </div>
+    <div class="voucher-heading-actions">
+      <span class="ledger-rule">Dr = Receipts · Cr = Payments</span>
+      <button class="app-btn" id="voucherBackToMenuButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button>
+    </div>
+  </div>
+
+  <div class="voucher-layout">
+    <div class="tile">
+      <h3>Voucher Details</h3>
+
+      <div class="voucher-fields voucher-row-one">
+        <div>
+          <label for="vDate">ದಿನಾಂಕ</label>
+          <input type="date" id="vDate">
+        </div>
+        <div>
+          <label class="voucher-check" for="vContra">
+            <input type="checkbox" id="vContra"> Contra Entry
+          </label>
+        </div>
+        <div>
+          <label for="vPayMode">Pay Mode</label>
+          <select id="vPayMode">
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="voucher-fields voucher-row-two">
+        <div id="vFDArea" style="display:none">
+          <label class="voucher-check fd-check" for="vFDEnabled">
+            <input type="checkbox" id="vFDEnabled"> FD Entry
+          </label>
+        </div>
+        <div id="vFDOptionArea" style="display:none">
+          <label for="vFDOption">FD Interest ಆಯ್ಕೆ</label>
+          <select id="vFDOption">
+            <option value="">ಆಯ್ಕೆಮಾಡಿ</option>
+            <option value="FDR">FD Interest → FD Renewal</option>
+            <option value="FDI">FD Interest → SB Account</option>
+          </select>
+        </div>
+        <div>
+          <label for="vDrCr">ಜಮಾ / ಖರ್ಚು</label>
+          <select id="vDrCr">
+            <option value="Dr">Dr - Receipts (ಜಮೆ)</option>
+            <option value="Cr">Cr - Payments (ಖರ್ಚು)</option>
+          </select>
+        </div>
+        <div>
+          <label for="vNo">ರ/ಪಾ ಕ್ರಮ ಸಂಖ್ಯೆ</label>
+          <input id="vNo" readonly placeholder="Auto Number">
+        </div>
+      </div>
+
+      <div id="vContraInfo" class="status">Contra Entry OFF – ಸಾಮಾನ್ಯ Voucher Entry.</div>
+
+      <div class="voucher-inline-row">
+  <label for="vLedger" id="vLedgerLabel">Ledger ಹೆಸರು</label>
+  <select id="vLedger">
+    <option value="">Ledger ಆಯ್ಕೆಮಾಡಿ</option>
+  </select>
+</div>
+
+      <div id="vBankArea" class="voucher-inline-row">
+  <label for="vBankLedger">Bank Ledger</label>
+  <select id="vBankLedger">
+    <option value="">Bank Ledger ಆಯ್ಕೆಮಾಡಿ</option>
+  </select>
+</div>
+
+      <div id="vFDLedgerArea" style="display:none">
+        <label for="vFDLedger">FD Ledger ಹೆಸರು</label>
+        <select id="vFDLedger"><option value="">FD Ledger ಆಯ್ಕೆಮಾಡಿ</option></select>
+      </div>
+
+      <div class="voucher-inline-row">
+  <label for="vAmount">ಮೊತ್ತ (₹)</label>
+  <input type="number" id="vAmount" min="0"
+         step="0.01" placeholder="0.00">
+</div>
+
+<div class="voucher-inline-row">
+  <label for="vNarration">ವಿವರಣೆ (Narration)</label>
+  <textarea id="vNarration" rows="2"
+            placeholder="ವ್ಯವಹಾರದ ವಿವರ ನಮೂದಿಸಿ"></textarea>
+</div>
+
+      <div class="row voucher-actions">
+        <button class="btn primary" type="button" id="vSaveBtn">SAVE</button>
+        <button class="btn" type="button" id="vEditBtn">EDIT</button>
+        <button class="btn" type="button" id="vNewBtn">NEW</button>
+      </div>
+      <div id="vStatus" class="status">Voucher Entry Form ಸಿದ್ಧವಾಗಿದೆ.</div>
+      <div id="voucherApiNotice" class="app-message ok" style="display:block">
+        Voucher Save, Edit, Balance ಮತ್ತು Transaction History ಅನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheets APIಗೆ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ.
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: BALANCE -->
+    <div class="tile">
+      <h3>Cash / FD / Bank Balance</h3>
+
+      <div class="voucher-balance-card compact">
+        <span>Cash Balance</span>
+        <strong id="vCashBalance">₹ 0.00</strong>
+      </div>
+
+      <div class="voucher-balance-card compact">
+        <span>FD Balance (ಒಟ್ಟು)</span>
+        <strong id="vFDBalance">₹ 0.00</strong>
+      </div>
+
+      <div class="voucher-balance-card">
+        <span>Bank Balance – ಖಾತೆವಾರು</span>
+        <div id="vBankBalanceList" class="bank-balance-list">
+          <div class="bank-balance-row"><span>Bank ಖಾತೆಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ...</span><strong>₹ 0.00</strong></div>
+        </div>
+        <div class="bank-balance-row bank-balance-total">
+          <strong>ಒಟ್ಟು Bank Balance</strong>
+          <strong id="vBankBalance">₹ 0.00</strong>
+        </div>
+      </div>
+
+      <div class="voucher-balance-card total">
+        <span>ಒಟ್ಟು Cash + Bank Balance</span>
+        <strong id="vCashBankTotal">₹ 0.00</strong>
+      </div>
+    </div>
+  </div>
+
+  
+<div class="tile" style="margin-top:16px">
+
+  <div class="row list-heading">
+    <h3>Transaction List</h3>
+    <span class="count-pill">Voucher History</span>
+    <span style="flex:1"></span>
+    <button class="btn danger" type="button" id="deleteSelectedBtn">
+      DELETE SELECTED
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <input type="checkbox" id="selectAllTransactions">
+          </th>
+          <th>Date</th>
+          <th>Voucher No</th>
+          <th>Ledger Name</th>
+          <th>Dr / Cr</th>
+          <th>Amount</th>
+          <th>Narration</th>
+        </tr>
+      </thead>
+
+      <tbody id="vTransactionRows">
+        <tr>
+          <td colspan="7">Voucher History API ಸಂಪರ್ಕ ಮುಂದಿನ ಹಂತದಲ್ಲಿ.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="deleteStatus" class="status">
+    Delete ಮಾಡಲು Transaction ಆಯ್ಕೆಮಾಡಿ.
+  </div>
+
+</div>
+
+</section>
   </main>
 
   <script>
@@ -641,6 +869,11 @@ document.querySelectorAll("[data-module]").forEach(button => {
       return;
     }
 
+    if (button.dataset.module === "Voucher Entry") {
+      showAppPanel("voucherPanel");
+      return;
+    }
+
     setAppMessage(
       "menuMessage",
       button.dataset.module +
@@ -668,6 +901,32 @@ document.getElementById("ledgerClearButton").addEventListener("click", () => {
     ledgerFormMessage.textContent = "ಹೊಸ Ledger ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ Save ಮಾಡಿ.";
     ledgerFormMessage.className = "app-message";
   }
+});
+
+// Voucher Entry panel navigation and NEW form reset.
+document.getElementById("voucherBackToMenuButton").addEventListener("click", () => {
+  showAppPanel("mainMenuPanel");
+});
+document.getElementById("vNewBtn").addEventListener("click", () => {
+  document.getElementById("vDate").value = "";
+  document.getElementById("vContra").checked = false;
+  document.getElementById("vPayMode").value = "Cash";
+  document.getElementById("vDrCr").value = "Dr";
+  document.getElementById("vNo").value = "";
+  document.getElementById("vLedger").value = "";
+  document.getElementById("vBankLedger").value = "";
+  document.getElementById("vFDLedger").value = "";
+  document.getElementById("vAmount").value = "";
+  document.getElementById("vNarration").value = "";
+  document.getElementById("vStatus").textContent = "ಹೊಸ Voucher ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.";
+});
+document.getElementById("vSaveBtn").addEventListener("click", () => {
+  document.getElementById("vStatus").textContent =
+    "Voucher Save API ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheetsಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.";
+});
+document.getElementById("vEditBtn").addEventListener("click", () => {
+  document.getElementById("vStatus").textContent =
+    "Voucher Edit API ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.";
 });
 
 // Data Management back button (bind only if present).
