@@ -1459,7 +1459,11 @@ async function loadVoucherSetup() {
   const result = await apiWithSession("getVoucherSetup");
   if (!result || !result.ok) throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
   voucherState.ledgers = result.ledgers || [];
-  fillVoucherSelect("vLedger", voucherState.ledgers.filter(x => !["Cash","Bank","FD"].includes(x.LedgerType)), "Ledger ಆಯ್ಕೆಮಾಡಿ");
+  fillVoucherSelect(
+  "vLedger",
+  voucherState.ledgers,
+  "Ledger ಆಯ್ಕೆಮಾಡಿ"
+);
   fillVoucherSelect("vBankLedger", result.bankLedgers || [], "Bank Ledger ಆಯ್ಕೆಮಾಡಿ");
   fillVoucherSelect("vFDLedger", result.fdLedgers || [], "FD Ledger ಆಯ್ಕೆಮಾಡಿ");
 }
