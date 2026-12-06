@@ -220,6 +220,71 @@
       <p class="app-meta">ಒಂದು Gmail IDಗೆ ಪ್ರತ್ಯೇಕ Financial Year Spreadsheet.</p>
       <div id="yearList" class="year-list"><div class="app-meta">ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div></div>
     </section>
+ 
+<!-- LEDGER ENTRY PANEL -->
+<section id="ledgerPanel" class="app-panel">
+  <div class="app-top-row">
+    <h2>Ledger Entry – ಖಾತೆ ನಿರ್ವಹಣೆ</h2>
+    <button class="app-btn" id="ledgerBackButton" type="button">
+      Main Menuಗೆ ಹಿಂತಿರುಗಿ
+    </button>
+  </div>
+
+  <form id="ledgerForm">
+    <div class="field">
+      <label for="ledgerName">Ledger Name</label>
+      <input id="ledgerName" type="text" required maxlength="150">
+    </div>
+
+    <div class="field">
+      <label for="ledgerType">Ledger Type</label>
+      <select id="ledgerType" required>
+        <option value="">ಆಯ್ಕೆಮಾಡಿ</option>
+        <option value="Cash">Cash</option>
+        <option value="Bank">Bank</option>
+        <option value="FD">FD</option>
+        <option value="Income">Income</option>
+        <option value="Expense">Expense</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="bankAccountNo">Bank Account No</label>
+      <input id="bankAccountNo" type="text" maxlength="50">
+    </div>
+
+    <div class="field">
+      <label for="openingBalance">Opening Balance</label>
+      <input id="openingBalance" type="number" min="0" step="0.01" value="0">
+    </div>
+
+    <div class="field">
+      <label for="openingDrCr">Dr / Cr</label>
+      <select id="openingDrCr">
+        <option value="Dr">Dr</option>
+        <option value="Cr">Cr</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>
+        <input id="ledgerActive" type="checkbox" checked>
+        Active
+      </label>
+    </div>
+
+    <button class="app-btn primary" type="submit">
+      Save Ledger
+    </button>
+    <button class="app-btn" id="ledgerClearButton" type="button">
+      Clear
+    </button>
+
+    <div id="ledgerFormMessage" class="app-message"></div>
+  </form>
+</section>
+<!-- END LEDGER ENTRY PANEL -->
   </main>
 
   <script>
@@ -444,9 +509,35 @@
       if (dash && dash.ok) renderYearList(dash.cashBooks || []);
     }
     document.querySelectorAll("[data-open-panel]").forEach(button => button.addEventListener("click", () => showAppPanel(button.dataset.openPanel)));
-    document.querySelectorAll("[data-module]").forEach(button => button.addEventListener("click", () => {
-      setAppMessage("menuMessage", button.dataset.module + " ವಿಭಾಗದ ಮೂಲ Cash Book ಕಾರ್ಯವಿಧಾನವನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheets APIಗೆ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ. ಈಗಿನ Login ಮತ್ತು ಲೆಕ್ಕಾಚಾರದ ಮೂಲವನ್ನು ಬದಲಾಯಿಸಿಲ್ಲ.", false);
-    }));
+    
+document.querySelectorAll("[data-module]").forEach(button => {
+  button.addEventListener("click", () => {
+
+    if (button.dataset.module === "Ledger Entry") {
+      showAppPanel("ledgerPanel");
+      return;
+    }
+
+    setAppMessage(
+      "menuMessage",
+      button.dataset.module +
+      " ವಿಭಾಗವನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.",
+      false
+    );
+
+  });
+});
+
+document.getElementById("ledgerBackButton").addEventListener("click", () => {
+  showAppPanel("mainMenuPanel");
+});
+
+document.getElementById("ledgerClearButton").addEventListener("click", () => {
+  document.getElementById("ledgerForm").reset();
+  document.getElementById("openingBalance").value = "0";
+  document.getElementById("ledgerActive").checked = true;
+});
+
     document.getElementById("backToMenuButton").addEventListener("click", () => showAppPanel("mainMenuPanel"));
     document.getElementById("saveOrganizationButton").addEventListener("click", async () => {
       const name = document.getElementById("organizationName").value.trim();
