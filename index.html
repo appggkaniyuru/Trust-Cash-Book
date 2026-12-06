@@ -290,7 +290,10 @@
       <h2>Ledger Entry</h2>
       <p>Access Form: frmLedgerEntry · Table: tblLedger</p>
     </div>
-    <div class="ledger-rule">Real Account Rule · Dr = Receipts · Cr = Payments</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="ledger-rule">Real Account Rule · Dr = Receipts · Cr = Payments</div>
+      <button class="app-btn" id="ledgerBackToMenuButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button>
+    </div>
   </div>
 
   <div class="ledger-details-card">
@@ -602,9 +605,9 @@
     
 document.querySelectorAll("[data-module]").forEach(button => {
   button.addEventListener("click", () => {
-
     if (button.dataset.module === "Ledger Entry") {
       showAppPanel("ledgerPanel");
+      loadLedgerList();
       return;
     }
 
@@ -614,21 +617,29 @@ document.querySelectorAll("[data-module]").forEach(button => {
       " ವಿಭಾಗವನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.",
       false
     );
-
   });
 });
 
-document.getElementById("ledgerBackButton").addEventListener("click", () => {
+// Return from Ledger Entry to Main Menu.
+document.getElementById("ledgerBackToMenuButton").addEventListener("click", () => {
   showAppPanel("mainMenuPanel");
 });
 
+// Clear the Ledger form for a new entry.
 document.getElementById("ledgerClearButton").addEventListener("click", () => {
   document.getElementById("ledgerForm").reset();
   document.getElementById("openingBalance").value = "0";
+  document.getElementById("openingDrCr").value = "Dr";
   document.getElementById("ledgerActive").checked = true;
+  document.getElementById("ledgerFormMessage").textContent = "ಹೊಸ Ledger ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ Save ಮಾಡಿ.";
+  document.getElementById("ledgerFormMessage").className = "app-message";
 });
 
-    document.getElementById("backToMenuButton").addEventListener("click", () => showAppPanel("mainMenuPanel"));
+// Data Management back button (bind only if present).
+const backToMenuButton = document.getElementById("backToMenuButton");
+if (backToMenuButton) {
+  backToMenuButton.addEventListener("click", () => showAppPanel("mainMenuPanel"));
+}
     document.getElementById("saveOrganizationButton").addEventListener("click", async () => {
       const name = document.getElementById("organizationName").value.trim();
       const address = document.getElementById("organizationAddress").value.trim();
@@ -766,6 +777,7 @@ document.getElementById("ledgerForm").addEventListener("submit", async function(
     document.getElementById("openingBalance").value = "0";
     document.getElementById("openingDrCr").value = "Dr";
     document.getElementById("ledgerActive").checked = true;
+    await loadLedgerList();
 
   } catch (err) {
     status.textContent = "Save ಆಗಲಿಲ್ಲ: " + err.message;
