@@ -97,20 +97,71 @@
     .app-message { display:none; margin-top:13px; padding:11px 12px; border-radius:8px; font-size:13px; line-height:1.5; }
     .app-message.ok { display:block; color:var(--success); background:#ecfdf3; }
     .app-message.error { display:block; color:var(--danger); background:#fef3f2; }
-
-    .ledger-list-card { margin-top:18px; padding:16px; border:1px solid var(--border); border-radius:12px; background:#fff; }
-    .ledger-list-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
-    .ledger-list-header h3 { margin:0; font-size:18px; }
-    .ledger-list-tools { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; }
-    .ledger-table-wrap { width:100%; overflow-x:auto; }
-    .ledger-table { width:100%; border-collapse:collapse; min-width:850px; font-size:13px; }
-    .ledger-table th, .ledger-table td { border:1px solid var(--border); padding:10px 8px; text-align:left; white-space:nowrap; }
-    .ledger-table th { background:#eaf1fb; color:#123d83; font-weight:700; }
-    .ledger-empty { text-align:center !important; color:var(--muted); padding:18px !important; }
-
     @media(max-width:650px) { .menu-grid { grid-template-columns:1fr; } .app-top { padding:16px; } .app-panel { padding:17px; } }
 
     @media (max-width: 480px) { .login-card { padding: 25px 20px; } }
+
+    /* Ledger Entry layout matching the requested reference design */
+    .ledger-panel { padding: 12px !important; }
+    .ledger-page-heading {
+      display:flex; justify-content:space-between; align-items:flex-start;
+      gap:12px; flex-wrap:wrap; margin-bottom:10px;
+    }
+    .ledger-page-heading h2 { margin:0 0 5px !important; color:#17456e; font-size:19px !important; }
+    .ledger-page-heading p { margin:0; color:#64748b; font-size:11px; }
+    .ledger-rule { color:#173d5b; font-size:11px; padding-top:5px; }
+    .ledger-details-card,.ledger-list-box {
+      border:1px solid #d4e0ec; border-radius:12px; padding:10px;
+      background:#fff; margin-top:10px;
+    }
+    .ledger-details-card h3,.ledger-list-heading h3 {
+      margin:0 0 10px; font-size:14px; color:#17456e;
+    }
+    #ledgerPanel .ledger-fields {
+      display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px;
+      align-items:start;
+    }
+    #ledgerPanel .ledger-field { min-width:0; }
+    #ledgerPanel .ledger-field label {
+      display:block; font-size:11px; font-weight:600; margin:0 0 5px;
+      color:#334e68;
+    }
+    #ledgerPanel .ledger-field input,
+    #ledgerPanel .ledger-field select {
+      width:100%; height:31px; min-width:0; padding:5px 7px;
+      border:1px solid #b9cde2; border-radius:7px; font:inherit;
+      font-size:12px; background:#fff; color:#263746;
+    }
+    #ledgerPanel .ledger-field small {
+      display:block; margin-top:4px; font-size:9px; line-height:1.35;
+      color:#64748b;
+    }
+    .ledger-actions {
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px;
+    }
+    .ledger-status { display:flex; align-items:center; gap:5px; margin:0 10px 0 0; font-size:11px; }
+    .ledger-status input { width:auto !important; height:auto !important; }
+    #ledgerPanel .ledger-actions .app-btn { min-width:112px; padding:7px 12px; font-size:11px; }
+    #ledgerPanel .app-message { margin-top:8px; padding:8px 10px; font-size:11px; }
+    .ledger-list-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .ledger-list-heading h3 { margin:0; }
+    #ledgerRecordCount { font-size:11px; color:#173d5b; }
+    .ledger-table-wrap { width:100%; overflow-x:auto; margin-top:10px; }
+    .ledger-table { width:100%; min-width:800px; border-collapse:collapse; font-size:10px; }
+    .ledger-table th {
+      background:#e5eef8; color:#173d5b; text-align:left; padding:7px 6px;
+      border:1px solid #d2dfed; white-space:nowrap;
+    }
+    .ledger-table td { padding:7px 6px; border:1px solid #d2dfed; white-space:nowrap; }
+    .ledger-table tbody tr:nth-child(even) { background:#f7faff; }
+    .ledger-empty { text-align:center; color:#64748b; padding:12px !important; }
+    @media(max-width:900px) {
+      #ledgerPanel .ledger-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:520px) {
+      #ledgerPanel .ledger-fields { grid-template-columns:1fr; }
+      .ledger-rule { width:100%; }
+    }
   </style>
 </head>
 <body>
@@ -233,86 +284,95 @@
     </section>
  
 <!-- LEDGER ENTRY PANEL -->
-<section id="ledgerPanel" class="app-panel">
-  <div class="app-top-row">
-    <h2>Ledger Entry – ಖಾತೆ ನಿರ್ವಹಣೆ</h2>
-    <button class="app-btn" id="ledgerBackButton" type="button">
-      Main Menuಗೆ ಹಿಂತಿರುಗಿ
-    </button>
+<section id="ledgerPanel" class="app-panel ledger-panel">
+  <div class="ledger-page-heading">
+    <div>
+      <h2>Ledger Entry</h2>
+      <p>Access Form: frmLedgerEntry · Table: tblLedger</p>
+    </div>
+    <div class="ledger-rule">Real Account Rule · Dr = Receipts · Cr = Payments</div>
   </div>
 
-  <form id="ledgerForm">
-    <div class="field">
-      <label for="ledgerName">Ledger Name</label>
-      <input id="ledgerName" type="text" required maxlength="150">
-    </div>
+  <div class="ledger-details-card">
+    <h3>Ledger Details</h3>
+    <form id="ledgerForm">
+      <div class="ledger-fields">
+        <div class="ledger-field">
+          <label for="ledgerName">Ledger Name *</label>
+          <input id="ledgerName" type="text" required maxlength="150"
+                 placeholder="Ledger ಹೆಸರನ್ನು ನಮೂದಿಸಿ">
+        </div>
+        <div class="ledger-field">
+          <label for="ledgerType">Ledger Type *</label>
+          <select id="ledgerType" required>
+            <option value="">Select Ledger Type</option>
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank</option>
+            <option value="FD">FD</option>
+            <option value="Asset">Asset</option>
+            <option value="Income">Income</option>
+            <option value="Expense">Expense</option>
+            <option value="Liability">Liability</option>
+            <option value="Capital">Capital</option>
+          </select>
+        </div>
+        <div class="ledger-field">
+          <label for="bankAccountNo">Bank Account No</label>
+          <input id="bankAccountNo" type="text" maxlength="50"
+                 placeholder="Bank / FD account number (if applicable)">
+        </div>
+        <div class="ledger-field">
+          <label for="openingBalance">Opening Balance (₹)</label>
+          <input id="openingBalance" type="number" min="0" step="0.01" value="0">
+        </div>
+        <div class="ledger-field">
+          <label for="openingDrCr">Opening Balance Dr / Cr</label>
+          <select id="openingDrCr">
+            <option value="Dr">Dr</option>
+            <option value="Cr">Cr</option>
+          </select>
+          <small>ಖಾಲಿ Ledger Opening Balance ಸರಿ ಮಾಡಿ. Voucher ನಮೂದು: Dr = Receipts, Cr = Payments.</small>
+        </div>
+      </div>
 
-    <div class="field">
-      <label for="ledgerType">Ledger Type</label>
-      <select id="ledgerType" required>
-        <option value="">ಆಯ್ಕೆಮಾಡಿ</option>
-<option value="Cash">Cash</option>
-<option value="Bank">Bank</option>
-<option value="FD">FD</option>
-<option value="Asset">Asset</option>
-<option value="Income">Income</option>
-<option value="Expense">Expense</option>
-<option value="Liability">Liability</option>
-<option value="Capital">Capital</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="bankAccountNo">Bank Account No</label>
-      <input id="bankAccountNo" type="text" maxlength="50">
-    </div>
-
-    <div class="field">
-      <label for="openingBalance">Opening Balance</label>
-      <input id="openingBalance" type="number" min="0" step="0.01" value="0">
-    </div>
-
-    <div class="field">
-      <label for="openingDrCr">Dr / Cr</label>
-      <select id="openingDrCr">
-        <option value="Dr">Dr</option>
-        <option value="Cr">Cr</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>
-        <input id="ledgerActive" type="checkbox" checked>
-        Active
-      </label>
-    </div>
-
-    <button class="app-btn primary" type="submit">
-      Save Ledger
-    </button>
-    <button class="app-btn" id="ledgerClearButton" type="button">
-      Clear
-    </button>
-
-    <div id="ledgerFormMessage" class="app-message"></div>
-  </form>
-
-  <section class="ledger-list-card" aria-labelledby="ledgerListHeading">
-    <div class="ledger-list-header">
-      <h3 id="ledgerListHeading">Ledger List</h3>
-      <div class="ledger-list-tools">
-        <span id="ledgerRecordCount">0 Records</span>
+      <div class="ledger-actions">
+        <label class="ledger-status" for="ledgerActive">
+          Status <input id="ledgerActive" type="checkbox" checked> Active
+        </label>
+        <button class="app-btn primary" type="submit">Save Ledger</button>
+        <button class="app-btn" id="ledgerClearButton" type="button">New / Clear</button>
         <button class="app-btn" id="refreshLedgerBtn" type="button">Refresh List</button>
       </div>
+      <div id="ledgerFormMessage" class="app-message">ಹೊಸ Ledger ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ Save ಮಾಡಿ.</div>
+    </form>
+  </div>
+
+  <div class="ledger-list-box">
+    <div class="ledger-list-heading">
+      <h3>Ledger List</h3>
+      <span id="ledgerRecordCount">0 Records</span>
     </div>
     <div class="ledger-table-wrap">
       <table class="ledger-table">
-        <thead><tr><th>Ledger ID</th><th>Ledger Name</th><th>Type</th><th>Bank Account No</th><th>Opening Balance</th><th>Dr / Cr</th><th>Status</th><th>Action</th></tr></thead>
-        <tbody id="ledgerTableBody"><tr><td colspan="8" class="ledger-empty">Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</td></tr></tbody>
+        <thead>
+          <tr>
+            <th>Ledger ID</th>
+            <th>Ledger Name</th>
+            <th>Type</th>
+            <th>Bank Account No</th>
+            <th>Opening Balance</th>
+            <th>Dr / Cr</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody">
+          <tr><td colspan="8" class="ledger-empty">Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</td></tr>
+        </tbody>
       </table>
     </div>
     <div id="ledgerListMessage" class="app-message"></div>
-  </section>
+  </div>
 </section>
 <!-- END LEDGER ENTRY PANEL -->
   </main>
@@ -545,7 +605,6 @@ document.querySelectorAll("[data-module]").forEach(button => {
 
     if (button.dataset.module === "Ledger Entry") {
       showAppPanel("ledgerPanel");
-      loadLedgerList();
       return;
     }
 
@@ -619,6 +678,56 @@ document.getElementById("ledgerClearButton").addEventListener("click", () => {
       } catch (_) { /* user can login again */ }
     })();
 
+async function loadLedgerList() {
+  const tbody = document.getElementById("ledgerTableBody");
+  const count = document.getElementById("ledgerRecordCount");
+  const message = document.getElementById("ledgerListMessage");
+  const refreshButton = document.getElementById("refreshLedgerBtn");
+  if (!tbody) return;
+
+  tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">Ledger ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...</td></tr>';
+  if (refreshButton) refreshButton.disabled = true;
+
+  try {
+    const result = await apiWithSession("getLedgers");
+    if (!result || !result.ok) throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+
+    const items = result.items || [];
+    count.textContent = items.length + " Records";
+    tbody.innerHTML = "";
+
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">ಯಾವುದೇ Ledger ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.</td></tr>';
+    } else {
+      items.forEach(item => {
+        const tr = document.createElement("tr");
+        const values = [
+          item.LedgerID, item.LedgerName, item.LedgerType,
+          item.BankAccountNo || "-",
+          Number(item.OpeningBalance || 0).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2}),
+          item.DrCr, item.IsActive ? "Active" : "Inactive", "—"
+        ];
+        values.forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = String(value ?? "");
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+    message.textContent = items.length + " Ledger ದಾಖಲೆಗಳು Google Sheets‌ನಿಂದ ಲೋಡ್ ಆಗಿವೆ.";
+    message.className = "app-message ok";
+  } catch (error) {
+    tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">Ledger ಪಟ್ಟಿ ಪಡೆಯುವಲ್ಲಿ ದೋಷ.</td></tr>';
+    message.textContent = "ದೋಷ: " + error.message;
+    message.className = "app-message error";
+  } finally {
+    if (refreshButton) refreshButton.disabled = false;
+  }
+}
+
+document.getElementById("refreshLedgerBtn").addEventListener("click", loadLedgerList);
+
 document.getElementById("ledgerForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
@@ -652,7 +761,6 @@ document.getElementById("ledgerForm").addEventListener("submit", async function(
 
     status.textContent = result.message + " Ledger ID: " + result.LedgerID;
     status.className = "app-message ok";
-    await loadLedgerList();
 
     this.reset();
     document.getElementById("openingBalance").value = "0";
@@ -667,54 +775,6 @@ document.getElementById("ledgerForm").addEventListener("submit", async function(
     btn.textContent = "Save Ledger";
   }
 });
-
-
-    // LEDGER LIST - GOOGLE SHEETS
-    async function loadLedgerList() {
-      const tbody = document.getElementById("ledgerTableBody");
-      const count = document.getElementById("ledgerRecordCount");
-      const message = document.getElementById("ledgerListMessage");
-      const refreshButton = document.getElementById("refreshLedgerBtn");
-      if (!tbody || !count || !message) return;
-      tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">Ledger ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...</td></tr>';
-      if (refreshButton) refreshButton.disabled = true;
-      try {
-        const result = await apiWithSession("getLedgers");
-        if (!result || !result.ok) throw new Error((result && result.message) || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-        const items = Array.isArray(result.items) ? result.items : [];
-        count.textContent = items.length + " Records";
-        tbody.innerHTML = "";
-        if (!items.length) {
-          tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">ಯಾವುದೇ Ledger ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.</td></tr>';
-          message.textContent = "Ledger ಪಟ್ಟಿ ಖಾಲಿಯಿದೆ.";
-          message.className = "app-message";
-          return;
-        }
-        items.forEach(item => {
-          const tr = document.createElement("tr");
-          const active = item.IsActive === true || String(item.IsActive).toUpperCase() === "TRUE";
-          const values = [item.LedgerID, item.LedgerName, item.LedgerType, item.BankAccountNo || "-",
-            Number(item.OpeningBalance || 0).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2}),
-            item.DrCr || "Dr", active ? "Active" : "Inactive", "—"];
-          values.forEach(value => {
-            const td = document.createElement("td");
-            td.textContent = String(value == null ? "" : value);
-            tr.appendChild(td);
-          });
-          tbody.appendChild(tr);
-        });
-        message.textContent = items.length + " Ledger ದಾಖಲೆಗಳು Google Sheets‌ನಿಂದ ಲೋಡ್ ಆಗಿವೆ.";
-        message.className = "app-message ok";
-      } catch (error) {
-        tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty"></td></tr>';
-        tbody.querySelector("td").textContent = error.message || "Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.";
-        message.textContent = "ದೋಷ: " + (error.message || "Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
-        message.className = "app-message error";
-      } finally {
-        if (refreshButton) refreshButton.disabled = false;
-      }
-    }
-    document.getElementById("refreshLedgerBtn").addEventListener("click", loadLedgerList);
 
   </script>
 </body>
