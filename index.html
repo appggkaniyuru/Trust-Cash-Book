@@ -97,6 +97,17 @@
     .app-message { display:none; margin-top:13px; padding:11px 12px; border-radius:8px; font-size:13px; line-height:1.5; }
     .app-message.ok { display:block; color:var(--success); background:#ecfdf3; }
     .app-message.error { display:block; color:var(--danger); background:#fef3f2; }
+
+    .ledger-list-card { margin-top:18px; padding:16px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+    .ledger-list-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+    .ledger-list-header h3 { margin:0; font-size:18px; }
+    .ledger-list-tools { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; }
+    .ledger-table-wrap { width:100%; overflow-x:auto; }
+    .ledger-table { width:100%; border-collapse:collapse; min-width:850px; font-size:13px; }
+    .ledger-table th, .ledger-table td { border:1px solid var(--border); padding:10px 8px; text-align:left; white-space:nowrap; }
+    .ledger-table th { background:#eaf1fb; color:#123d83; font-weight:700; }
+    .ledger-empty { text-align:center !important; color:var(--muted); padding:18px !important; }
+
     @media(max-width:650px) { .menu-grid { grid-template-columns:1fr; } .app-top { padding:16px; } .app-panel { padding:17px; } }
 
     @media (max-width: 480px) { .login-card { padding: 25px 20px; } }
@@ -239,7 +250,7 @@
     <div class="field">
       <label for="ledgerType">Ledger Type</label>
       <select id="ledgerType" required>
-        <<option value="">ಆಯ್ಕೆಮಾಡಿ</option>
+        <option value="">ಆಯ್ಕೆಮಾಡಿ</option>
 <option value="Cash">Cash</option>
 <option value="Bank">Bank</option>
 <option value="FD">FD</option>
@@ -285,95 +296,23 @@
 
     <div id="ledgerFormMessage" class="app-message"></div>
   </form>
-  
-/* =========================================
-   LEDGER LIST - GOOGLE SHEETS
-========================================= */
 
-async function loadLedgerList() {
-  const tbody = document.getElementById("ledgerTableBody");
-  const count = document.getElementById("ledgerRecordCount");
-  const message = document.getElementById("ledgerListMessage");
-  const refreshButton = document.getElementById("refreshLedgerBtn");
-
-  if (!tbody) return;
-
-  tbody.innerHTML = `
-    <tr><td colspan="8" class="ledger-empty">
-      Ledger ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...
-    </td></tr>`;
-
-  if (refreshButton) refreshButton.disabled = true;
-
-  try {
-    const result = await apiWithSession("getLedgers");
-
-    if (!result || !result.ok) {
-      throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-    }
-
-    const items = result.items || [];
-
-    count.textContent = items.length + " Records";
-    tbody.innerHTML = "";
-
-    if (items.length === 0) {
-      tbody.innerHTML = `
-        <tr><td colspan="8" class="ledger-empty">
-          ಯಾವುದೇ Ledger ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.
-        </td></tr>`;
-      message.textContent = "Ledger ಪಟ್ಟಿ ಖಾಲಿಯಿದೆ.";
-      message.className = "app-message";
-      return;
-    }
-
-    items.forEach(item => {
-      const tr = document.createElement("tr");
-
-      const values = [
-        item.LedgerID,
-        item.LedgerName,
-        item.LedgerType,
-        item.BankAccountNo || "-",
-        Number(item.OpeningBalance || 0).toLocaleString("en-IN", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        }),
-        item.DrCr,
-        item.IsActive ? "Active" : "Inactive",
-        "—"
-      ];
-
-      values.forEach(value => {
-        const td = document.createElement("td");
-        td.textContent = String(value ?? "");
-        tr.appendChild(td);
-      });
-
-      tbody.appendChild(tr);
-    });
-
-    message.textContent =
-      items.length + " Ledger ದಾಖಲೆಗಳು Google Sheets‌ನಿಂದ ಲೋಡ್ ಆಗಿವೆ.";
-    message.className = "app-message ok";
-
-  } catch (error) {
-    tbody.innerHTML = `
-      <tr><td colspan="8" class="ledger-empty">
-        ${error.message}
-      </td></tr>`;
-
-    message.textContent = "ದೋಷ: " + error.message;
-    message.className = "app-message error";
-
-  } finally {
-    if (refreshButton) refreshButton.disabled = false;
-  }
-}
-
-document.getElementById("refreshLedgerBtn")
-  .addEventListener("click", loadLedgerList);
-
+  <section class="ledger-list-card" aria-labelledby="ledgerListHeading">
+    <div class="ledger-list-header">
+      <h3 id="ledgerListHeading">Ledger List</h3>
+      <div class="ledger-list-tools">
+        <span id="ledgerRecordCount">0 Records</span>
+        <button class="app-btn" id="refreshLedgerBtn" type="button">Refresh List</button>
+      </div>
+    </div>
+    <div class="ledger-table-wrap">
+      <table class="ledger-table">
+        <thead><tr><th>Ledger ID</th><th>Ledger Name</th><th>Type</th><th>Bank Account No</th><th>Opening Balance</th><th>Dr / Cr</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="ledgerTableBody"><tr><td colspan="8" class="ledger-empty">Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</td></tr></tbody>
+      </table>
+    </div>
+    <div id="ledgerListMessage" class="app-message"></div>
+  </section>
 </section>
 <!-- END LEDGER ENTRY PANEL -->
   </main>
@@ -606,6 +545,7 @@ document.querySelectorAll("[data-module]").forEach(button => {
 
     if (button.dataset.module === "Ledger Entry") {
       showAppPanel("ledgerPanel");
+      loadLedgerList();
       return;
     }
 
@@ -712,6 +652,7 @@ document.getElementById("ledgerForm").addEventListener("submit", async function(
 
     status.textContent = result.message + " Ledger ID: " + result.LedgerID;
     status.className = "app-message ok";
+    await loadLedgerList();
 
     this.reset();
     document.getElementById("openingBalance").value = "0";
@@ -726,6 +667,54 @@ document.getElementById("ledgerForm").addEventListener("submit", async function(
     btn.textContent = "Save Ledger";
   }
 });
+
+
+    // LEDGER LIST - GOOGLE SHEETS
+    async function loadLedgerList() {
+      const tbody = document.getElementById("ledgerTableBody");
+      const count = document.getElementById("ledgerRecordCount");
+      const message = document.getElementById("ledgerListMessage");
+      const refreshButton = document.getElementById("refreshLedgerBtn");
+      if (!tbody || !count || !message) return;
+      tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">Ledger ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...</td></tr>';
+      if (refreshButton) refreshButton.disabled = true;
+      try {
+        const result = await apiWithSession("getLedgers");
+        if (!result || !result.ok) throw new Error((result && result.message) || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+        const items = Array.isArray(result.items) ? result.items : [];
+        count.textContent = items.length + " Records";
+        tbody.innerHTML = "";
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">ಯಾವುದೇ Ledger ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.</td></tr>';
+          message.textContent = "Ledger ಪಟ್ಟಿ ಖಾಲಿಯಿದೆ.";
+          message.className = "app-message";
+          return;
+        }
+        items.forEach(item => {
+          const tr = document.createElement("tr");
+          const active = item.IsActive === true || String(item.IsActive).toUpperCase() === "TRUE";
+          const values = [item.LedgerID, item.LedgerName, item.LedgerType, item.BankAccountNo || "-",
+            Number(item.OpeningBalance || 0).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2}),
+            item.DrCr || "Dr", active ? "Active" : "Inactive", "—"];
+          values.forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = String(value == null ? "" : value);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        message.textContent = items.length + " Ledger ದಾಖಲೆಗಳು Google Sheets‌ನಿಂದ ಲೋಡ್ ಆಗಿವೆ.";
+        message.className = "app-message ok";
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty"></td></tr>';
+        tbody.querySelector("td").textContent = error.message || "Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.";
+        message.textContent = "ದೋಷ: " + (error.message || "Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
+        message.className = "app-message error";
+      } finally {
+        if (refreshButton) refreshButton.disabled = false;
+      }
+    }
+    document.getElementById("refreshLedgerBtn").addEventListener("click", loadLedgerList);
 
   </script>
 </body>
