@@ -313,14 +313,58 @@
 
 
 /* Final report alignment and one-page PDF layout */
-.cfb-summary-columns { margin-top: 8px; gap: 10px; }
-.cfb-summary-columns .cfb-category-totals { margin-top: 0; width: 100%; table-layout: fixed; }
-.cfb-summary-columns .cfb-category-totals th { width: 68%; }
-.cfb-summary-columns .cfb-category-totals td { width: 32%; }
+.cfb-summary-columns {
+  margin-top: 8px;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+.cfb-balance-table,
+.cfb-summary-columns .cfb-category-totals {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.cfb-balance-table th,
+.cfb-balance-table td,
+.cfb-summary-columns .cfb-category-totals th,
+.cfb-summary-columns .cfb-category-totals td {
+  border: 1.25px solid #222 !important;
+  box-sizing: border-box;
+}
+.cfb-summary-columns .cfb-category-totals {
+  margin: 0;
+}
+.cfb-summary-columns .cfb-category-totals th { width: 83%; }
+.cfb-summary-columns .cfb-category-totals td { width: 17%; }
+.cfb-summary-columns .cfb-category-totals tr { height: 25px; }
+.cfb-summary-columns .cfb-category-totals th,
+.cfb-summary-columns .cfb-category-totals td {
+  padding: 5px 6px;
+  font-size: 12px;
+}
 .cfb-balance-section, .cfb-balance-table tr, .cfb-category-totals tr { break-inside: avoid; page-break-inside: avoid; }
 .cfb-print-report { background:#fff; color:#111; padding:0; }
 .login-card ~ .login-card { display:none !important; }
 #appShell > .app-top ~ .app-top { display:none !important; }
+
+  
+@media print {
+  .cfb-two-columns { gap: 10px !important; }
+  .cfb-balance-table, .cfb-category-totals {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+  }
+  .cfb-balance-table th, .cfb-balance-table td,
+  .cfb-category-totals th, .cfb-category-totals td {
+    border: 1.25px solid #222 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
 
   </style>
 </head>
@@ -1199,6 +1243,7 @@ async function createCashFdBankBalanceReport() {
           <section class="cfb-balance-section">
             <h4>ಆರಂಭಿಕ ಶಿಲ್ಕು</h4>
             <table class="cfb-balance-table">
+              <colgroup><col style="width:83%"><col style="width:17%"></colgroup>
               <thead><tr><th>ಖಾತೆಯ ಹೆಸರು</th><th class="num">ಮೊತ್ತ (₹)</th></tr></thead>
               <tbody>${openingRows || emptyRow}</tbody>
               <tfoot><tr><th>ಒಟ್ಟು ಆರಂಭಿಕ ಶಿಲ್ಕು</th><th class="num">${reportMoney(openingTotal)}</th></tr></tfoot>
@@ -1208,6 +1253,7 @@ async function createCashFdBankBalanceReport() {
           <section class="cfb-balance-section">
             <h4>ಅಂತಿಮ ಶಿಲ್ಕು</h4>
             <table class="cfb-balance-table">
+              <colgroup><col style="width:83%"><col style="width:17%"></colgroup>
               <thead><tr><th>ಖಾತೆಯ ಹೆಸರು</th><th class="num">ಮೊತ್ತ (₹)</th></tr></thead>
               <tbody>${closingRows || emptyRow}</tbody>
               <tfoot><tr><th>ಒಟ್ಟು ಅಂತಿಮ ಶಿಲ್ಕು</th><th class="num">${reportMoney(closingTotal)}</th></tr></tfoot>
@@ -1217,6 +1263,7 @@ async function createCashFdBankBalanceReport() {
 
         <div class="cfb-two-columns cfb-summary-columns">
           <table class="cfb-category-totals">
+            <colgroup><col style="width:83%"><col style="width:17%"></colgroup>
             <tbody>
               <tr><th>Cash – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("cash", "OpeningBalance"))}</td></tr>
               <tr><th>FD – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("fd", "OpeningBalance"))}</td></tr>
@@ -1224,6 +1271,7 @@ async function createCashFdBankBalanceReport() {
             </tbody>
           </table>
           <table class="cfb-category-totals">
+            <colgroup><col style="width:83%"><col style="width:17%"></colgroup>
             <tbody>
               <tr><th>Cash – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("cash", "ClosingBalance"))}</td></tr>
               <tr><th>FD – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("fd", "ClosingBalance"))}</td></tr>
