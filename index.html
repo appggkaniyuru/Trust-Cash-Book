@@ -102,6 +102,17 @@
     @media (max-width: 480px) { .login-card { padding: 25px 20px; } }
 
 
+
+    .report-result { margin-top:18px; overflow-x:auto; }
+    .report-result table { width:100%; border-collapse:collapse; background:#fff; }
+    .report-result th,.report-result td { border:1px solid #d6deea; padding:9px; text-align:left; }
+    .report-result th { background:#eef4fb; }
+    .report-result .num { text-align:right; white-space:nowrap; }
+    .report-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:14px; }
+    .report-summary article { padding:13px; border:1px solid #d6deea; border-radius:9px; background:#f8fbff; }
+    .report-summary strong { display:block; margin-top:6px; font-size:18px; }
+    @media(max-width:750px){.reports-date-row{grid-template-columns:1fr 1fr}.reports-options{grid-template-columns:1fr}.report-summary{grid-template-columns:1fr 1fr}}
+
     /* Reports main page */
     #reportsPanel { padding:18px; }
     .reports-date-row {
@@ -691,8 +702,6 @@
 </div>
 
 </section>
-  </main>
-
 
     <section id="reportsPanel" class="app-panel">
       <div class="app-top-row" style="margin-bottom:14px">
@@ -753,8 +762,13 @@
         <button class="app-btn" id="reportPdfButton" type="button">Export PDF</button>
         <button class="app-btn" id="reportExcelButton" type="button">Export Excel</button>
       </div>
-      <div class="reports-note" id="reportsMessage">ವರದಿ ಆಯ್ಕೆಮಾಡಿ. Print Preview ಅಥವಾ Export ಆಯ್ಕೆಯನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.</div>
+      <div class="reports-note" id="reportsMessage">ವರದಿ ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ದಿನಾಂಕ ನಮೂದಿಸಿ.</div>
+      <div id="reportResult"></div>
     </section>
+  </main>
+
+
+
 
   <script>
     // Set this to your deployed Cloudflare Worker URL after setup.
@@ -1039,26 +1053,52 @@ document.getElementById("voucherBackToMenuButton").addEventListener("click", () 
 document.getElementById("reportsBackToMenuButton").addEventListener("click", () => {
   showAppPanel("mainMenuPanel");
 });
-function showReportsSetupMessage() {
+function reportMoney(value) {
+  return new Intl.NumberFormat("en-IN", { style:"currency", currency:"INR", minimumFractionDigits:2 }).format(Number(value || 0));
+}
+function escapeReportText(value) {
+  return String(value ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;", "\"":"&quot;", "'":"&#39;"}[c]));
+}
+async function createCashFdBankBalanceReport() {
   const from = document.getElementById("reportFromDate").value;
   const to = document.getElementById("reportToDate").value;
-  const selected = document.querySelector('input[name="reportType"]:checked');
   const message = document.getElementById("reportsMessage");
-  if (!from || !to) {
-    message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ.";
-    return;
+  const output = document.getElementById("reportResult");
+  if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
+  if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
+  const selected = document.querySelector('input[name="reportType"]:checked');
+  if (!selected || selected.value !== "cash-fd-bank") {
+    message.textContent = "ಪ್ರಸ್ತುತ 1. Cash / FD / Bank Balance ವರದಿಯನ್ನು ಮಾತ್ರ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ.";
+    return false;
   }
-  if (from > to) {
-    message.textContent = "ದಿನಾಂಕದಿಂದ ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕವು ದಿನಾಂಕದವರೆಗೆ ಆಯ್ಕೆಗಿಂತ ಹಿಂದಿನದಾಗಿರಬೇಕು.";
-    return;
-  }
-  message.textContent = "ದಿನಾಂಕ: " + from + " ರಿಂದ " + to +
-    " · ಆಯ್ಕೆ ಮಾಡಿದ ವರದಿ: " + (selected ? selected.parentElement.innerText.trim() : "") +
-    " · ಈ ವರದಿಯ Print / PDF / Excel ಕಾರ್ಯವನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheets APIಗೆ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ.";
+  message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳ ವಹಿವಾಟುಗಳನ್ನು Google Sheetsನಿಂದ ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+  output.innerHTML = "";
+  try {
+    // Apps Script doPost dispatcher must implement this action and return account-wise balances.
+    const data = await apiWithSession("getCashFdBankBalanceReport", { fromDate: from, toDate: to });
+    if (!data || !data.ok) throw new Error(data?.message || "ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    const accounts = (data.accounts || []).filter(a => ["cash","fd","bank"].includes(String(a.LedgerType || "").toLowerCase()));
+    const totals = { cash:0, fd:0, bank:0, receipts:0, payments:0 };
+    accounts.forEach(a => { const t=String(a.LedgerType||"").toLowerCase(); totals[t] += Number(a.ClosingBalance||0); });
+    totals.receipts = Number(data.totalReceipts || 0);
+    totals.payments = Number(data.totalPayments || 0);
+    const rows = accounts.map(a => `<tr><td>${escapeReportText(a.LedgerName)}</td><td>${escapeReportText(a.LedgerType)}</td><td class="num">${reportMoney(a.OpeningBalance)}</td><td class="num">${reportMoney(a.PeriodReceipts)}</td><td class="num">${reportMoney(a.PeriodPayments)}</td><td class="num">${reportMoney(a.ClosingBalance)}</td></tr>`).join("");
+    const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
+    const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
+    output.innerHTML = `<div class="report-result"><div style="text-align:center"><h2>${org}</h2><p>${address}</p><h3>Cash / FD / Bank Balance ವರದಿ</h3><p>${from} ರಿಂದ ${to}</p></div><table><thead><tr><th>Ledger ಹೆಸರು</th><th>ವಿಧ</th><th class="num">ಆರಂಭಿಕ ಶಿಲ್ಕು (₹)</th><th class="num">ಒಟ್ಟು ಸ್ವೀಕೃತಿ (₹)</th><th class="num">ಒಟ್ಟು ಪಾವತಿ (₹)</th><th class="num">ಅಂತಿಮ ಶಿಲ್ಕು (₹)</th></tr></thead><tbody>${rows || '<tr><td colspan="6">ಈ ಅವಧಿಗೆ Cash / FD / Bank Ledger ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody><tfoot><tr><th colspan="2">ಒಟ್ಟು</th><th class="num">${reportMoney(data.openingTotal)}</th><th class="num">${reportMoney(totals.receipts)}</th><th class="num">${reportMoney(totals.payments)}</th><th class="num">${reportMoney(data.closingTotal)}</th></tr></tfoot></table><div class="report-summary"><article>Cash ಅಂತಿಮ ಶಿಲ್ಕು<strong>${reportMoney(totals.cash)}</strong></article><article>FD ಅಂತಿಮ ಶಿಲ್ಕು<strong>${reportMoney(totals.fd)}</strong></article><article>Bank ಅಂತಿಮ ಶಿಲ್ಕು<strong>${reportMoney(totals.bank)}</strong></article><article>ಒಟ್ಟು Cash + FD + Bank<strong>${reportMoney(totals.cash+totals.fd+totals.bank)}</strong></article></div></div>`;
+    message.textContent = "ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
+    return true;
+  } catch (error) { message.textContent = "ವರದಿ ದೋಷ: " + error.message; return false; }
 }
-document.getElementById("reportPreviewButton").addEventListener("click", showReportsSetupMessage);
-document.getElementById("reportPdfButton").addEventListener("click", showReportsSetupMessage);
-document.getElementById("reportExcelButton").addEventListener("click", showReportsSetupMessage);
+document.getElementById("reportPreviewButton").addEventListener("click", async () => { if (await createCashFdBankBalanceReport()) window.print(); });
+document.getElementById("reportPdfButton").addEventListener("click", async () => { if (await createCashFdBankBalanceReport()) window.print(); });
+document.getElementById("reportExcelButton").addEventListener("click", async () => {
+  if (!(await createCashFdBankBalanceReport())) return;
+  const table = document.querySelector("#reportResult table");
+  const csv = Array.from(table.rows).map(row => Array.from(row.cells).map(cell => '"'+cell.innerText.replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="Cash_FD_Bank_Balance_Report.csv"; a.click(); URL.revokeObjectURL(url);
+});
 
 document.getElementById("vNewBtn").addEventListener("click", () => {
   document.getElementById("vDate").value = "";
