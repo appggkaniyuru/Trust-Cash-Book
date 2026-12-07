@@ -289,7 +289,29 @@
 #voucherPanel #vFDOptionArea { min-width:0; }
 #voucherPanel #vFDOptionArea select { width:100%; }
 
-  </style>
+  
+/* Cash FD Bank balance paired report */
+.cfb-report-heading{text-align:center;margin-bottom:12px}
+.cfb-report-heading h2{font-size:19px;margin:0 0 4px}
+.cfb-report-heading p{margin:3px 0}
+.cfb-two-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.cfb-balance-section h4{text-align:center;margin:5px 0 8px;font-size:14px;color:#244a64}
+.cfb-balance-table,.cfb-category-totals{width:100%;border-collapse:collapse;background:#fff;table-layout:auto}
+.cfb-balance-table th,.cfb-balance-table td,.cfb-category-totals th,.cfb-category-totals td{border:1px solid #222;padding:5px 6px;font-size:12px}
+.cfb-balance-table th,.cfb-category-totals th{background:#f2f2f2;text-align:left}
+.cfb-balance-table .num,.cfb-category-totals .num{text-align:right;white-space:nowrap}
+.cfb-category-totals{margin-top:8px}
+.cfb-category-totals th{width:34%}
+@media(max-width:700px){.cfb-two-columns{grid-template-columns:1fr}.cfb-balance-table th,.cfb-balance-table td,.cfb-category-totals th,.cfb-category-totals td{font-size:11px;padding:4px}}
+@media print{
+  body *{visibility:hidden!important}
+  #reportResult,#reportResult *{visibility:visible!important}
+  #reportResult{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:10mm!important;overflow:visible!important}
+  .cfb-two-columns{grid-template-columns:1fr 1fr!important;gap:8px!important}
+  .cfb-balance-table th,.cfb-balance-table td,.cfb-category-totals th,.cfb-category-totals td{font-size:9pt!important;padding:4px!important}
+}
+
+</style>
 </head>
 <body>
   <main class="login-card">
@@ -1064,6 +1086,27 @@ function reportMoney(value) {
 function escapeReportText(value) {
   return String(value ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;", "\"":"&quot;", "'":"&#39;"}[c]));
 }
+function formatReportDateDDMMYYYY(value) {
+  if (!value) return "";
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    const day = String(value.getDate()).padStart(2, "0");
+    const month = String(value.getMonth() + 1).padStart(2, "0");
+    return `${day}/${month}/${value.getFullYear()}`;
+  }
+  const text = String(value).trim();
+  // HTML date input: yyyy-mm-dd
+  let match = text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
+  if (match) {
+    return `${String(match[3]).padStart(2, "0")}/${String(match[2]).padStart(2, "0")}/${match[1]}`;
+  }
+  // Already formatted date: dd/mm/yyyy or dd-mm-yyyy
+  match = text.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+  if (match) {
+    return `${String(match[1]).padStart(2, "0")}/${String(match[2]).padStart(2, "0")}/${match[3]}`;
+  }
+  return text;
+}
+
 async function createCashFdBankBalanceReport() {
   const from = document.getElementById("reportFromDate").value;
   const to = document.getElementById("reportToDate").value;
@@ -1079,30 +1122,115 @@ async function createCashFdBankBalanceReport() {
   message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳ ವಹಿವಾಟುಗಳನ್ನು Google Sheetsನಿಂದ ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
   output.innerHTML = "";
   try {
-    // Apps Script doPost dispatcher must implement this action and return account-wise balances.
     const data = await apiWithSession("getCashFdBankBalanceReport", { fromDate: from, toDate: to });
     if (!data || !data.ok) throw new Error(data?.message || "ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-    const accounts = (data.accounts || []).filter(a => ["cash","fd","bank"].includes(String(a.LedgerType || "").toLowerCase()));
-    const totals = { cash:0, fd:0, bank:0, receipts:0, payments:0 };
-    accounts.forEach(a => { const t=String(a.LedgerType||"").toLowerCase(); totals[t] += Number(a.ClosingBalance||0); });
-    totals.receipts = Number(data.totalReceipts || 0);
-    totals.payments = Number(data.totalPayments || 0);
-    const rows = accounts.map(a => `<tr><td>${escapeReportText(a.LedgerName)}</td><td>${escapeReportText(a.LedgerType)}</td><td class="num">${reportMoney(a.OpeningBalance)}</td><td class="num">${reportMoney(a.PeriodReceipts)}</td><td class="num">${reportMoney(a.PeriodPayments)}</td><td class="num">${reportMoney(a.ClosingBalance)}</td></tr>`).join("");
+
+    const accounts = (data.accounts || []).filter(a =>
+      ["cash", "fd", "bank"].includes(String(a.LedgerType || "").toLowerCase())
+    );
+    const sum = (type, field) => accounts
+      .filter(a => String(a.LedgerType || "").toLowerCase() === type)
+      .reduce((total, a) => total + Number(a[field] || 0), 0);
+
+    const openingRows = accounts.map(a =>
+      `<tr><td>${escapeReportText(a.LedgerName)}</td><td class="num">${reportMoney(a.OpeningBalance)}</td></tr>`
+    ).join("");
+    const closingRows = accounts.map(a =>
+      `<tr><td>${escapeReportText(a.LedgerName)}</td><td class="num">${reportMoney(a.ClosingBalance)}</td></tr>`
+    ).join("");
+    const emptyRow = '<tr><td colspan="2">ಈ ಅವಧಿಗೆ Cash / FD / Bank Ledger ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>';
+
     const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
     const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
-    output.innerHTML = `<div class="report-result"><div style="text-align:center"><h2>${org}</h2><p>${address}</p><h3>Cash / FD / Bank Balance ವರದಿ</h3><p>${from} ರಿಂದ ${to}</p></div><table><thead><tr><th>Ledger ಹೆಸರು</th><th>ವಿಧ</th><th class="num">ಆರಂಭಿಕ ಶಿಲ್ಕು (₹)</th><th class="num">ಒಟ್ಟು ಸ್ವೀಕೃತಿ (₹)</th><th class="num">ಒಟ್ಟು ಪಾವತಿ (₹)</th><th class="num">ಅಂತಿಮ ಶಿಲ್ಕು (₹)</th></tr></thead><tbody>${rows || '<tr><td colspan="6">ಈ ಅವಧಿಗೆ Cash / FD / Bank Ledger ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody><tfoot><tr><th colspan="2">ಒಟ್ಟು</th><th class="num">${reportMoney(data.openingTotal)}</th><th class="num">${reportMoney(totals.receipts)}</th><th class="num">${reportMoney(totals.payments)}</th><th class="num">${reportMoney(data.closingTotal)}</th></tr></tfoot></table><div class="report-summary"><article>Cash ಅಂತಿಮ ಶಿಲ್ಕು<strong>${reportMoney(totals.cash)}</strong></article><article>FD ಅಂತಿಮ ಶಿಲ್ಕು<strong>${reportMoney(totals.fd)}</strong></article><article>Bank ಅಂತಿಮ ಶಿಲ್ಕು<strong>${reportMoney(totals.bank)}</strong></article><article>ಒಟ್ಟು Cash + FD + Bank<strong>${reportMoney(totals.cash+totals.fd+totals.bank)}</strong></article></div></div>`;
+    const openingTotal = accounts.reduce((v, a) => v + Number(a.OpeningBalance || 0), 0);
+    const closingTotal = accounts.reduce((v, a) => v + Number(a.ClosingBalance || 0), 0);
+
+    output.innerHTML = `
+      <div class="report-result cfb-print-report">
+        <div class="cfb-report-heading">
+          <h2>${org}</h2>
+          <p>${address}</p>
+          <h3>Cash / FD / Bank Balance ವರದಿ</h3>
+          <p>ದಿನಾಂಕದಿಂದ: ${formatReportDateDDMMYYYY(from)} &nbsp;&nbsp; ದಿನಾಂಕದವರೆಗೆ: ${formatReportDateDDMMYYYY(to)}</p>
+        </div>
+
+        <div class="cfb-two-columns">
+          <section class="cfb-balance-section">
+            <h4>ಆರಂಭಿಕ ಶಿಲ್ಕು</h4>
+            <table class="cfb-balance-table">
+              <thead><tr><th>ಖಾತೆಯ ಹೆಸರು</th><th class="num">ಮೊತ್ತ (₹)</th></tr></thead>
+              <tbody>${openingRows || emptyRow}</tbody>
+              <tfoot><tr><th>ಒಟ್ಟು ಆರಂಭಿಕ ಶಿಲ್ಕು</th><th class="num">${reportMoney(openingTotal)}</th></tr></tfoot>
+            </table>
+          </section>
+
+          <section class="cfb-balance-section">
+            <h4>ಅಂತಿಮ ಶಿಲ್ಕು</h4>
+            <table class="cfb-balance-table">
+              <thead><tr><th>ಖಾತೆಯ ಹೆಸರು</th><th class="num">ಮೊತ್ತ (₹)</th></tr></thead>
+              <tbody>${closingRows || emptyRow}</tbody>
+              <tfoot><tr><th>ಒಟ್ಟು ಅಂತಿಮ ಶಿಲ್ಕು</th><th class="num">${reportMoney(closingTotal)}</th></tr></tfoot>
+            </table>
+          </section>
+        </div>
+
+        <table class="cfb-category-totals">
+          <tbody>
+            <tr>
+              <th>Cash – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("cash", "OpeningBalance"))}</td>
+              <th>Cash – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("cash", "ClosingBalance"))}</td>
+            </tr>
+            <tr>
+              <th>FD – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("fd", "OpeningBalance"))}</td>
+              <th>FD – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("fd", "ClosingBalance"))}</td>
+            </tr>
+            <tr>
+              <th>Bank – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("bank", "OpeningBalance"))}</td>
+              <th>Bank – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("bank", "ClosingBalance"))}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`;
+
     message.textContent = "ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
     return true;
-  } catch (error) { message.textContent = "ವರದಿ ದೋಷ: " + error.message; return false; }
+  } catch (error) {
+    message.textContent = "ವರದಿ ದೋಷ: " + error.message;
+    return false;
+  }
 }
-document.getElementById("reportPreviewButton").addEventListener("click", async () => { if (await createCashFdBankBalanceReport()) window.print(); });
-document.getElementById("reportPdfButton").addEventListener("click", async () => { if (await createCashFdBankBalanceReport()) window.print(); });
+
+document.getElementById("reportPreviewButton").addEventListener("click", async () => {
+  if (await createCashFdBankBalanceReport()) window.print();
+});
+document.getElementById("reportPdfButton").addEventListener("click", async () => {
+  if (await createCashFdBankBalanceReport()) window.print();
+});
 document.getElementById("reportExcelButton").addEventListener("click", async () => {
   if (!(await createCashFdBankBalanceReport())) return;
-  const table = document.querySelector("#reportResult table");
-  const csv = Array.from(table.rows).map(row => Array.from(row.cells).map(cell => '"'+cell.innerText.replace(/"/g,'""')+'"').join(",")).join("\r\n");
-  const blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8;"});
-  const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="Cash_FD_Bank_Balance_Report.csv"; a.click(); URL.revokeObjectURL(url);
+  const rows = [];
+  rows.push(["ಆರಂಭಿಕ ಶಿಲ್ಕು", "", "ಅಂತಿಮ ಶಿಲ್ಕು", ""]);
+  rows.push(["ಖಾತೆಯ ಹೆಸರು", "ಮೊತ್ತ (₹)", "ಖಾತೆಯ ಹೆಸರು", "ಮೊತ್ತ (₹)"]);
+  const accounts = (window.currentCashFdBankReportAccounts || []);
+  // Build the export directly from the rendered report tables.
+  const opening = Array.from(document.querySelectorAll("#reportResult .cfb-balance-section")[0]?.querySelectorAll("tbody tr") || []);
+  const closing = Array.from(document.querySelectorAll("#reportResult .cfb-balance-section")[1]?.querySelectorAll("tbody tr") || []);
+  const count = Math.max(opening.length, closing.length);
+  for (let i = 0; i < count; i++) {
+    const cellsA = opening[i] ? Array.from(opening[i].cells).map(c => c.innerText.trim()) : ["", ""];
+    const cellsB = closing[i] ? Array.from(closing[i].cells).map(c => c.innerText.trim()) : ["", ""];
+    rows.push([cellsA[0] || "", cellsA[1] || "", cellsB[0] || "", cellsB[1] || ""]);
+  }
+  rows.push([]);
+  Array.from(document.querySelectorAll("#reportResult .cfb-category-totals tr")).forEach(tr => {
+    rows.push(Array.from(tr.cells).map(c => c.innerText.trim()));
+  });
+  const csv = rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "Cash_FD_Bank_Balance_Report.csv"; a.click();
+  URL.revokeObjectURL(url);
 });
 
 document.getElementById("vNewBtn").addEventListener("click", () => {
