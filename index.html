@@ -705,9 +705,9 @@
 
       <div class="reports-date-row">
         <label for="reportFromDate">ದಿನಾಂಕದಿಂದ</label>
-        <input type="date" id="reportFromDate" value="2015-04-01">
+        <input type="date" id="reportFromDate">
         <label for="reportToDate">ದಿನಾಂಕದವರೆಗೆ</label>
-        <input type="date" id="reportToDate" value="2026-03-31">
+        <input type="date" id="reportToDate">
       </div>
 
       <fieldset class="reports-choice-box">
@@ -752,7 +752,6 @@
         <button class="app-btn primary" id="reportPreviewButton" type="button">Print Preview</button>
         <button class="app-btn" id="reportPdfButton" type="button">Export PDF</button>
         <button class="app-btn" id="reportExcelButton" type="button">Export Excel</button>
-        <button class="app-btn" id="reportsMainMenuButton" type="button">Main Menu</button>
       </div>
       <div class="reports-note" id="reportsMessage">ವರದಿ ಆಯ್ಕೆಮಾಡಿ. Print Preview ಅಥವಾ Export ಆಯ್ಕೆಯನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.</div>
     </section>
@@ -1038,9 +1037,6 @@ document.getElementById("voucherBackToMenuButton").addEventListener("click", () 
 
 // Reports main page navigation. Report generation is connected one report at a time.
 document.getElementById("reportsBackToMenuButton").addEventListener("click", () => {
-  showAppPanel("mainMenuPanel");
-});
-document.getElementById("reportsMainMenuButton").addEventListener("click", () => {
   showAppPanel("mainMenuPanel");
 });
 function showReportsSetupMessage() {
