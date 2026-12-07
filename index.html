@@ -1570,17 +1570,52 @@ function updateVoucherMode() {
   const mode = document.getElementById("vPayMode").value;
   const contra = document.getElementById("vContra").checked;
   const fdEnabled = document.getElementById("vFDEnabled").checked;
+  const fdOption = document.getElementById("vFDOption").value;
+  const isFDRenewal = fdEnabled && fdOption === "FDR";
 
-  document.getElementById("vBankArea").style.display =
-    mode === "Bank" || contra ? "grid" : "none";
+  const bankArea = document.getElementById("vBankArea");
+  const fdArea = document.getElementById("vFDLedgerArea");
+  const bankLabel = bankArea.querySelector("label");
+  const bankSelect = document.getElementById("vBankLedger");
+  const fdSelect = document.getElementById("vFDLedger");
 
-  // FD Entry checkbox is visible; show the five FD options only when checked.
-  document.getElementById("vFDOptionArea").style.display =
-    fdEnabled ? "block" : "none";
+  // FD Interest – FD Renewal: show the Bank Interest ledger and a separate FD Ledger list.
+  document.getElementById("vFDOptionArea").style.display = fdEnabled ? "block" : "none";
+  fdArea.style.display = isFDRenewal ? "grid" : "none";
+  bankArea.style.display = !isFDRenewal && (mode === "Bank" || contra) ? "grid" : "none";
+
+  if (isFDRenewal) {
+    bankLabel.textContent = "FD Ledger ಹೆಸರು";
+    // The FD account is selected from the FD list, not from Bank Ledger.
+    bankArea.style.display = "none";
+  } else {
+    bankLabel.textContent = "Bank Ledger";
+  }
+
+  // For FD renewal, restrict the main Ledger Name dropdown to Bank Interest only.
+  const ledgerSelect = document.getElementById("vLedger");
+  const previousLedger = ledgerSelect.value;
+  let ledgerItems = voucherState.ledgers.filter(x =>
+    !["Cash", "Bank"].includes(String(x.LedgerType || "").trim())
+  );
+  if (isFDRenewal) {
+    ledgerItems = ledgerItems.filter(x => {
+      const name = String(x.LedgerName || "").toLowerCase();
+      return name.includes("ಬಡ್ಡಿ") || name.includes("interest");
+    });
+  }
+  fillVoucherSelect("vLedger", ledgerItems, isFDRenewal
+    ? "ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ Ledger ಆಯ್ಕೆಮಾಡಿ"
+    : "Ledger ಆಯ್ಕೆಮಾಡಿ");
+  if (ledgerItems.some(x => String(x.LedgerID) === previousLedger)) {
+    ledgerSelect.value = previousLedger;
+  }
 
   document.getElementById("vContraInfo").textContent = contra
     ? "Contra Entry ON – Bank ಮತ್ತು Cash ಎರಡೂ ದಾಖಲೆಗಳು ಒಂದೇ Voucher Numberನಲ್ಲಿ ಸೇರುತ್ತವೆ."
-    : "Contra Entry OFF – ಸಾಮಾನ್ಯ Voucher Entry.";
+    : (isFDRenewal
+        ? "FD Interest – FD Renewal: ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ Ledger ಮತ್ತು FD Ledger ಆಯ್ಕೆಮಾಡಿ."
+        : "Contra Entry OFF – ಸಾಮಾನ್ಯ Voucher Entry.");
 }
 async function editVoucher(id) {
   const item = voucherState.items.find(x => Number(x.VoucherID) === Number(id));
@@ -1607,6 +1642,7 @@ document.getElementById("vFDEnabled").addEventListener("change", () => {
   }
   updateVoucherMode();
 });
+document.getElementById("vFDOption").addEventListener("change", updateVoucherMode);
 document.getElementById("vNewBtn").addEventListener("click", resetVoucherForm);
 document.getElementById("vSaveBtn").addEventListener("click", async () => {
   const data = {
@@ -1616,14 +1652,24 @@ document.getElementById("vSaveBtn").addEventListener("click", async () => {
     PayMode: document.getElementById("vPayMode").value,
     DrCr: document.getElementById("vDrCr").value,
     LedgerID: document.getElementById("vLedger").value,
-    BankLedgerID: document.getElementById("vBankLedger").value,
+    BankLedgerID: (document.getElementById("vFDEnabled").checked &&
+                   document.getElementById("vFDOption").value === "FDR")
+                    ? document.getElementById("vFDLedger").value
+                    : document.getElementById("vBankLedger").value,
+    FDLedgerID: document.getElementById("vFDLedger").value,
+    FDEntry: document.getElementById("vFDEnabled").checked,
+    FDTransactionType: document.getElementById("vFDOption").value,
     Amount: document.getElementById("vAmount").value,
     Narration: document.getElementById("vNarration").value.trim()
   };
   if (!data.VoucherDate || !data.LedgerID || !data.Amount || Number(data.Amount) <= 0) {
     setVoucherStatus("ದಿನಾಂಕ, Ledger ಮತ್ತು ಮೊತ್ತವನ್ನು ಸರಿಯಾಗಿ ನಮೂದಿಸಿ.", false); return;
   }
-  if (data.PayMode === "Bank" && !data.BankLedgerID) {
+  if (data.FDEntry && data.FDTransactionType === "FDR" && !data.FDLedgerID) {
+    setVoucherStatus("FD Interest – FD Renewalಗೆ FD Ledger ಆಯ್ಕೆಮಾಡಿ.", false); return;
+  }
+  if (!(data.FDEntry && data.FDTransactionType === "FDR") &&
+      data.PayMode === "Bank" && !data.BankLedgerID) {
     setVoucherStatus("Bank Pay Modeಗೆ Bank Ledger ಆಯ್ಕೆಮಾಡಿ.", false); return;
   }
   const btn = document.getElementById("vSaveBtn");
