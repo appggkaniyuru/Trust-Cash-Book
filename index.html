@@ -101,6 +101,59 @@
 
     @media (max-width: 480px) { .login-card { padding: 25px 20px; } }
 
+
+    /* Reports main page */
+    #reportsPanel { padding:18px; }
+    .reports-date-row {
+      display:grid; grid-template-columns:150px minmax(180px,1fr) 150px minmax(180px,1fr);
+      gap:12px; align-items:center; margin:8px 0 22px;
+    }
+    .reports-date-row label {
+      margin:0; padding:10px 12px; background:#d8c2df; color:#173d5b;
+      font-weight:700; border:1px solid #c4a8d1;
+    }
+    .reports-date-row input {
+      height:42px; background:#a9d9e7; border:1px solid #79bdcf;
+      border-radius:8px; padding:8px 12px;
+    }
+    .reports-choice-box {
+      border:1px solid #c9c9c9; padding:18px 16px 22px; margin:0;
+    }
+    .reports-choice-box legend { padding:0 8px; color:#52616b; font-weight:600; }
+    .reports-options {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:22px 28px; align-items:center;
+    }
+    .reports-option {
+      display:flex; align-items:center; gap:14px; min-width:0;
+      cursor:pointer; font-weight:600;
+    }
+    .reports-option input {
+      width:16px; height:16px; flex:0 0 auto; margin:0;
+      accent-color:#2875bd;
+    }
+    .reports-option span {
+      display:flex; align-items:center; min-height:39px; width:100%;
+      padding:7px 12px; background:#ffc28f; border:1px solid #b85b9a;
+      color:#23445d; font-size:15px; line-height:1.35;
+    }
+    .reports-actions {
+      display:flex; justify-content:center; gap:28px; flex-wrap:wrap;
+      margin:18px 0 8px;
+    }
+    .reports-actions .app-btn {
+      min-width:136px; min-height:44px; font-weight:700;
+      background:#f4f8fc; border-color:#c9d8e7; box-shadow:0 2px 4px rgba(0,0,0,.08);
+    }
+    .reports-actions .app-btn.primary { background:#286b89; border-color:#286b89; color:#fff; }
+    .reports-note { text-align:center; color:#64748b; font-size:12px; margin:12px 0 0; }
+    @media(max-width:760px) {
+      .reports-date-row { grid-template-columns:1fr; gap:7px; }
+      .reports-options { grid-template-columns:1fr; gap:12px; }
+      .reports-actions { gap:10px; }
+      .reports-actions .app-btn { flex:1 1 130px; }
+    }
+
     /* Ledger Entry layout matching the requested reference design */
     .ledger-panel { padding: 12px !important; }
     .ledger-page-heading {
@@ -640,6 +693,70 @@
 </section>
   </main>
 
+
+    <section id="reportsPanel" class="app-panel">
+      <div class="app-top-row" style="margin-bottom:14px">
+        <div>
+          <h2 style="margin:0 0 5px">Reports – ವರದಿಗಳು</h2>
+          <div class="app-meta">ಆಯ್ಕೆ ಮಾಡಿದ Financial Year Cash Bookನ ವರದಿಗಳು</div>
+        </div>
+        <button class="app-btn" id="reportsBackToMenuButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button>
+      </div>
+
+      <div class="reports-date-row">
+        <label for="reportFromDate">ದಿನಾಂಕದಿಂದ</label>
+        <input type="date" id="reportFromDate" value="2015-04-01">
+        <label for="reportToDate">ದಿನಾಂಕದವರೆಗೆ</label>
+        <input type="date" id="reportToDate" value="2026-03-31">
+      </div>
+
+      <fieldset class="reports-choice-box">
+        <legend>ವರದಿ ಆಯ್ಕೆಮಾಡಿ</legend>
+        <div class="reports-options">
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="cash-fd-bank" checked>
+            <span>1. Cash / FD / Bank Balance ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="cash-bank-book">
+            <span>2. ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="receipt-payment">
+            <span>3. ಜಮಾ-ಖರ್ಚು ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="general-ledgers">
+            <span>4. ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="bank-ledgers">
+            <span>5. ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="bank-donation">
+            <span>6. ಬ್ಯಾಂಕ್‌ ಧನಸಹಾಯದ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="cash-donation">
+            <span>7. ನಗದು ಧನಸಹಾಯದ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="donation">
+            <span>8. ಧನಸಹಾಯದ ವರದಿ</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="reports-actions">
+        <button class="app-btn primary" id="reportPreviewButton" type="button">Print Preview</button>
+        <button class="app-btn" id="reportPdfButton" type="button">Export PDF</button>
+        <button class="app-btn" id="reportExcelButton" type="button">Export Excel</button>
+        <button class="app-btn" id="reportsMainMenuButton" type="button">Main Menu</button>
+      </div>
+      <div class="reports-note" id="reportsMessage">ವರದಿ ಆಯ್ಕೆಮಾಡಿ. Print Preview ಅಥವಾ Export ಆಯ್ಕೆಯನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.</div>
+    </section>
+
   <script>
     // Set this to your deployed Cloudflare Worker URL after setup.
     const CASHBOOK_API_URL = "https://trust-cash-book-api.appggkaniyuru.workers.dev";
@@ -880,6 +997,11 @@ document.querySelectorAll("[data-module]").forEach(button => {
       return;
     }
 
+    if (button.dataset.module === "Reports") {
+      showAppPanel("reportsPanel");
+      return;
+    }
+
     setAppMessage(
       "menuMessage",
       button.dataset.module +
@@ -913,6 +1035,35 @@ document.getElementById("ledgerClearButton").addEventListener("click", () => {
 document.getElementById("voucherBackToMenuButton").addEventListener("click", () => {
   showAppPanel("mainMenuPanel");
 });
+
+// Reports main page navigation. Report generation is connected one report at a time.
+document.getElementById("reportsBackToMenuButton").addEventListener("click", () => {
+  showAppPanel("mainMenuPanel");
+});
+document.getElementById("reportsMainMenuButton").addEventListener("click", () => {
+  showAppPanel("mainMenuPanel");
+});
+function showReportsSetupMessage() {
+  const from = document.getElementById("reportFromDate").value;
+  const to = document.getElementById("reportToDate").value;
+  const selected = document.querySelector('input[name="reportType"]:checked');
+  const message = document.getElementById("reportsMessage");
+  if (!from || !to) {
+    message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ.";
+    return;
+  }
+  if (from > to) {
+    message.textContent = "ದಿನಾಂಕದಿಂದ ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕವು ದಿನಾಂಕದವರೆಗೆ ಆಯ್ಕೆಗಿಂತ ಹಿಂದಿನದಾಗಿರಬೇಕು.";
+    return;
+  }
+  message.textContent = "ದಿನಾಂಕ: " + from + " ರಿಂದ " + to +
+    " · ಆಯ್ಕೆ ಮಾಡಿದ ವರದಿ: " + (selected ? selected.parentElement.innerText.trim() : "") +
+    " · ಈ ವರದಿಯ Print / PDF / Excel ಕಾರ್ಯವನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheets APIಗೆ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ.";
+}
+document.getElementById("reportPreviewButton").addEventListener("click", showReportsSetupMessage);
+document.getElementById("reportPdfButton").addEventListener("click", showReportsSetupMessage);
+document.getElementById("reportExcelButton").addEventListener("click", showReportsSetupMessage);
+
 document.getElementById("vNewBtn").addEventListener("click", () => {
   document.getElementById("vDate").value = "";
   document.getElementById("vContra").checked = false;
