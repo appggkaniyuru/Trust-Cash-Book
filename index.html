@@ -503,11 +503,7 @@
           <label for="vFDOption">FD Transaction Type ಆಯ್ಕೆ</label>
           <select id="vFDOption">
             <option value="">FD ವ್ಯವಹಾರ ಆಯ್ಕೆಮಾಡಿ</option>
-            <option value="FDN_BANK">1. FD New - Bank A/c ನಿಂದ</option>
-            <option value="FDN_CASH">2. FD New - Cash A/c ನಿಂದ</option>
-            <option value="FDI_BANK">3. FD Interest - Bank A/c ಜಮೆ</option>
-            <option value="FDR">4. FD Interest - FD Renewal</option>
-            <option value="FDC">5. FD A/c Close</option>
+            <option value="FDR">FD Interest – FD Renewal</option>
           </select>
         </div>
         <div>
@@ -1474,6 +1470,31 @@ async function loadVoucherSetup() {
   fillVoucherSelect("vBankLedger", result.bankLedgers || [], "Bank Ledger ಆಯ್ಕೆಮಾಡಿ");
   fillVoucherSelect("vFDLedger", result.fdLedgers || [], "FD Ledger ಆಯ್ಕೆಮಾಡಿ");
 }
+function formatVoucherDate(value) {
+  if (!value) return "";
+  const raw = String(value).trim();
+
+  // API date strings are stored as YYYY-MM-DD. Display them as DD-MM-YYYY.
+  let match = raw.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+  if (match) {
+    return String(match[3]).padStart(2, "0") + "-" +
+           String(match[2]).padStart(2, "0") + "-" + match[1];
+  }
+
+  // Also support date strings already in DD-MM-YYYY or DD/MM/YYYY format.
+  match = raw.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+  if (match) {
+    return String(match[1]).padStart(2, "0") + "-" +
+           String(match[2]).padStart(2, "0") + "-" + match[3];
+  }
+
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return raw;
+  return String(date.getDate()).padStart(2, "0") + "-" +
+         String(date.getMonth() + 1).padStart(2, "0") + "-" +
+         date.getFullYear();
+}
+
 async function loadVoucherHistory() {
   const body = document.getElementById("vTransactionRows");
   body.innerHTML = '<tr><td colspan="8">Voucher History ಲೋಡ್ ಆಗುತ್ತಿದೆ...</td></tr>';
@@ -1491,7 +1512,7 @@ async function loadVoucherHistory() {
     const check = document.createElement("input");
     check.type = "checkbox"; check.className = "voucher-select";
     check.value = String(item.VoucherID); checkTd.appendChild(check); tr.appendChild(checkTd);
-    [item.VoucherDate, item.VoucherNo, item.LedgerName, item.DrCr, moneyText(item.Amount), item.Narration].forEach(value => {
+    [formatVoucherDate(item.VoucherDate), item.VoucherNo, item.LedgerName, item.DrCr, moneyText(item.Amount), item.Narration].forEach(value => {
       const td = document.createElement("td"); td.textContent = String(value ?? ""); tr.appendChild(td);
     });
     tr.title = "Edit ಮಾಡಲು ಈ ಸಾಲಿನ ಮೇಲೆ ಎರಡು ಬಾರಿ ಕ್ಲಿಕ್ ಮಾಡಿ";
@@ -1531,6 +1552,8 @@ function resetVoucherForm() {
   document.getElementById("vVoucherID").value = "";
   document.getElementById("vDate").value = new Date().toLocaleDateString("en-CA");
   document.getElementById("vContra").checked = false;
+  document.getElementById("vFDEnabled").checked = false;
+  document.getElementById("vFDOption").value = "";
   document.getElementById("vPayMode").value = "Cash";
   document.getElementById("vDrCr").value = "Dr";
   document.getElementById("vNo").value = "Auto Number";
