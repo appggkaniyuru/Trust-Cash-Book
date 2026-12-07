@@ -385,11 +385,10 @@
       </div>
 
       <div class="field">
-        <label for="cashBookUserRole">Cash Book Users</label>
-        <select id="cashBookUserRole" name="cashBookUserRole" required
+        <label for="cashBookUserId">Cash Book Users</label>
+        <select id="cashBookUserId" name="cashBookUserId" required
           style="width:100%;height:48px;padding:0 13px;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:15px;background:#fff;color:var(--text)">
-          <option value="ADMIN">Admin</option>
-          <option value="USER" selected>User</option>
+          <option value="">ಮೊದಲು Gmail ID ನಮೂದಿಸಿ</option>
         </select>
       </div>
 
@@ -409,8 +408,8 @@
     </form>
 
     <p class="footnote">
-      ನೋಂದಾಯಿತ Gmail ID ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
-      <br>Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
+      ಟ್ರಸ್ಟ್‌ಗೆ ಸಂಬಂಧಿಸಿದ Gmail ID, User ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
+      <br>ಒಂದೇ ಟ್ರಸ್ಟ್‌ನ ಎಲ್ಲಾ Users ಒಂದೇ Gmail ID ಬಳಸಬೇಕು. Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
     </p>
     <p style="text-align:center;margin:16px 0 0" hidden>
       <button type="button" id="showCreate" style="border:0;background:none;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
@@ -484,10 +483,14 @@
 
       <section id="adminUserManagement" style="margin-top:26px;padding:18px;border:1px solid #d8e0ec;border-radius:12px;background:#f8fbff">
         <h2 style="font-size:19px;margin:0 0 8px">Cash Book Users – Password ರಚನೆ</h2>
-        <p class="app-meta" style="margin:0 0 14px">Admin ಮಾತ್ರ ಹೊಸ User ರಚಿಸಬಹುದು ಅಥವಾ ಈಗಿರುವ User Password ಬದಲಾಯಿಸಬಹುದು.</p>
+        <p class="app-meta" style="margin:0 0 14px">ಈ ಟ್ರಸ್ಟ್‌ನ Gmail ID ಎಲ್ಲರಿಗೂ ಒಂದೇ. Admin ಮಾತ್ರ User ID ಮತ್ತು Password ರಚಿಸಬಹುದು ಅಥವಾ Password ಬದಲಾಯಿಸಬಹುದು.</p>
         <div class="field">
-          <label for="newUserGmail">User Gmail ID</label>
-          <input id="newUserGmail" type="email" maxlength="254" placeholder="user@example.com">
+          <label for="newUserId">User ID</label>
+          <input id="newUserId" type="text" maxlength="60" placeholder="ಉದಾ: ACCOUNTANT01" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="newUserName">User Name</label>
+          <input id="newUserName" type="text" maxlength="100" placeholder="ಬಳಕೆದಾರರ ಹೆಸರು" autocomplete="off">
         </div>
         <div class="field">
           <label for="newUserRole">Cash Book User Role</label>
@@ -506,7 +509,7 @@
         </div>
         <button class="app-btn primary" id="createCashBookUserButton" type="button">User Password ರಚಿಸಿ / Update ಮಾಡಿ</button>
         <div id="userManagementMessage" class="app-message"></div>
-        <p class="app-meta" style="margin:10px 0 0">Password ಅನ್ನು Google Sheetsನಲ್ಲಿ ಓದಬಹುದಾದ ರೂಪದಲ್ಲಿ ಉಳಿಸುವುದಿಲ್ಲ; ಸುರಕ್ಷಿತ Hash ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ. ರಚಿಸಿದ Password ಅನ್ನು ಸಂಬಂಧಿಸಿದ Userಗೆ ಸುರಕ್ಷಿತವಾಗಿ ನೀಡಿ.</p>
+        <p class="app-meta" style="margin:10px 0 0">User ರಚಿಸುವಾಗ Gmail ID ಅಗತ್ಯವಿಲ್ಲ. Password ಅನ್ನು Google Sheetsನಲ್ಲಿ ಓದಬಹುದಾದ ರೂಪದಲ್ಲಿ ಉಳಿಸುವುದಿಲ್ಲ; ಸುರಕ್ಷಿತ Hash ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ.</p>
       </section>
 
       <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
@@ -1014,38 +1017,71 @@
       });
     });
 
+    // One trust Gmail is shared by every user belonging to that trust.
+    const userSelect = document.getElementById("cashBookUserId");
+    let userListRequest = 0;
+    async function loadTrustUsers() {
+      const gmail = gmailInput.value.trim().toLowerCase();
+      const requestId = ++userListRequest;
+      userSelect.innerHTML = '<option value="">ಬಳಕೆದಾರರನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</option>';
+      userSelect.disabled = true;
+      if (!gmail) {
+        userSelect.innerHTML = '<option value="">ಮೊದಲು Gmail ID ನಮೂದಿಸಿ</option>';
+        userSelect.disabled = false;
+        return;
+      }
+      try {
+        const result = await callCashBookApi("getTrustCashBookUsers", { gmailId: gmail });
+        if (requestId !== userListRequest) return;
+        userSelect.innerHTML = '<option value="">Cash Book User ಆಯ್ಕೆಮಾಡಿ</option>';
+        if (result && result.ok && Array.isArray(result.users)) {
+          result.users.forEach(user => {
+            const option = document.createElement("option");
+            option.value = user.userId;
+            option.textContent = user.userName ? `${user.userName} (${user.userId})` : user.userId;
+            userSelect.appendChild(option);
+          });
+          if (!result.users.length) {
+            userSelect.innerHTML = '<option value="">ಈ Gmail IDಗೆ Users ಇನ್ನೂ ರಚಿಸಿಲ್ಲ</option>';
+          }
+        } else {
+          userSelect.innerHTML = '<option value="">ಬಳಕೆದಾರರ ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ</option>';
+        }
+      } catch (err) {
+        if (requestId === userListRequest) userSelect.innerHTML = '<option value="">Server ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ</option>';
+      } finally {
+        if (requestId === userListRequest) userSelect.disabled = false;
+      }
+    }
+    gmailInput.addEventListener("change", loadTrustUsers);
+    gmailInput.addEventListener("blur", () => {
+      if (gmailInput.value.trim()) loadTrustUsers();
+    });
+
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       messageBox.className = "message";
       const gmail = gmailInput.value.trim().toLowerCase();
       const password = passwordInput.value;
+      const userId = userSelect.value;
 
-      if (!gmail || !password) {
-        showMessage("Gmail ID ಮತ್ತು Cash Book Password ನಮೂದಿಸಿ.", "error");
+      if (!gmail || !userId || !password) {
+        showMessage("Trust Gmail ID, Cash Book User ಮತ್ತು Password ನಮೂದಿಸಿ.", "error");
         return;
       }
 
       loginButton.disabled = true;
       loginButton.textContent = "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...";
-      callCashBookApi("loginCashBook", { gmailId: gmail, password: password })
+      callCashBookApi("loginTrustCashBookUser", { gmailId: gmail, userId, password })
         .then(async result => {
           if (!result || !result.ok) {
             showMessage(result && result.message ? result.message : "Login ವಿಫಲವಾಗಿದೆ.", "error");
             return;
           }
-          const selectedRole = document.getElementById("cashBookUserRole").value;
-          const authenticatedRole = String(result.role || "USER").toUpperCase();
-          if (authenticatedRole !== selectedRole) {
-            showMessage(
-              selectedRole === "ADMIN"
-                ? "ಆಯ್ಕೆ ಮಾಡಿದ Gmail IDಗೆ Admin ಪ್ರವೇಶಾಧಿಕಾರ ಇಲ್ಲ. User ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ Admin Gmail ಬಳಸಿ."
-                : "ಈ Gmail ID Admin ಖಾತೆಯಾಗಿದೆ. Admin ಆಯ್ಕೆಮಾಡಿ.",
-              "error"
-            );
-            return;
-          }
           sessionStorage.setItem("cashBookSessionToken", result.token);
           sessionStorage.setItem("cashBookGmailId", result.gmailId);
+          sessionStorage.setItem("cashBookUserId", result.userId || userId);
+          sessionStorage.setItem("cashBookUserName", result.userName || userId);
           sessionStorage.setItem("cashBookRole", result.role || "USER");
           passwordInput.value = "";
           await openCashBookApp(result.gmailId);
@@ -1102,7 +1138,7 @@
       document.body.classList.add("cashbook-authenticated");
       loginCard.style.display = "none";
       appShell.style.display = "block";
-      document.getElementById("activeGmail").textContent = gmail || sessionStorage.getItem("cashBookGmailId") || "";
+      document.getElementById("activeGmail").textContent = (gmail || sessionStorage.getItem("cashBookGmailId") || "") + " · " + (sessionStorage.getItem("cashBookUserName") || sessionStorage.getItem("cashBookUserId") || "");
       applyRoleAccess();
       showAppPanel("mainMenuPanel");
       const result = await apiWithSession("getCashBookDashboard");
@@ -1475,13 +1511,14 @@ if (backToMenuButton) {
     const createCashBookUserButton = document.getElementById("createCashBookUserButton");
     if (createCashBookUserButton) {
       createCashBookUserButton.addEventListener("click", async () => {
-        const gmailId = document.getElementById("newUserGmail").value.trim().toLowerCase();
+        const userId = document.getElementById("newUserId").value.trim();
+        const userName = document.getElementById("newUserName").value.trim();
         const role = document.getElementById("newUserRole").value;
         const password = document.getElementById("newUserPassword").value;
         const confirm = document.getElementById("confirmUserPassword").value;
 
-        if (!gmailId || !password || !confirm) {
-          setAppMessage("userManagementMessage", "Gmail ID ಮತ್ತು ಎರಡೂ Password ನಮೂದಿಸಿ.", false);
+        if (!userId || !userName || !password || !confirm) {
+          setAppMessage("userManagementMessage", "User ID, User Name ಮತ್ತು ಎರಡೂ Password ನಮೂದಿಸಿ.", false);
           return;
         }
         if (password.length < 10) {
@@ -1496,17 +1533,19 @@ if (backToMenuButton) {
         btn.disabled = true;
         btn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
         try {
-          const result = await apiWithSession("adminCreateCashBookUser", {
-            gmailId, role, newPassword: password
+          const result = await apiWithSession("adminCreateTrustCashBookUser", {
+            userId, userName, role, newPassword: password
           });
           setAppMessage("userManagementMessage",
             result && result.message ? result.message : "ಬಳಕೆದಾರ ರಚನೆ ವಿಫಲವಾಗಿದೆ.",
             !!(result && result.ok));
           if (result && result.ok) {
-            document.getElementById("newUserGmail").value = "";
+            document.getElementById("newUserId").value = "";
+            document.getElementById("newUserName").value = "";
             document.getElementById("newUserPassword").value = "";
             document.getElementById("confirmUserPassword").value = "";
             document.getElementById("newUserRole").value = "USER";
+            if (gmailInput.value.trim()) loadTrustUsers();
           }
         } catch (err) {
           setAppMessage("userManagementMessage", err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", false);
@@ -1522,6 +1561,8 @@ if (backToMenuButton) {
       try { if (token) await callCashBookApi("logoutCashBook", { token }); } catch (_) {}
       sessionStorage.removeItem("cashBookSessionToken");
       sessionStorage.removeItem("cashBookGmailId");
+      sessionStorage.removeItem("cashBookUserId");
+      sessionStorage.removeItem("cashBookUserName");
       sessionStorage.removeItem("cashBookRole");
       appShell.style.display = "none"; document.body.classList.remove("cashbook-authenticated"); loginCard.style.display = "block";
       showAppPanel("mainMenuPanel");
