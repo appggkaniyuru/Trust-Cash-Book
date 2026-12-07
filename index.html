@@ -1649,10 +1649,7 @@ document.getElementById("vSaveBtn").addEventListener("click", async () => {
     VoucherID: document.getElementById("vVoucherID").value || "",
     VoucherDate: document.getElementById("vDate").value,
     Contra: document.getElementById("vContra").checked,
-    PayMode: (document.getElementById("vFDEnabled").checked &&
-              document.getElementById("vFDOption").value === "FDR")
-                ? "FD"
-                : document.getElementById("vPayMode").value,
+    PayMode: document.getElementById("vPayMode").value,
     DrCr: document.getElementById("vDrCr").value,
     LedgerID: document.getElementById("vLedger").value,
     BankLedgerID: (document.getElementById("vFDEnabled").checked &&
