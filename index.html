@@ -817,6 +817,22 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script>
+    // If cdnjs is blocked/unavailable, retry the bundled library from jsDelivr.
+    window.addEventListener("DOMContentLoaded", function () {
+      if (typeof window.html2pdf === "function") return;
+      const fallbackScript = document.createElement("script");
+      fallbackScript.src = "https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js";
+      fallbackScript.onload = function () {
+        console.info("PDF library loaded from fallback CDN.");
+      };
+      fallbackScript.onerror = function () {
+        const msg = document.getElementById("reportsMessage");
+        if (msg) msg.textContent = "PDF Library ಲೋಡ್ ಆಗಿಲ್ಲ. Internet/CDN ಪ್ರವೇಶ ಪರಿಶೀಲಿಸಿ.";
+      };
+      document.head.appendChild(fallbackScript);
+    });
+  </script>
+  <script>
     // Set this to your deployed Cloudflare Worker URL after setup.
     const CASHBOOK_API_URL = "https://trust-cash-book-api.appggkaniyuru.workers.dev";
 
@@ -1236,38 +1252,42 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   if (!(await createCashFdBankBalanceReport())) return;
   const report = document.querySelector("#reportResult .cfb-print-report");
   const button = document.getElementById("reportPdfButton");
+  const message = document.getElementById("reportsMessage");
   if (!report) return;
-  if (typeof html2canvas !== "function" || !window.jspdf?.jsPDF) {
-    document.getElementById("reportsMessage").textContent =
-      "PDF Library ಲೋಡ್ ಆಗಿಲ್ಲ. Internet ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.";
+
+  // html2pdf.bundle includes its own html2canvas and jsPDF. Do not test
+  // window.html2canvas or window.jspdf separately (they are not guaranteed globals).
+  if (typeof window.html2pdf !== "function") {
+    message.textContent = "PDF Library ಇನ್ನೂ ಲೋಡ್ ಆಗಿಲ್ಲ. Internet ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ, 5 ಸೆಕೆಂಡ್ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.";
     return;
   }
+
   const from = formatReportDateDDMMYYYY(document.getElementById("reportFromDate").value);
   const to = formatReportDateDDMMYYYY(document.getElementById("reportToDate").value);
   const oldText = button.textContent;
   button.disabled = true;
   button.textContent = "PDF ಸಿದ್ಧವಾಗುತ್ತಿದೆ...";
   try {
-    const canvas = await html2canvas(report, {
-      scale: 2, useCORS: true, backgroundColor: "#ffffff",
-      scrollX: 0, scrollY: 0, windowWidth: Math.max(report.scrollWidth, report.clientWidth)
-    });
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation:"landscape", unit:"mm", format:"a4" });
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const margin = 6;
-    const scale = Math.min((pageWidth - margin * 2) / canvas.width,
-                           (pageHeight - margin * 2) / canvas.height);
-    const drawWidth = canvas.width * scale;
-    const drawHeight = canvas.height * scale;
-    const x = (pageWidth - drawWidth) / 2;
-    const y = (pageHeight - drawHeight) / 2;
-    pdf.addImage(canvas.toDataURL("image/jpeg", 0.98), "JPEG", x, y, drawWidth, drawHeight);
-    pdf.save(`Cash_FD_Bank_Balance_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`);
-    document.getElementById("reportsMessage").textContent = "ಪೂರ್ಣ ವರದಿ ಒಂದೇ PDF ಪುಟದಲ್ಲಿ Download ಆಗಿದೆ.";
+    const options = {
+      margin: [5, 5, 5, 5],
+      filename: `Cash_FD_Bank_Balance_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        scrollX: 0,
+        scrollY: 0
+      },
+      jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
+      pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+    };
+
+    // html2pdf handles the bundled canvas/PDF dependencies and downloads the file.
+    await window.html2pdf().set(options).from(report).save();
+    message.textContent = "PDF Download ಪ್ರಾರಂಭವಾಗಿದೆ.";
   } catch (err) {
-    document.getElementById("reportsMessage").textContent = "PDF ರಚನೆ ದೋಷ: " + (err.message || err);
+    message.textContent = "PDF ರಚನೆ ದೋಷ: " + (err && err.message ? err.message : err);
   } finally {
     button.disabled = false;
     button.textContent = oldText;
