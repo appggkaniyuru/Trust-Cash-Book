@@ -16,7 +16,6 @@
       --success: #067647;
     }
     * { box-sizing: border-box; }
-    [hidden] { display:none !important; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -413,7 +412,7 @@
       ನೋಂದಾಯಿತ Gmail ID ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
       <br>Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
     </p>
-    <p style="text-align:center;margin:16px 0 0">
+    <p style="text-align:center;margin:16px 0 0" hidden>
       <button type="button" id="showCreate" style="border:0;background:none;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
         ಮೊದಲ ಬಾರಿ Password ರಚಿಸಿ
       </button>
@@ -452,7 +451,7 @@
       <div class="app-top-row">
         <div>
           <h1>Trust Cash Book</h1>
-          <div class="app-meta">Login: <strong id="activeGmail"></strong> · Role: <strong id="activeRoleLabel">User</strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
+          <div class="app-meta">Login: <strong id="activeGmail"></strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
         </div>
         <button class="app-btn" id="logoutAppButton" type="button">Logout</button>
       </div>
@@ -464,8 +463,8 @@
         <button class="menu-card" data-open-panel="dataManagementPanel" type="button"><strong>1. Data Management</strong><span>ಸಂಸ್ಥೆಯ ವಿವರಗಳು ಮತ್ತು Financial Year Cash Book ನಿರ್ವಹಣೆ</span></button>
         <button class="menu-card" data-module="Ledger Entry" type="button"><strong>2. Ledger Entry</strong><span>Ledger ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
         <button class="menu-card" data-module="Voucher Entry" type="button"><strong>3. Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು Voucher History</span></button>
-        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>ಈ HTML ಆವೃತ್ತಿಯಲ್ಲಿ Donation API ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ</span></button>
-        <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಿತ ವರದಿ: Cash / FD / Bank Balance</span></button>
+        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>Donation Receipt ಮತ್ತು ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>Cash Book ಮತ್ತು ಇತರೆ Reports – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
       </div>
       <div id="menuMessage" class="app-message"></div>
     </section>
@@ -482,15 +481,41 @@
       </div>
       <button class="app-btn primary" id="saveOrganizationButton" type="button">ಸಂಸ್ಥೆಯ ವಿವರ Save ಮಾಡಿ</button>
       <div id="organizationMessage" class="app-message"></div>
+
+      <section id="adminUserManagement" style="margin-top:26px;padding:18px;border:1px solid #d8e0ec;border-radius:12px;background:#f8fbff">
+        <h2 style="font-size:19px;margin:0 0 8px">Cash Book Users – Password ರಚನೆ</h2>
+        <p class="app-meta" style="margin:0 0 14px">Admin ಮಾತ್ರ ಹೊಸ User ರಚಿಸಬಹುದು ಅಥವಾ ಈಗಿರುವ User Password ಬದಲಾಯಿಸಬಹುದು.</p>
+        <div class="field">
+          <label for="newUserGmail">User Gmail ID</label>
+          <input id="newUserGmail" type="email" maxlength="254" placeholder="user@example.com">
+        </div>
+        <div class="field">
+          <label for="newUserRole">Cash Book User Role</label>
+          <select id="newUserRole" style="width:100%;height:48px;padding:0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff">
+            <option value="USER" selected>User – Reports ಮಾತ್ರ</option>
+            <option value="ADMIN">Admin – ಎಲ್ಲಾ ವಿಭಾಗಗಳು</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="newUserPassword">ಹೊಸ Cash Book Password</label>
+          <input id="newUserPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು">
+        </div>
+        <div class="field">
+          <label for="confirmUserPassword">Confirm Password</label>
+          <input id="confirmUserPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="Password ಮತ್ತೆ ನಮೂದಿಸಿ">
+        </div>
+        <button class="app-btn primary" id="createCashBookUserButton" type="button">User Password ರಚಿಸಿ / Update ಮಾಡಿ</button>
+        <div id="userManagementMessage" class="app-message"></div>
+        <p class="app-meta" style="margin:10px 0 0">Password ಅನ್ನು Google Sheetsನಲ್ಲಿ ಓದಬಹುದಾದ ರೂಪದಲ್ಲಿ ಉಳಿಸುವುದಿಲ್ಲ; ಸುರಕ್ಷಿತ Hash ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ. ರಚಿಸಿದ Password ಅನ್ನು ಸಂಬಂಧಿಸಿದ Userಗೆ ಸುರಕ್ಷಿತವಾಗಿ ನೀಡಿ.</p>
+      </section>
+
       <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
       <h2>Create New Cash Book</h2>
       <div class="field">
-        <label for="financialYearInput">Financial Year ನಮೂದಿಸಿ (ಉದಾ: 2026-2027)</label>
-        <input id="financialYearInput" type="text" inputmode="numeric" maxlength="9"
-          placeholder="2026-2027" autocomplete="off" pattern="\d{4}-\d{4}"
-          style="width:100%;height:48px;padding:0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff">
-        <div id="financialYearPeriod" class="app-meta" style="margin-top:8px">ಅವಧಿ: ವರ್ಷ ನಮೂದಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.</div>
-        <small class="app-meta">Cash Bookಗೆ 01-04-YYYY ರಿಂದ ಮುಂದಿನ ವರ್ಷದ 31-03-YYYY ವರೆಗೆ ಮಾತ್ರ ವ್ಯವಹಾರ ದಿನಾಂಕ ಮಾನ್ಯ.</small>
+        <label for="financialYear">Financial Year ಆಯ್ಕೆಮಾಡಿ</label>
+        <select id="financialYear" style="width:100%;height:48px;padding:0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff">
+          <option value="">Financial Year ಆಯ್ಕೆಮಾಡಿ</option>
+        </select>
       </div>
       <button class="app-btn primary" id="createYearButton" type="button">Create New Cash Book</button>
       <div id="yearMessage" class="app-message"></div>
@@ -715,7 +740,7 @@
       </div>
       <div id="vStatus" class="status">Voucher Entry Form ಸಿದ್ಧವಾಗಿದೆ.</div>
       <div id="voucherApiNotice" class="app-message ok" style="display:block">
-        Voucher Save, History ಮತ್ತು Balance Google Sheets API ಮೂಲಕ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ.
+        Voucher Save, Edit, Balance ಮತ್ತು Transaction History ಅನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheets APIಗೆ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ.
       </div>
     </div>
 
@@ -1038,28 +1063,28 @@
     const mainMenuPanel = document.getElementById("mainMenuPanel");
     const dataManagementPanel = document.getElementById("dataManagementPanel");
     const appToken = () => sessionStorage.getItem("cashBookSessionToken") || "";
-    const activeRole = () => String(sessionStorage.getItem("cashBookRole") || "USER").toUpperCase();
-    const isAdmin = () => activeRole() === "ADMIN";
 
-    function applyRolePermissions() {
-      const admin = isAdmin();
-      document.querySelectorAll('#mainMenuPanel [data-open-panel], #mainMenuPanel [data-module="Ledger Entry"], #mainMenuPanel [data-module="Voucher Entry"], #mainMenuPanel [data-module="Donation Entry"]').forEach(el => {
-        el.hidden = !admin;
-      });
-      document.getElementById("dataManagementPanel").hidden = !admin;
-      document.getElementById("ledgerPanel").hidden = !admin;
-      document.getElementById("voucherPanel").hidden = !admin;
-      // Donation panel is not present in this uploaded HTML; its menu entry remains hidden for USER.
-      document.getElementById("activeRoleLabel").textContent = admin ? "Admin" : "User (Reports ಮಾತ್ರ)";
+    function currentCashBookRole() {
+      return String(sessionStorage.getItem("cashBookRole") || "USER").toUpperCase();
     }
-
+    function applyRoleAccess() {
+      const isAdmin = currentCashBookRole() === "ADMIN";
+      document.querySelectorAll("#mainMenuPanel [data-open-panel], #mainMenuPanel [data-module]").forEach(button => {
+        const isReports = button.dataset.module === "Reports";
+        button.hidden = !isAdmin && !isReports;
+      });
+      const userAdminPanel = document.getElementById("adminUserManagement");
+      if (userAdminPanel) userAdminPanel.hidden = !isAdmin;
+    }
     function showAppPanel(panelId) {
-      if (!isAdmin() && panelId !== "mainMenuPanel" && panelId !== "reportsPanel") {
-        showAppPanel("reportsPanel");
+      const isAdmin = currentCashBookRole() === "ADMIN";
+      if (!isAdmin && panelId !== "mainMenuPanel" && panelId !== "reportsPanel") {
+        showAppPanel("mainMenuPanel");
         return;
       }
       document.querySelectorAll("#appShell .app-panel").forEach(p => p.classList.remove("active"));
-      document.getElementById(panelId).classList.add("active");
+      const target = document.getElementById(panelId);
+      if (target) target.classList.add("active");
     }
     function setAppMessage(id, text, ok) {
       const el = document.getElementById(id);
@@ -1078,7 +1103,7 @@
       loginCard.style.display = "none";
       appShell.style.display = "block";
       document.getElementById("activeGmail").textContent = gmail || sessionStorage.getItem("cashBookGmailId") || "";
-      applyRolePermissions();
+      applyRoleAccess();
       showAppPanel("mainMenuPanel");
       const result = await apiWithSession("getCashBookDashboard");
       if (!result || !result.ok) {
@@ -1093,48 +1118,24 @@
       document.getElementById("organizationName").value = org.name || "";
       document.getElementById("organizationAddress").value = org.address || "";
       renderYearList(result.cashBooks || []);
-      updateFinancialYearPeriod();
+      populateFinancialYears();
       if (result.selectedFinancialYear) {
         document.getElementById("activeYear").textContent = result.selectedFinancialYear;
       }
     }
-    function normalizeFinancialYearInput(raw) {
-      const value = String(raw || "").trim().replace(/[\s–—]/g, "-");
-      const match = value.match(/^(\d{4})-(\d{2}|\d{4})$/);
-      if (!match) throw new Error("Financial Year ಅನ್ನು 2026-2027 ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.");
-      const startYear = Number(match[1]);
-      const endYear = Number(match[2].length === 2 ? String(startYear + 1).slice(-2) : match[2]);
-      const expected = startYear + 1;
-      if (!Number.isInteger(startYear) || startYear < 1900 || startYear > 9998 ||
-          (match[2].length === 2 ? Number(match[2]) !== expected % 100 : endYear !== expected)) {
-        throw new Error("Financial Year ಸರಿಯಾಗಿಲ್ಲ. ಉದಾ: 2026-2027.");
+    function populateFinancialYears() {
+      const select = document.getElementById("financialYear");
+      if (select.options.length > 1) return;
+      const now = new Date();
+      const start = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+      for (let y = start - 10; y <= start + 2; y++) {
+        const fy = y + "-" + String((y + 1) % 100).padStart(2, "0");
+        const option = document.createElement("option");
+        option.value = fy; option.textContent = fy;
+        select.appendChild(option);
       }
-      return { startYear, endYear: expected, apiValue: startYear + "-" + String(expected % 100).padStart(2, "0") };
+      select.value = start + "-" + String((start + 1) % 100).padStart(2, "0");
     }
-    function fyPeriodText(fy) {
-      return "ಅವಧಿ: 01-04-" + fy.startYear + " ರಿಂದ 31-03-" + fy.endYear;
-    }
-    function updateFinancialYearPeriod() {
-      const input = document.getElementById("financialYearInput");
-      const label = document.getElementById("financialYearPeriod");
-      try {
-        const fy = normalizeFinancialYearInput(input.value);
-        label.textContent = fyPeriodText(fy);
-        label.className = "app-meta";
-        input.setCustomValidity("");
-      } catch (e) {
-        label.textContent = "ಅವಧಿ: ವರ್ಷ ನಮೂದಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.";
-        input.setCustomValidity(input.value.trim() ? e.message : "");
-      }
-    }
-    document.getElementById("financialYearInput").addEventListener("input", updateFinancialYearPeriod);
-    document.getElementById("financialYearInput").addEventListener("blur", function() {
-      const value = this.value.trim();
-      const match = value.match(/^(\d{4})-(\d{2})$/);
-      if (match) this.value = match[1] + "-" + (Number(match[1]) + 1);
-      updateFinancialYearPeriod();
-    });
-
     function renderYearList(items) {
       const host = document.getElementById("yearList");
       host.innerHTML = "";
@@ -1238,14 +1239,6 @@ function formatReportDateDDMMYYYY(value) {
   return text;
 }
 
-function getSelectedFinancialYearBounds() {
-  const fy = String(document.getElementById("activeYear")?.textContent || "").trim();
-  const m = fy.match(/^(\d{4})-(\d{2})$/);
-  if (!m) return null;
-  const y = Number(m[1]);
-  return { start: `${m[1]}-04-01`, end: `${y + 1}-03-31`, label: fy };
-}
-
 async function createCashFdBankBalanceReport() {
   const from = document.getElementById("reportFromDate").value;
   const to = document.getElementById("reportToDate").value;
@@ -1253,11 +1246,6 @@ async function createCashFdBankBalanceReport() {
   const output = document.getElementById("reportResult");
   if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
   if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " + formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " + formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
-    return false;
-  }
   const selected = document.querySelector('input[name="reportType"]:checked');
   if (!selected || selected.value !== "cash-fd-bank") {
     message.textContent = "ಪ್ರಸ್ತುತ 1. Cash / FD / Bank Balance ವರದಿಯನ್ನು ಮಾತ್ರ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ.";
@@ -1470,13 +1458,8 @@ if (backToMenuButton) {
       finally { btn.disabled = false; }
     });
     document.getElementById("createYearButton").addEventListener("click", async () => {
-      let financialYear;
-      try {
-        financialYear = normalizeFinancialYearInput(document.getElementById("financialYearInput").value).apiValue;
-      } catch (err) {
-        setAppMessage("yearMessage", err.message, false);
-        return;
-      }
+      const financialYear = document.getElementById("financialYear").value;
+      if (!financialYear) { setAppMessage("yearMessage", "Financial Year ಆಯ್ಕೆಮಾಡಿ.", false); return; }
       const btn = document.getElementById("createYearButton"); btn.disabled = true; btn.textContent = "ರಚಿಸಲಾಗುತ್ತಿದೆ...";
       try {
         const result = await apiWithSession("createCashBook", { financialYear });
@@ -1489,6 +1472,51 @@ if (backToMenuButton) {
       } catch (err) { setAppMessage("yearMessage", err.message, false); }
       finally { btn.disabled = false; btn.textContent = "Create New Cash Book"; }
     });
+    const createCashBookUserButton = document.getElementById("createCashBookUserButton");
+    if (createCashBookUserButton) {
+      createCashBookUserButton.addEventListener("click", async () => {
+        const gmailId = document.getElementById("newUserGmail").value.trim().toLowerCase();
+        const role = document.getElementById("newUserRole").value;
+        const password = document.getElementById("newUserPassword").value;
+        const confirm = document.getElementById("confirmUserPassword").value;
+
+        if (!gmailId || !password || !confirm) {
+          setAppMessage("userManagementMessage", "Gmail ID ಮತ್ತು ಎರಡೂ Password ನಮೂದಿಸಿ.", false);
+          return;
+        }
+        if (password.length < 10) {
+          setAppMessage("userManagementMessage", "Password ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳಿರಬೇಕು.", false);
+          return;
+        }
+        if (password !== confirm) {
+          setAppMessage("userManagementMessage", "ಎರಡು Passwordಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.", false);
+          return;
+        }
+        const btn = createCashBookUserButton;
+        btn.disabled = true;
+        btn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
+        try {
+          const result = await apiWithSession("adminCreateCashBookUser", {
+            gmailId, role, newPassword: password
+          });
+          setAppMessage("userManagementMessage",
+            result && result.message ? result.message : "ಬಳಕೆದಾರ ರಚನೆ ವಿಫಲವಾಗಿದೆ.",
+            !!(result && result.ok));
+          if (result && result.ok) {
+            document.getElementById("newUserGmail").value = "";
+            document.getElementById("newUserPassword").value = "";
+            document.getElementById("confirmUserPassword").value = "";
+            document.getElementById("newUserRole").value = "USER";
+          }
+        } catch (err) {
+          setAppMessage("userManagementMessage", err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", false);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "User Password ರಚಿಸಿ / Update ಮಾಡಿ";
+        }
+      });
+    }
+
     async function logoutApp() {
       const token = appToken();
       try { if (token) await callCashBookApi("logoutCashBook", { token }); } catch (_) {}
@@ -2081,12 +2109,7 @@ async function refreshVoucherScreen() {
 }
 function resetVoucherForm() {
   document.getElementById("vVoucherID").value = "";
-  const fyBounds = getSelectedFinancialYearBounds();
-  const voucherDate = document.getElementById("vDate");
-  voucherDate.min = fyBounds ? fyBounds.start : "";
-  voucherDate.max = fyBounds ? fyBounds.end : "";
-  const today = new Date().toLocaleDateString("en-CA");
-  voucherDate.value = fyBounds ? (today >= fyBounds.start && today <= fyBounds.end ? today : fyBounds.start) : today;
+  document.getElementById("vDate").value = new Date().toLocaleDateString("en-CA");
   document.getElementById("vContra").checked = false;
   document.getElementById("vFDEnabled").checked = false;
   document.getElementById("vFDOption").value = "";
@@ -2197,16 +2220,6 @@ document.getElementById("vSaveBtn").addEventListener("click", async () => {
     Amount: document.getElementById("vAmount").value,
     Narration: document.getElementById("vNarration").value.trim()
   };
-  const selectedFY = String(document.getElementById("activeYear").textContent || "").trim();
-  const fyMatch = selectedFY.match(/^(\d{4})-(\d{2})$/);
-  if (fyMatch && data.VoucherDate) {
-    const start = fyMatch[1] + "-04-01";
-    const end = String(Number(fyMatch[1]) + 1) + "-03-31";
-    if (data.VoucherDate < start || data.VoucherDate > end) {
-      setVoucherStatus("ಆಯ್ಕೆ ಮಾಡಿದ FY " + selectedFY + "ಗೆ ದಿನಾಂಕ 01-04-" + fyMatch[1] + " ರಿಂದ 31-03-" + (Number(fyMatch[1]) + 1) + " ಒಳಗೆ ಇರಬೇಕು.", false);
-      return;
-    }
-  }
   if (!data.VoucherDate || !data.LedgerID || !data.Amount || Number(data.Amount) <= 0) {
     setVoucherStatus("ದಿನಾಂಕ, Ledger ಮತ್ತು ಮೊತ್ತವನ್ನು ಸರಿಯಾಗಿ ನಮೂದಿಸಿ.", false); return;
   }
