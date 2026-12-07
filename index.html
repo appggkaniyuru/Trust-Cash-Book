@@ -1649,12 +1649,15 @@ document.getElementById("vSaveBtn").addEventListener("click", async () => {
     VoucherID: document.getElementById("vVoucherID").value || "",
     VoucherDate: document.getElementById("vDate").value,
     Contra: document.getElementById("vContra").checked,
-    PayMode: document.getElementById("vPayMode").value,
+    PayMode: (document.getElementById("vFDEnabled").checked &&
+              document.getElementById("vFDOption").value === "FDR")
+                ? "FD"
+                : document.getElementById("vPayMode").value,
     DrCr: document.getElementById("vDrCr").value,
     LedgerID: document.getElementById("vLedger").value,
     BankLedgerID: (document.getElementById("vFDEnabled").checked &&
                    document.getElementById("vFDOption").value === "FDR")
-                    ? document.getElementById("vFDLedger").value
+                    ? ""
                     : document.getElementById("vBankLedger").value,
     FDLedgerID: document.getElementById("vFDLedger").value,
     FDEntry: document.getElementById("vFDEnabled").checked,
@@ -1667,6 +1670,9 @@ document.getElementById("vSaveBtn").addEventListener("click", async () => {
   }
   if (data.FDEntry && data.FDTransactionType === "FDR" && !data.FDLedgerID) {
     setVoucherStatus("FD Interest – FD Renewalಗೆ FD Ledger ಆಯ್ಕೆಮಾಡಿ.", false); return;
+  }
+  if (data.FDEntry && data.FDTransactionType === "FDR" && data.DrCr !== "Dr") {
+    setVoucherStatus("FD Interest – FD Renewalಗೆ Dr - Receipts ಆಯ್ಕೆಮಾಡಿ.", false); return;
   }
   if (!(data.FDEntry && data.FDTransactionType === "FDR") &&
       data.PayMode === "Bank" && !data.BankLedgerID) {
