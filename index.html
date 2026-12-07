@@ -287,6 +287,2043 @@
 #voucherPanel #vFDOptionArea select { width:100%; }
 
   </style>
+
+<style>
+.cfb-report-heading{text-align:center;margin-bottom:12px}
+.cfb-report-heading h2{font-size:19px;margin:0 0 4px}
+.cfb-report-heading p{margin:3px 0}
+.cfb-two-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.cfb-balance-section h4{text-align:center;margin:5px 0 8px;font-size:14px;color:#244a64}
+.cfb-balance-table,.cfb-category-totals{width:100%;border-collapse:collapse;background:#fff;table-layout:auto}
+.cfb-balance-table th,.cfb-balance-table td,.cfb-category-totals th,.cfb-category-totals td{border:1px solid #222;padding:5px 6px;font-size:12px}
+.cfb-balance-table th,.cfb-category-totals th{background:#f2f2f2;text-align:left}
+.cfb-balance-table .num,.cfb-category-totals .num{text-align:right;white-space:nowrap}
+.cfb-category-totals{margin-top:8px}
+.cfb-category-totals th{width:34%}
+@media(max-width:700px){.cfb-two-columns{grid-template-columns:1fr}.cfb-balance-table th,.cfb-balance-table td,.cfb-category-totals th,.cfb-category-totals td{font-size:11px;padding:4px}}
+@media print{
+  body *{visibility:hidden!important}
+  #reportResult,#reportResult *{visibility:visible!important}
+  #reportResult{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:10mm!important;overflow:visible!important}
+  .cfb-two-columns{grid-template-columns:1fr 1fr!important;gap:8px!important}
+  .cfb-balance-table th,.cfb-balance-table td,.cfb-category-totals th,.cfb-category-totals td{font-size:9pt!important;padding:4px!important}
+}
+</style>
+
+</head>
+<body>
+  <main class="login-card">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">▤</div>
+      <h1>Cash Book Login</h1>
+      <p class="subtitle">Trust Cash Book Web Application</p>
+    </header>
+
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="gmailId">Gmail ID</label>
+        <input id="gmailId" name="username" type="email"
+          placeholder="example@gmail.com" autocomplete="username"
+          required maxlength="254">
+      </div>
+
+      <div class="field">
+        <label for="cashPassword">Cash Book Password</label>
+        <div class="password-wrap">
+          <input id="cashPassword" name="password" type="password"
+            placeholder="Cash Book Password" autocomplete="current-password"
+            required maxlength="256">
+          <button class="toggle" id="togglePassword" type="button"
+            aria-label="Password ತೋರಿಸಿ" title="Password ತೋರಿಸಿ">◉</button>
+        </div>
+      </div>
+
+      <button class="login-btn" id="loginButton" type="submit">Login</button>
+      <div id="message" class="message" role="alert" aria-live="polite"></div>
+    </form>
+
+    <p class="footnote">
+      ನೋಂದಾಯಿತ Gmail ID ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
+      <br>Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
+    </p>
+    <p style="text-align:center;margin:16px 0 0">
+      <button type="button" id="showCreate" style="border:0;background:none;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
+        ಮೊದಲ ಬಾರಿ Password ರಚಿಸಿ
+      </button>
+    </p>
+
+    <section id="createPanel" hidden style="margin-top:18px;border-top:1px solid #e5eaf2;padding-top:18px">
+      <h2 style="font-size:18px;text-align:center;margin:0 0 16px">Create Cash Book Password</h2>
+      <div class="field">
+        <label for="createGmail">Gmail ID</label>
+        <input id="createGmail" type="email" placeholder="example@gmail.com" maxlength="254">
+      </div>
+      <div class="field">
+        <label for="activationCode">Activation Code</label>
+        <input id="activationCode" type="text" placeholder="Email ಮೂಲಕ ಬಂದ Code ನಮೂದಿಸಿ" maxlength="32" autocomplete="one-time-code">
+        <button type="button" id="sendActivationButton" style="margin-top:8px;width:100%;padding:10px;border:1px solid #174ea6;border-radius:8px;background:#fff;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
+          ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ
+        </button>
+      </div>
+      <div class="field">
+        <label for="newPassword">New Cash Book Password</label>
+        <input id="newPassword" type="password" placeholder="ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು" maxlength="256">
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm Cash Book Password</label>
+        <input id="confirmPassword" type="password" placeholder="Password ಮತ್ತೆ ನಮೂದಿಸಿ" maxlength="256">
+      </div>
+      <button class="login-btn" id="savePasswordButton" type="button">Save Password</button>
+      <button type="button" id="backToLogin" style="width:100%;margin-top:10px;padding:10px;border:0;background:transparent;color:#174ea6;cursor:pointer">Login‌ಗೆ ಹಿಂತಿರುಗಿ</button>
+      <div id="createMessage" class="message" role="alert" aria-live="polite"></div>
+    </section>
+  </main>
+
+
+  <main id="appShell" class="app-shell">
+    <section class="app-top">
+      <div class="app-top-row">
+        <div>
+          <h1>Trust Cash Book</h1>
+          <div class="app-meta">Login: <strong id="activeGmail"></strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
+        </div>
+        <button class="app-btn" id="logoutAppButton" type="button">Logout</button>
+      </div>
+    </section>
+
+    <section id="mainMenuPanel" class="app-panel active">
+      <h2>Main Menu</h2>
+      <div class="menu-grid">
+        <button class="menu-card" data-open-panel="dataManagementPanel" type="button"><strong>1. Data Management</strong><span>ಸಂಸ್ಥೆಯ ವಿವರಗಳು ಮತ್ತು Financial Year Cash Book ನಿರ್ವಹಣೆ</span></button>
+        <button class="menu-card" data-module="Ledger Entry" type="button"><strong>2. Ledger Entry</strong><span>Ledger ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Voucher Entry" type="button"><strong>3. Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು Voucher History</span></button>
+        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>Donation Receipt ಮತ್ತು ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>Cash Book ಮತ್ತು ಇತರೆ Reports – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+      </div>
+      <div id="menuMessage" class="app-message"></div>
+    </section>
+
+    <section id="dataManagementPanel" class="app-panel">
+      <div class="app-top-row"><h2>Data Management</h2><button class="app-btn" id="backToMenuButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button></div>
+      <div class="field">
+        <label for="organizationName">ಸಂಸ್ಥೆಯ ಪೂರ್ಣ ಹೆಸರು</label>
+        <input id="organizationName" maxlength="255" placeholder="ಸಂಸ್ಥೆಯ ಪೂರ್ಣ ಹೆಸರು">
+      </div>
+      <div class="field">
+        <label for="organizationAddress">ಸಂಸ್ಥೆಯ ಪೂರ್ಣ ವಿಳಾಸ</label>
+        <textarea id="organizationAddress" maxlength="2000" placeholder="ಗ್ರಾಮ, ಅಂಚೆ, ತಾಲೂಕು, ಜಿಲ್ಲೆ, PIN"></textarea>
+      </div>
+      <button class="app-btn primary" id="saveOrganizationButton" type="button">ಸಂಸ್ಥೆಯ ವಿವರ Save ಮಾಡಿ</button>
+      <div id="organizationMessage" class="app-message"></div>
+      <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
+      <h2>Create New Cash Book</h2>
+      <div class="field">
+        <label for="financialYear">Financial Year ಆಯ್ಕೆಮಾಡಿ</label>
+        <select id="financialYear" style="width:100%;height:48px;padding:0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff">
+          <option value="">Financial Year ಆಯ್ಕೆಮಾಡಿ</option>
+        </select>
+      </div>
+      <button class="app-btn primary" id="createYearButton" type="button">Create New Cash Book</button>
+      <div id="yearMessage" class="app-message"></div>
+      <h2 style="margin-top:26px">ನಿಮ್ಮ Cash Book Financial Years</h2>
+      <p class="app-meta">ಒಂದು Gmail IDಗೆ ಪ್ರತ್ಯೇಕ Financial Year Spreadsheet.</p>
+      <div id="yearList" class="year-list"><div class="app-meta">ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div></div>
+    </section>
+ 
+<!-- LEDGER ENTRY PANEL -->
+<section id="ledgerPanel" class="app-panel ledger-panel">
+  <div class="ledger-page-heading">
+    <div>
+      <h2>Ledger Entry</h2>
+      <p>Access Form: frmLedgerEntry · Table: tblLedger</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="ledger-rule">Real Account Rule · Dr = Receipts · Cr = Payments</div>
+      <button class="app-btn" id="ledgerBackToMenuButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button>
+    </div>
+  </div>
+
+  <div class="ledger-details-card">
+    <h3>Ledger Details</h3>
+    <form id="ledgerForm">
+      <input type="hidden" id="editLedgerID" value="">
+      <div class="ledger-fields">
+        <div class="ledger-field">
+          <label for="ledgerName">Ledger Name *</label>
+          <input id="ledgerName" type="text" required maxlength="150"
+                 placeholder="Ledger ಹೆಸರನ್ನು ನಮೂದಿಸಿ">
+        </div>
+        <div class="ledger-field">
+          <label for="ledgerType">Ledger Type *</label>
+          <select id="ledgerType" required>
+            <option value="">Select Ledger Type</option>
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank</option>
+            <option value="FD">FD</option>
+            <option value="Asset">Asset</option>
+            <option value="Income">Income</option>
+            <option value="Expense">Expense</option>
+            <option value="Liability">Liability</option>
+            <option value="Capital">Capital</option>
+          </select>
+        </div>
+        <div class="ledger-field">
+          <label for="bankAccountNo">Bank Account No</label>
+          <input id="bankAccountNo" type="text" maxlength="50"
+                 placeholder="Bank / FD account number (if applicable)">
+        </div>
+        <div class="ledger-field">
+          <label for="openingBalance">Opening Balance (₹)</label>
+          <input id="openingBalance" type="number" min="0" step="0.01" value="0">
+        </div>
+        <div class="ledger-field">
+          <label for="openingDrCr">Opening Balance Dr / Cr</label>
+          <select id="openingDrCr">
+            <option value="Dr">Dr</option>
+            <option value="Cr">Cr</option>
+          </select>
+          <small>ಖಾಲಿ Ledger Opening Balance ಸರಿ ಮಾಡಿ. Voucher ನಮೂದು: Dr = Receipts, Cr = Payments.</small>
+        </div>
+      </div>
+
+      <div class="ledger-actions">
+        <label class="ledger-status" for="ledgerActive">
+          Status <input id="ledgerActive" type="checkbox" checked> Active
+        </label>
+        <button class="app-btn primary" type="submit">Save Ledger</button>
+        <button class="app-btn" id="ledgerClearButton" type="button">New / Clear</button>
+        <button class="app-btn" id="refreshLedgerBtn" type="button">Refresh List</button>
+      </div>
+      <div id="ledgerFormMessage" class="app-message">ಹೊಸ Ledger ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ Save ಮಾಡಿ.</div>
+    </form>
+  </div>
+
+  <!-- LEDGER BULK UPLOAD -->
+  <div class="ledger-list-box" id="ledgerBulkUploadBox">
+    <div class="ledger-list-heading">
+      <h3>Ledger Bulk Upload</h3>
+      <span>CSV File Import</span>
+    </div>
+    <p class="app-meta">Excel‌ನಿಂದ CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ ಇಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ. ಒಂದೇ ಬಾರಿ ಗರಿಷ್ಠ 1000 ದಾಖಲೆಗಳು.</p>
+    <div class="ledger-actions">
+      <input type="file" id="ledgerCsvFile" accept=".csv,text/csv"
+             style="max-width:320px;font-size:12px">
+      <button type="button" class="app-btn primary" id="importLedgerButton">Import Ledgers</button>
+      <button type="button" class="app-btn" id="downloadLedgerTemplate">Download CSV Template</button>
+      <button type="button" class="app-btn" id="exportLedgerCsvButton">Download Ledger CSV</button>
+    </div>
+    <div id="ledgerImportMessage" class="app-message">CSV File ಆಯ್ಕೆಮಾಡಿ Import Ledgers ಕ್ಲಿಕ್ ಮಾಡಿ.</div>
+  </div>
+  <!-- END LEDGER BULK UPLOAD -->
+
+  <div class="ledger-list-box">
+    <div class="ledger-list-heading">
+      <h3>Ledger List</h3>
+      <span id="ledgerRecordCount">0 Records</span>
+    </div>
+    <div class="ledger-table-wrap">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Ledger ID</th>
+            <th>Ledger Name</th>
+            <th>Type</th>
+            <th>Bank Account No</th>
+            <th>Opening Balance</th>
+            <th>Dr / Cr</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody">
+          <tr><td colspan="8" class="ledger-empty">Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="ledgerListMessage" class="app-message"></div>
+  </div>
+</section>
+<!-- END LEDGER ENTRY PANEL -->
+<section id="voucherPanel" class="app-panel voucher-panel">
+  <div class="ledger-heading">
+    <div>
+      <h2>Voucher Entry</h2>
+      <p class="muted">Access Form: frmVoucherEntry · Table: tblTransactions</p>
+    </div>
+    <div class="voucher-heading-actions">
+      <span class="ledger-rule">Dr = Receipts · Cr = Payments</span>
+      <button class="app-btn" id="voucherBackToMenuButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button>
+    </div>
+  </div>
+
+  <div class="voucher-layout">
+    <div class="tile">
+      <h3>Voucher Details</h3>
+
+      <input type="hidden" id="vVoucherID" value="">
+      <div class="voucher-fields voucher-row-one">
+        <div>
+          <label for="vDate">ದಿನಾಂಕ</label>
+          <input type="date" id="vDate">
+        </div>
+        <div>
+          <label class="voucher-check" for="vContra">
+            <input type="checkbox" id="vContra"> Contra Entry
+          </label>
+        </div>
+        <div>
+          <label for="vPayMode">Pay Mode</label>
+          <select id="vPayMode">
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="voucher-fields voucher-row-two">
+        <div id="vFDArea">
+          <label class="voucher-check fd-check" for="vFDEnabled">
+            <input type="checkbox" id="vFDEnabled"> FD Entry
+          </label>
+        </div>
+        <div id="vFDOptionArea" style="display:none">
+          <label for="vFDOption">FD Transaction Type ಆಯ್ಕೆ</label>
+          <select id="vFDOption">
+            <option value="">FD ವ್ಯವಹಾರ ಆಯ್ಕೆಮಾಡಿ</option>
+            <option value="FDR">FD Interest – FD Renewal</option>
+          </select>
+        </div>
+        <div>
+          <label for="vDrCr">ಜಮಾ / ಖರ್ಚು</label>
+          <select id="vDrCr">
+            <option value="Dr">Dr - Receipts (ಜಮೆ)</option>
+            <option value="Cr">Cr - Payments (ಖರ್ಚು)</option>
+          </select>
+        </div>
+        <div>
+          <label for="vNo">ರ/ಪಾ ಕ್ರಮ ಸಂಖ್ಯೆ</label>
+          <input id="vNo" readonly placeholder="Auto Number">
+        </div>
+      </div>
+
+      <div id="vContraInfo" class="status">Contra Entry OFF – ಸಾಮಾನ್ಯ Voucher Entry.</div>
+
+      <div class="voucher-inline-row">
+  <label for="vLedger" id="vLedgerLabel">Ledger ಹೆಸರು</label>
+  <select id="vLedger">
+    <option value="">Ledger ಆಯ್ಕೆಮಾಡಿ</option>
+  </select>
+</div>
+
+      <div id="vBankArea" class="voucher-inline-row">
+  <label for="vBankLedger">Bank Ledger</label>
+  <select id="vBankLedger">
+    <option value="">Bank Ledger ಆಯ್ಕೆಮಾಡಿ</option>
+  </select>
+</div>
+
+      <div id="vFDLedgerArea" style="display:none">
+        <label for="vFDLedger">FD Ledger ಹೆಸರು</label>
+        <select id="vFDLedger"><option value="">FD Ledger ಆಯ್ಕೆಮಾಡಿ</option></select>
+      </div>
+
+      <div class="voucher-inline-row">
+  <label for="vAmount">ಮೊತ್ತ (₹)</label>
+  <input type="number" id="vAmount" min="0"
+         step="0.01" placeholder="0.00">
+</div>
+
+<div class="voucher-inline-row">
+  <label for="vNarration">ವಿವರಣೆ (Narration)</label>
+  <textarea id="vNarration" rows="2"
+            placeholder="ವ್ಯವಹಾರದ ವಿವರ ನಮೂದಿಸಿ"></textarea>
+</div>
+
+      <div class="row voucher-actions">
+        <button class="btn primary" type="button" id="vSaveBtn">SAVE</button>
+        <button class="btn" type="button" id="vEditBtn">EDIT</button>
+        <button class="btn" type="button" id="vNewBtn">NEW</button>
+      </div>
+      <div id="vStatus" class="status">Voucher Entry Form ಸಿದ್ಧವಾಗಿದೆ.</div>
+      <div id="voucherApiNotice" class="app-message ok" style="display:block">
+        Voucher Save, Edit, Balance ಮತ್ತು Transaction History ಅನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheets APIಗೆ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ.
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: BALANCE -->
+    <div class="tile">
+      <h3>Cash / FD / Bank Balance</h3>
+
+      <div class="voucher-balance-card compact">
+        <span>Cash Balance</span>
+        <strong id="vCashBalance">₹ 0.00</strong>
+      </div>
+
+      <div class="voucher-balance-card compact">
+        <span>FD Balance (ಒಟ್ಟು)</span>
+        <strong id="vFDBalance">₹ 0.00</strong>
+      </div>
+
+      <div class="voucher-balance-card">
+        <span>Bank Balance – ಖಾತೆವಾರು</span>
+        <div id="vBankBalanceList" class="bank-balance-list">
+          <div class="bank-balance-row"><span>Bank ಖಾತೆಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ...</span><strong>₹ 0.00</strong></div>
+        </div>
+        <div class="bank-balance-row bank-balance-total">
+          <strong>ಒಟ್ಟು Bank Balance</strong>
+          <strong id="vBankBalance">₹ 0.00</strong>
+        </div>
+      </div>
+
+      <div class="voucher-balance-card total">
+        <span>ಒಟ್ಟು Cash + Bank Balance</span>
+        <strong id="vCashBankTotal">₹ 0.00</strong>
+      </div>
+    </div>
+  </div>
+
+  
+<div class="tile" style="margin-top:16px">
+
+  <div class="row list-heading">
+    <h3>Transaction List</h3>
+    <span class="count-pill">Voucher History</span>
+    <span style="flex:1"></span>
+    <button class="btn danger" type="button" id="deleteSelectedBtn">
+      DELETE SELECTED
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <input type="checkbox" id="selectAllTransactions">
+          </th>
+          <th>Date</th>
+          <th>Voucher No</th>
+          <th>Ledger Name</th>
+          <th>Dr / Cr</th>
+          <th>Amount</th>
+          <th>Narration</th>
+        </tr>
+      </thead>
+
+      <tbody id="vTransactionRows">
+        <tr>
+          <td colspan="7">Voucher History ಲೋಡ್ ಆಗುತ್ತದೆ.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="deleteStatus" class="status">
+    Delete ಮಾಡಲು Transaction ಆಯ್ಕೆಮಾಡಿ.
+  </div>
+
+</div>
+
+</section>
+
+    <section id="reportsPanel" class="app-panel">
+      <div class="app-top-row" style="margin-bottom:14px">
+        <div>
+          <h2 style="margin:0 0 5px">Reports – ವರದಿಗಳು</h2>
+          <div class="app-meta">ಆಯ್ಕೆ ಮಾಡಿದ Financial Year Cash Bookನ ವರದಿಗಳು</div>
+        </div>
+        <button class="app-btn" id="reportsBackToMenuButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button>
+      </div>
+
+      <div class="reports-date-row">
+        <label for="reportFromDate">ದಿನಾಂಕದಿಂದ</label>
+        <input type="date" id="reportFromDate">
+        <label for="reportToDate">ದಿನಾಂಕದವರೆಗೆ</label>
+        <input type="date" id="reportToDate">
+      </div>
+
+      <fieldset class="reports-choice-box">
+        <legend>ವರದಿ ಆಯ್ಕೆಮಾಡಿ</legend>
+        <div class="reports-options">
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="cash-fd-bank" checked>
+            <span>1. Cash / FD / Bank Balance ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="cash-bank-book">
+            <span>2. ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="receipt-payment">
+            <span>3. ಜಮಾ-ಖರ್ಚು ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="general-ledgers">
+            <span>4. ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="bank-ledgers">
+            <span>5. ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="bank-donation">
+            <span>6. ಬ್ಯಾಂಕ್‌ ಧನಸಹಾಯದ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="cash-donation">
+            <span>7. ನಗದು ಧನಸಹಾಯದ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="donation">
+            <span>8. ಧನಸಹಾಯದ ವರದಿ</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="reports-actions">
+        <button class="app-btn primary" id="reportPreviewButton" type="button">Print Preview</button>
+        <button class="app-btn" id="reportPdfButton" type="button">Export PDF</button>
+        <button class="app-btn" id="reportExcelButton" type="button">Export Excel</button>
+      </div>
+      <div class="reports-note" id="reportsMessage">ವರದಿ ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ದಿನಾಂಕ ನಮೂದಿಸಿ.</div>
+      <div id="reportResult"></div>
+    </section>
+  </main>
+
+
+
+
+  <script>
+    // Set this to your deployed Cloudflare Worker URL after setup.
+    const CASHBOOK_API_URL = "https://trust-cash-book-api.appggkaniyuru.workers.dev";
+
+    async function callCashBookApi(action, payload) {
+      if (!CASHBOOK_API_URL || CASHBOOK_API_URL.includes("PASTE_")) {
+        throw new Error("API ಸಂಪರ್ಕ URL ಇನ್ನೂ ಹೊಂದಿಸಲಾಗಿಲ್ಲ.");
+      }
+      const response = await fetch(CASHBOOK_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!response.ok) throw new Error("API ಸಂಪರ್ಕ ದೋಷ: " + response.status);
+      return await response.json();
+    }
+
+    const form = document.getElementById("loginForm");
+    const gmailInput = document.getElementById("gmailId");
+    const passwordInput = document.getElementById("cashPassword");
+    const loginButton = document.getElementById("loginButton");
+    const messageBox = document.getElementById("message");
+
+    document.getElementById("togglePassword").addEventListener("click", () => {
+      const show = passwordInput.type === "password";
+      passwordInput.type = show ? "text" : "password";
+      document.getElementById("togglePassword").setAttribute(
+        "aria-label", show ? "Password ಮರೆಮಾಡಿ" : "Password ತೋರಿಸಿ"
+      );
+    });
+
+    function showMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = "message " + type;
+    }
+
+    const createPanel = document.getElementById("createPanel");
+    const createMessage = document.getElementById("createMessage");
+    document.getElementById("showCreate").addEventListener("click", () => {
+      createPanel.hidden = false;
+      form.hidden = true;
+      document.querySelector(".footnote").hidden = true;
+      document.getElementById("createGmail").value = gmailInput.value.trim().toLowerCase();
+    });
+    document.getElementById("backToLogin").addEventListener("click", () => {
+      createPanel.hidden = true;
+      form.hidden = false;
+      document.querySelector(".footnote").hidden = false;
+      createMessage.className = "message";
+    });
+    document.getElementById("sendActivationButton").addEventListener("click", () => {
+      const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
+      if (!gmail) {
+        createMessage.textContent = "ಮೊದಲು Gmail ID ನಮೂದಿಸಿ.";
+        createMessage.className = "message error"; return;
+      }
+      const sendBtn = document.getElementById("sendActivationButton");
+      sendBtn.disabled = true; sendBtn.textContent = "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...";
+      callCashBookApi("sendActivationCode", { gmailId: gmail })
+        .then(result => {
+          createMessage.textContent = result && result.message ? result.message : "Code ಕಳುಹಿಸುವಲ್ಲಿ ಸಮಸ್ಯೆ.";
+          createMessage.className = "message " + (result && result.ok ? "ok" : "error");
+        })
+        .catch(err => {
+          createMessage.textContent = err.message || "Email ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.";
+          createMessage.className = "message error";
+        })
+        .finally(() => {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
+        });
+    });
+
+    document.getElementById("savePasswordButton").addEventListener("click", () => {
+      const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
+      const activation = document.getElementById("activationCode").value;
+      const p1 = document.getElementById("newPassword").value;
+      const p2 = document.getElementById("confirmPassword").value;
+      if (!gmail || !activation || !p1 || !p2) {
+        createMessage.textContent = "ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.";
+        createMessage.className = "message error"; return;
+      }
+      if (p1.length < 10) {
+        createMessage.textContent = "Password ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳಿರಬೇಕು.";
+        createMessage.className = "message error"; return;
+      }
+      if (p1 !== p2) {
+        createMessage.textContent = "ಎರಡು Passwordಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.";
+        createMessage.className = "message error"; return;
+      }
+      const btn = document.getElementById("savePasswordButton");
+      btn.disabled = true; btn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
+      callCashBookApi("createCashBookPassword", {
+        gmailId: gmail, activationCode: activation, newPassword: p1
+      }).then(result => {
+        createMessage.textContent = result && result.message ? result.message : "ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಗಿದೆ.";
+        createMessage.className = "message " + (result && result.ok ? "ok" : "error");
+        if (result && result.ok) {
+          document.getElementById("activationCode").value = "";
+          document.getElementById("newPassword").value = "";
+          document.getElementById("confirmPassword").value = "";
+        }
+      }).catch(err => {
+        createMessage.textContent = err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.";
+        createMessage.className = "message error";
+      }).finally(() => {
+        btn.disabled = false; btn.textContent = "Save Password";
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      messageBox.className = "message";
+      const gmail = gmailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      if (!gmail || !password) {
+        showMessage("Gmail ID ಮತ್ತು Cash Book Password ನಮೂದಿಸಿ.", "error");
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...";
+      callCashBookApi("loginCashBook", { gmailId: gmail, password: password })
+        .then(async result => {
+          if (!result || !result.ok) {
+            showMessage(result && result.message ? result.message : "Login ವಿಫಲವಾಗಿದೆ.", "error");
+            return;
+          }
+          sessionStorage.setItem("cashBookSessionToken", result.token);
+          sessionStorage.setItem("cashBookGmailId", result.gmailId);
+          sessionStorage.setItem("cashBookRole", result.role || "USER");
+          passwordInput.value = "";
+          await openCashBookApp(result.gmailId);
+        })
+        .catch(error => showMessage(error.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", "error"))
+        .finally(() => {
+          loginButton.disabled = false;
+          loginButton.textContent = "Login";
+        });
+    });
+
+    // Main Menu + Data Management (Google Sheets via Apps Script API)
+    const appShell = document.getElementById("appShell");
+    const loginCard = document.querySelector(".login-card");
+    const mainMenuPanel = document.getElementById("mainMenuPanel");
+    const dataManagementPanel = document.getElementById("dataManagementPanel");
+    const appToken = () => sessionStorage.getItem("cashBookSessionToken") || "";
+
+    function showAppPanel(panelId) {
+      document.querySelectorAll("#appShell .app-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(panelId).classList.add("active");
+    }
+    function setAppMessage(id, text, ok) {
+      const el = document.getElementById(id);
+      if (!el) {
+        console.error("Message element not found:", id);
+        return;
+      }
+      el.textContent = text || "";
+      el.className = "app-message " + (ok ? "ok" : "error");
+    }
+    async function apiWithSession(action, extra = {}) {
+      return callCashBookApi(action, { token: appToken(), ...extra });
+    }
+    async function openCashBookApp(gmail) {
+      loginCard.style.display = "none";
+      appShell.style.display = "block";
+      document.getElementById("activeGmail").textContent = gmail || sessionStorage.getItem("cashBookGmailId") || "";
+      showAppPanel("mainMenuPanel");
+      const result = await apiWithSession("getCashBookDashboard");
+      if (!result || !result.ok) {
+        sessionStorage.clear();
+        appShell.style.display = "none";
+        loginCard.style.display = "block";
+        showMessage(result && result.message ? result.message : "Cash Book ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.", "error");
+        return;
+      }
+      const org = result.organization || {};
+      document.getElementById("organizationName").value = org.name || "";
+      document.getElementById("organizationAddress").value = org.address || "";
+      renderYearList(result.cashBooks || []);
+      populateFinancialYears();
+      if (result.selectedFinancialYear) {
+        document.getElementById("activeYear").textContent = result.selectedFinancialYear;
+      }
+    }
+    function populateFinancialYears() {
+      const select = document.getElementById("financialYear");
+      if (select.options.length > 1) return;
+      const now = new Date();
+      const start = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+      for (let y = start - 10; y <= start + 2; y++) {
+        const fy = y + "-" + String((y + 1) % 100).padStart(2, "0");
+        const option = document.createElement("option");
+        option.value = fy; option.textContent = fy;
+        select.appendChild(option);
+      }
+      select.value = start + "-" + String((start + 1) % 100).padStart(2, "0");
+    }
+    function renderYearList(items) {
+      const host = document.getElementById("yearList");
+      host.innerHTML = "";
+      if (!items.length) {
+        host.textContent = "ಇನ್ನೂ ಯಾವುದೇ Financial Year Cash Book ರಚಿಸಲಾಗಿಲ್ಲ.";
+        return;
+      }
+      items.forEach(item => {
+        const row = document.createElement("div"); row.className = "year-item";
+        const label = document.createElement("strong"); label.textContent = item.financialYear;
+        const button = document.createElement("button"); button.className = "app-btn"; button.type = "button";
+        button.textContent = item.selected ? "ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ" : "ಈ Cash Book ತೆರೆಯಿರಿ";
+        button.disabled = !!item.selected;
+        button.addEventListener("click", () => selectFinancialYear(item.financialYear));
+        row.append(label, button); host.appendChild(row);
+      });
+    }
+    async function selectFinancialYear(financialYear) {
+      const result = await apiWithSession("selectCashBook", { financialYear });
+      if (!result || !result.ok) { setAppMessage("yearMessage", result.message || "Cash Book ಆಯ್ಕೆ ವಿಫಲವಾಗಿದೆ.", false); return; }
+      document.getElementById("activeYear").textContent = financialYear;
+      setAppMessage("yearMessage", financialYear + " Cash Book ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ.", true);
+      const dash = await apiWithSession("getCashBookDashboard");
+      if (dash && dash.ok) renderYearList(dash.cashBooks || []);
+    }
+    document.querySelectorAll("[data-open-panel]").forEach(button => button.addEventListener("click", () => showAppPanel(button.dataset.openPanel)));
+    
+document.querySelectorAll("[data-module]").forEach(button => {
+  button.addEventListener("click", () => {
+    if (button.dataset.module === "Ledger Entry") {
+      showAppPanel("ledgerPanel");
+      loadLedgerList();
+      return;
+    }
+
+    if (button.dataset.module === "Voucher Entry") {
+      showAppPanel("voucherPanel");
+      return;
+    }
+
+    if (button.dataset.module === "Reports") {
+      showAppPanel("reportsPanel");
+      return;
+    }
+
+    setAppMessage(
+      "menuMessage",
+      button.dataset.module +
+      " ವಿಭಾಗವನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.",
+      false
+    );
+  });
+});
+
+// Return from Ledger Entry to Main Menu.
+document.getElementById("ledgerBackToMenuButton").addEventListener("click", () => {
+  showAppPanel("mainMenuPanel");
+});
+
+// Clear the Ledger form for a new entry.
+document.getElementById("ledgerClearButton").addEventListener("click", () => {
+  document.getElementById("ledgerForm").reset();
+  document.getElementById("editLedgerID").value = "";
+  document.querySelector('#ledgerForm button[type="submit"]').textContent = "Save Ledger";
+  document.getElementById("openingBalance").value = "0";
+  document.getElementById("openingDrCr").value = "Dr";
+  document.getElementById("ledgerActive").checked = true;
+  const ledgerFormMessage = document.getElementById("ledgerFormMessage");
+  if (ledgerFormMessage) {
+    ledgerFormMessage.textContent = "ಹೊಸ Ledger ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ Save ಮಾಡಿ.";
+    ledgerFormMessage.className = "app-message";
+  }
+});
+
+// Voucher Entry panel navigation and NEW form reset.
+document.getElementById("voucherBackToMenuButton").addEventListener("click", () => {
+  showAppPanel("mainMenuPanel");
+});
+
+// Reports main page navigation. Report generation is connected one report at a time.
+document.getElementById("reportsBackToMenuButton").addEventListener("click", () => {
+  showAppPanel("mainMenuPanel");
+});
+function reportMoney(value) {
+  return new Intl.NumberFormat("en-IN", { style:"currency", currency:"INR", minimumFractionDigits:2 }).format(Number(value || 0));
+}
+function escapeReportText(value) {
+  return String(value ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;", "\"":"&quot;", "'":"&#39;"}[c]));
+}
+function formatReportDateDDMMYYYY(isoDate) {
+  const parts = String(isoDate || "").split("-");
+  if (parts.length !== 3) return String(isoDate || "");
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+async function createCashFdBankBalanceReport() {
+  const from = document.getElementById("reportFromDate").value;
+  const to = document.getElementById("reportToDate").value;
+  const message = document.getElementById("reportsMessage");
+  const output = document.getElementById("reportResult");
+  if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
+  if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
+  const selected = document.querySelector('input[name="reportType"]:checked');
+  if (!selected || selected.value !== "cash-fd-bank") {
+    message.textContent = "ಪ್ರಸ್ತುತ 1. Cash / FD / Bank Balance ವರದಿಯನ್ನು ಮಾತ್ರ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ.";
+    return false;
+  }
+  message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳ ವಹಿವಾಟುಗಳನ್ನು Google Sheetsನಿಂದ ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+  output.innerHTML = "";
+  try {
+    const data = await apiWithSession("getCashFdBankBalanceReport", { fromDate: from, toDate: to });
+    if (!data || !data.ok) throw new Error(data?.message || "ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+
+    const accounts = (data.accounts || []).filter(a =>
+      ["cash", "fd", "bank"].includes(String(a.LedgerType || "").toLowerCase())
+    );
+    const sum = (type, field) => accounts
+      .filter(a => String(a.LedgerType || "").toLowerCase() === type)
+      .reduce((total, a) => total + Number(a[field] || 0), 0);
+
+    const openingRows = accounts.map(a =>
+      `<tr><td>${escapeReportText(a.LedgerName)}</td><td class="num">${reportMoney(a.OpeningBalance)}</td></tr>`
+    ).join("");
+    const closingRows = accounts.map(a =>
+      `<tr><td>${escapeReportText(a.LedgerName)}</td><td class="num">${reportMoney(a.ClosingBalance)}</td></tr>`
+    ).join("");
+    const emptyRow = '<tr><td colspan="2">ಈ ಅವಧಿಗೆ Cash / FD / Bank Ledger ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>';
+
+    const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
+    const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
+    const openingTotal = accounts.reduce((v, a) => v + Number(a.OpeningBalance || 0), 0);
+    const closingTotal = accounts.reduce((v, a) => v + Number(a.ClosingBalance || 0), 0);
+
+    output.innerHTML = `
+      <div class="report-result cfb-print-report">
+        <div class="cfb-report-heading">
+          <h2>${org}</h2>
+          <p>${address}</p>
+          <h3>Cash / FD / Bank Balance ವರದಿ</h3>
+          <p>ದಿನಾಂಕದಿಂದ: ${formatReportDateDDMMYYYY(from)} &nbsp;&nbsp; ದಿನಾಂಕದವರೆಗೆ: ${formatReportDateDDMMYYYY(to)}</p>
+        </div>
+
+        <div class="cfb-two-columns">
+          <section class="cfb-balance-section">
+            <h4>ಆರಂಭಿಕ ಶಿಲ್ಕು</h4>
+            <table class="cfb-balance-table">
+              <thead><tr><th>ಖಾತೆಯ ಹೆಸರು</th><th class="num">ಮೊತ್ತ (₹)</th></tr></thead>
+              <tbody>${openingRows || emptyRow}</tbody>
+              <tfoot><tr><th>ಒಟ್ಟು ಆರಂಭಿಕ ಶಿಲ್ಕು</th><th class="num">${reportMoney(openingTotal)}</th></tr></tfoot>
+            </table>
+          </section>
+
+          <section class="cfb-balance-section">
+            <h4>ಅಂತಿಮ ಶಿಲ್ಕು</h4>
+            <table class="cfb-balance-table">
+              <thead><tr><th>ಖಾತೆಯ ಹೆಸರು</th><th class="num">ಮೊತ್ತ (₹)</th></tr></thead>
+              <tbody>${closingRows || emptyRow}</tbody>
+              <tfoot><tr><th>ಒಟ್ಟು ಅಂತಿಮ ಶಿಲ್ಕು</th><th class="num">${reportMoney(closingTotal)}</th></tr></tfoot>
+            </table>
+          </section>
+        </div>
+
+        <table class="cfb-category-totals">
+          <tbody>
+            <tr>
+              <th>Cash – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("cash", "OpeningBalance"))}</td>
+              <th>Cash – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("cash", "ClosingBalance"))}</td>
+            </tr>
+            <tr>
+              <th>FD – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("fd", "OpeningBalance"))}</td>
+              <th>FD – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("fd", "ClosingBalance"))}</td>
+            </tr>
+            <tr>
+              <th>Bank – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("bank", "OpeningBalance"))}</td>
+              <th>Bank – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num">${reportMoney(sum("bank", "ClosingBalance"))}</td>
+            </tr>
+            <tr>
+              <th colspan="2">ಒಟ್ಟು Cash + FD + Bank – ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="num" colspan="2">${reportMoney(openingTotal)}</td>
+            </tr>
+            <tr>
+              <th colspan="2">ಒಟ್ಟು Cash + FD + Bank – ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="num" colspan="2">${reportMoney(closingTotal)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`;
+
+    message.textContent = "ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
+    return true;
+  } catch (error) {
+    message.textContent = "ವರದಿ ದೋಷ: " + error.message;
+    return false;
+  }
+}
+
+document.getElementById("reportPreviewButton").addEventListener("click", async () => {
+  if (await createCashFdBankBalanceReport()) window.print();
+});
+document.getElementById("reportPdfButton").addEventListener("click", async () => {
+  if (await createCashFdBankBalanceReport()) window.print();
+});
+document.getElementById("reportExcelButton").addEventListener("click", async () => {
+  if (!(await createCashFdBankBalanceReport())) return;
+  const rows = [];
+  rows.push(["ಆರಂಭಿಕ ಶಿಲ್ಕು", "", "ಅಂತಿಮ ಶಿಲ್ಕು", ""]);
+  rows.push(["ಖಾತೆಯ ಹೆಸರು", "ಮೊತ್ತ (₹)", "ಖಾತೆಯ ಹೆಸರು", "ಮೊತ್ತ (₹)"]);
+  const accounts = (window.currentCashFdBankReportAccounts || []);
+  // Build the export directly from the rendered report tables.
+  const opening = Array.from(document.querySelectorAll("#reportResult .cfb-balance-section")[0]?.querySelectorAll("tbody tr") || []);
+  const closing = Array.from(document.querySelectorAll("#reportResult .cfb-balance-section")[1]?.querySelectorAll("tbody tr") || []);
+  const count = Math.max(opening.length, closing.length);
+  for (let i = 0; i < count; i++) {
+    const cellsA = opening[i] ? Array.from(opening[i].cells).map(c => c.innerText.trim()) : ["", ""];
+    const cellsB = closing[i] ? Array.from(closing[i].cells).map(c => c.innerText.trim()) : ["", ""];
+    rows.push([cellsA[0] || "", cellsA[1] || "", cellsB[0] || "", cellsB[1] || ""]);
+  }
+  rows.push([]);
+  Array.from(document.querySelectorAll("#reportResult .cfb-category-totals tr")).forEach(tr => {
+    rows.push(Array.from(tr.cells).map(c => c.innerText.trim()));
+  });
+  const csv = rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "Cash_FD_Bank_Balance_Report.csv"; a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("vNewBtn").addEventListener("click", () => {
+  document.getElementById("vDate").value = "";
+  document.getElementById("vContra").checked = false;
+  document.getElementById("vFDEnabled").checked = false;
+  document.getElementById("vFDOption").value = "";
+  document.getElementById("vPayMode").value = "Cash";
+  document.getElementById("vDrCr").value = "Dr";
+  document.getElementById("vNo").value = "";
+  document.getElementById("vLedger").value = "";
+  document.getElementById("vBankLedger").value = "";
+  document.getElementById("vFDLedger").value = "";
+  document.getElementById("vAmount").value = "";
+  document.getElementById("vNarration").value = "";
+  document.getElementById("vStatus").textContent = "ಹೊಸ Voucher ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.";
+});
+// Data Management back button (bind only if present).
+const backToMenuButton = document.getElementById("backToMenuButton");
+if (backToMenuButton) {
+  backToMenuButton.addEventListener("click", () => showAppPanel("mainMenuPanel"));
+}
+    document.getElementById("saveOrganizationButton").addEventListener("click", async () => {
+      const name = document.getElementById("organizationName").value.trim();
+      const address = document.getElementById("organizationAddress").value.trim();
+      if (!name || !address) { setAppMessage("organizationMessage", "ಸಂಸ್ಥೆಯ ಪೂರ್ಣ ಹೆಸರು ಮತ್ತು ವಿಳಾಸ ನಮೂದಿಸಿ.", false); return; }
+      const btn = document.getElementById("saveOrganizationButton"); btn.disabled = true;
+      try {
+        const result = await apiWithSession("saveOrganizationDetails", { name, address });
+        setAppMessage("organizationMessage", result.message || (result.ok ? "ಸಂಸ್ಥೆಯ ವಿವರ Save ಆಗಿದೆ." : "Save ವಿಫಲವಾಗಿದೆ."), !!result.ok);
+      } catch (err) { setAppMessage("organizationMessage", err.message, false); }
+      finally { btn.disabled = false; }
+    });
+    document.getElementById("createYearButton").addEventListener("click", async () => {
+      const financialYear = document.getElementById("financialYear").value;
+      if (!financialYear) { setAppMessage("yearMessage", "Financial Year ಆಯ್ಕೆಮಾಡಿ.", false); return; }
+      const btn = document.getElementById("createYearButton"); btn.disabled = true; btn.textContent = "ರಚಿಸಲಾಗುತ್ತಿದೆ...";
+      try {
+        const result = await apiWithSession("createCashBook", { financialYear });
+        setAppMessage("yearMessage", result.message || (result.ok ? "ಹೊಸ Cash Book ರಚಿಸಲಾಗಿದೆ." : "ರಚನೆ ವಿಫಲವಾಗಿದೆ."), !!result.ok);
+        if (result.ok) {
+          document.getElementById("activeYear").textContent = financialYear;
+          const dash = await apiWithSession("getCashBookDashboard");
+          if (dash && dash.ok) renderYearList(dash.cashBooks || []);
+        }
+      } catch (err) { setAppMessage("yearMessage", err.message, false); }
+      finally { btn.disabled = false; btn.textContent = "Create New Cash Book"; }
+    });
+    async function logoutApp() {
+      const token = appToken();
+      try { if (token) await callCashBookApi("logoutCashBook", { token }); } catch (_) {}
+      sessionStorage.removeItem("cashBookSessionToken");
+      sessionStorage.removeItem("cashBookGmailId");
+      sessionStorage.removeItem("cashBookRole");
+      appShell.style.display = "none"; loginCard.style.display = "block";
+      showAppPanel("mainMenuPanel");
+      showMessage("Logout ಯಶಸ್ವಿಯಾಗಿದೆ.", "ok");
+    }
+    document.getElementById("logoutAppButton").addEventListener("click", logoutApp);
+
+    // Restore a valid session after a page refresh in the same browser tab.
+    (async function restoreSession() {
+      const token = appToken();
+      if (!token) return;
+      try {
+        const result = await callCashBookApi("validateCashBookSession", { token });
+        if (result && result.ok) await openCashBookApp(sessionStorage.getItem("cashBookGmailId"));
+        else sessionStorage.clear();
+      } catch (_) { /* user can login again */ }
+    })();
+
+async function loadLedgerList() {
+  const tbody = document.getElementById("ledgerTableBody");
+  const count = document.getElementById("ledgerRecordCount");
+  const message = document.getElementById("ledgerListMessage");
+  const refreshButton = document.getElementById("refreshLedgerBtn");
+  if (!tbody) return;
+
+  tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">Ledger ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...</td></tr>';
+  if (refreshButton) refreshButton.disabled = true;
+
+  try {
+    const result = await apiWithSession("getLedgers");
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    }
+
+    const items = result.items || [];
+    count.textContent = items.length + " Records";
+    tbody.innerHTML = "";
+
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">ಯಾವುದೇ Ledger ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.</td></tr>';
+    } else {
+      items.forEach(item => {
+        const tr = document.createElement("tr");
+        const values = [
+          item.LedgerID,
+          item.LedgerName,
+          item.LedgerType,
+          item.BankAccountNo || "-",
+          Number(item.OpeningBalance || 0).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }),
+          item.DrCr,
+          item.IsActive ? "Active" : "Inactive"
+        ];
+
+        values.forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = String(value ?? "");
+          tr.appendChild(td);
+        });
+
+        const actionCell = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "ledger-row-action";
+        editButton.textContent = "Edit";
+        editButton.dataset.ledgerAction = "edit";
+        editButton.dataset.ledgerId = String(item.LedgerID);
+        actionCell.appendChild(editButton);
+
+        const deactivateButton = document.createElement("button");
+        deactivateButton.type = "button";
+        deactivateButton.className = "ledger-row-action danger";
+        deactivateButton.textContent = "Delete";
+        deactivateButton.dataset.ledgerAction = "deactivate";
+        deactivateButton.dataset.ledgerId = String(item.LedgerID);
+        deactivateButton.disabled = !item.IsActive;
+        deactivateButton.title = item.IsActive
+          ? "Ledger ಅನ್ನು Inactive ಮಾಡಿ"
+          : "ಈ Ledger ಈಗಾಗಲೇ Inactive ಆಗಿದೆ";
+        actionCell.appendChild(deactivateButton);
+
+        tr.appendChild(actionCell);
+        tbody.appendChild(tr);
+      });
+    }
+
+    message.textContent = items.length + " Ledger ದಾಖಲೆಗಳು Google Sheets‌ನಿಂದ ಲೋಡ್ ಆಗಿವೆ.";
+    message.className = "app-message ok";
+  } catch (error) {
+    tbody.innerHTML = '<tr><td colspan="8" class="ledger-empty">Ledger ಪಟ್ಟಿ ಪಡೆಯುವಲ್ಲಿ ದೋಷ.</td></tr>';
+    message.textContent = "ದೋಷ: " + error.message;
+    message.className = "app-message error";
+  } finally {
+    if (refreshButton) refreshButton.disabled = false;
+  }
+}
+
+document.getElementById("refreshLedgerBtn").addEventListener("click", loadLedgerList);
+
+document.getElementById("ledgerForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const btn = this.querySelector('button[type="submit"]');
+  const status = document.getElementById("ledgerFormMessage");
+  if (!status) {
+    alert("Ledger Form Message element ಕಂಡುಬಂದಿಲ್ಲ. index.html ಸರಿಯಾಗಿ ಪ್ರಕಟವಾಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ.");
+    return;
+  }
+
+  const data = {
+    LedgerName: document.getElementById("ledgerName").value.trim(),
+    LedgerType: document.getElementById("ledgerType").value,
+    BankAccountNo: document.getElementById("bankAccountNo").value.trim(),
+    OpeningBalance: Number(document.getElementById("openingBalance").value || 0),
+    DrCr: document.getElementById("openingDrCr").value,
+    IsActive: document.getElementById("ledgerActive").checked
+  };
+
+  if (!data.LedgerName || !data.LedgerType) {
+    status.textContent = "Ledger Name ಮತ್ತು Ledger Type ಕಡ್ಡಾಯ.";
+    status.className = "app-message error";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+
+  try {
+    const editID = document.getElementById("editLedgerID").value;
+    const result = editID
+      ? await apiWithSession("updateLedger", {
+          data: { ...data, LedgerID: Number(editID) }
+        })
+      : await apiWithSession("saveLedger", { data });
+
+    if (!result || !result.ok) {
+      throw new Error(result?.message || (editID ? "Ledger Update ಆಗಲಿಲ್ಲ." : "Ledger Save ಆಗಲಿಲ್ಲ."));
+    }
+
+    status.textContent = result.message + (editID ? " Ledger ID: " + editID : " Ledger ID: " + result.LedgerID);
+    status.className = "app-message ok";
+
+    this.reset();
+    document.getElementById("editLedgerID").value = "";
+    document.getElementById("openingBalance").value = "0";
+    document.getElementById("openingDrCr").value = "Dr";
+    document.getElementById("ledgerActive").checked = true;
+    btn.textContent = "Save Ledger";
+    await loadLedgerList();
+
+  } catch (err) {
+    status.textContent = "Save ಆಗಲಿಲ್ಲ: " + err.message;
+    status.className = "app-message error";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = document.getElementById("editLedgerID").value
+      ? "Update Ledger"
+      : "Save Ledger";
+  }
+});
+
+
+// ============================================
+// LEDGER EDIT AND SAFE DELETE (INACTIVE)
+// ============================================
+document.getElementById("ledgerTableBody").addEventListener("click", async function(event) {
+  const button = event.target.closest("button[data-ledger-action]");
+  if (!button) return;
+
+  const ledgerId = Number(button.dataset.ledgerId);
+  const action = button.dataset.ledgerAction;
+  button.disabled = true;
+
+  try {
+    const listResult = await apiWithSession("getLedgers");
+    if (!listResult || !listResult.ok) {
+      throw new Error(listResult?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    }
+
+    const item = (listResult.items || []).find(x => Number(x.LedgerID) === ledgerId);
+    if (!item) throw new Error("Ledger ದಾಖಲೆ ಕಂಡುಬಂದಿಲ್ಲ.");
+
+    if (action === "edit") {
+      document.getElementById("editLedgerID").value = item.LedgerID;
+      document.getElementById("ledgerName").value = item.LedgerName || "";
+      document.getElementById("ledgerType").value = item.LedgerType || "";
+      document.getElementById("bankAccountNo").value = item.BankAccountNo || "";
+      document.getElementById("openingBalance").value = Number(item.OpeningBalance || 0);
+      document.getElementById("openingDrCr").value = item.DrCr || "Dr";
+      document.getElementById("ledgerActive").checked = !!item.IsActive;
+      document.querySelector('#ledgerForm button[type="submit"]').textContent = "Update Ledger";
+
+      const formMessage = document.getElementById("ledgerFormMessage");
+      if (formMessage) {
+        formMessage.textContent = "Ledger ID " + item.LedgerID + " ಬದಲಾವಣೆ ಮಾಡಿ Update Ledger ಒತ್ತಿ.";
+        formMessage.className = "app-message ok";
+      }
+      document.getElementById("ledgerForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    if (action === "deactivate") {
+      const confirmed = confirm(
+        item.LedgerName + " (Ledger ID: " + item.LedgerID + ") ಅನ್ನು Inactive ಮಾಡಬೇಕೇ?\n\n" +
+        "ಇದು ಶಾಶ್ವತ Delete ಅಲ್ಲ. ಹಳೆಯ Voucher ದಾಖಲೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡಲು Ledger ಅನ್ನು Inactive ಮಾಡಲಾಗುತ್ತದೆ."
+      );
+      if (!confirmed) return;
+
+      const updateResult = await apiWithSession("updateLedger", {
+        data: {
+          LedgerID: item.LedgerID,
+          LedgerName: item.LedgerName,
+          LedgerType: item.LedgerType,
+          BankAccountNo: item.BankAccountNo || "",
+          OpeningBalance: Number(item.OpeningBalance || 0),
+          DrCr: item.DrCr || "Dr",
+          IsActive: false
+        }
+      });
+
+      if (!updateResult || !updateResult.ok) {
+        throw new Error(updateResult?.message || "Ledger Inactive ಆಗಲಿಲ್ಲ.");
+      }
+
+      const listMessage = document.getElementById("ledgerListMessage");
+      listMessage.textContent = item.LedgerName + " Ledger Inactive ಮಾಡಲಾಗಿದೆ.";
+      listMessage.className = "app-message ok";
+      await loadLedgerList();
+    }
+  } catch (error) {
+    alert(error.message || "Ledger ಕಾರ್ಯ ವಿಫಲವಾಗಿದೆ.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+// ============================================
+// LEDGER BULK UPLOAD - CSV
+// ============================================
+function parseLedgerCSV(csvText) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+
+    if (ch === '"') {
+      if (inQuotes && csvText[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      row.push(field.trim());
+      field = "";
+    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && csvText[i + 1] === "\n") i++;
+      row.push(field.trim());
+      if (row.some(value => value !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += ch;
+    }
+  }
+
+  row.push(field.trim());
+  if (row.some(value => value !== "")) rows.push(row);
+
+  if (inQuotes) throw new Error("CSVಯಲ್ಲಿ ಮುಚ್ಚದ quotation mark ಇದೆ.");
+  if (rows.length < 2) throw new Error("CSV ಫೈಲ್‌ನಲ್ಲಿ Import ಮಾಡಲು ದಾಖಲೆಗಳಿಲ್ಲ.");
+
+  const headers = rows[0].map(value =>
+    value.replace(/^\uFEFF/, "").trim().toLowerCase()
+  );
+  const requiredHeaders = [
+    "ledgername", "ledgertype", "bankaccountno",
+    "openingbalance", "drcr", "isactive"
+  ];
+
+  requiredHeaders.forEach(header => {
+    if (!headers.includes(header)) {
+      throw new Error("CSV Header ಕಾಣೆಯಾಗಿದೆ: " + header);
+    }
+  });
+
+  const col = header => headers.indexOf(header);
+  const allowedTypes = ["Cash", "Bank", "FD", "Asset", "Income", "Expense", "Liability", "Capital"];
+
+  return rows.slice(1).map((values, index) => {
+    const rawBalance = values[col("openingbalance")] || "0";
+    const balance = Number(rawBalance.replace(/,/g, ""));
+    const activeText = (values[col("isactive")] || "TRUE").toLowerCase();
+    const item = {
+      LedgerName: values[col("ledgername")] || "",
+      LedgerType: values[col("ledgertype")] || "",
+      BankAccountNo: values[col("bankaccountno")] || "",
+      OpeningBalance: balance,
+      DrCr: values[col("drcr")] || "Dr",
+      IsActive: !["false", "0", "no", "inactive"].includes(activeText)
+    };
+
+    if (!item.LedgerName) throw new Error("CSV ಸಾಲು " + (index + 2) + ": Ledger Name ಖಾಲಿಯಿದೆ.");
+    if (!allowedTypes.includes(item.LedgerType)) throw new Error("CSV ಸಾಲು " + (index + 2) + ": Ledger Type ಸರಿಯಿಲ್ಲ.");
+    if (!Number.isFinite(item.OpeningBalance) || item.OpeningBalance < 0) {
+      throw new Error("CSV ಸಾಲು " + (index + 2) + ": Opening Balance ಸರಿಯಿಲ್ಲ.");
+    }
+    if (!["Dr", "Cr"].includes(item.DrCr)) throw new Error("CSV ಸಾಲು " + (index + 2) + ": Dr/Cr Dr ಅಥವಾ Cr ಆಗಿರಬೇಕು.");
+    return item;
+  }).filter(item => item.LedgerName);
+}
+
+
+// Download a blank CSV template with the required column headings.
+document.getElementById("downloadLedgerTemplate").addEventListener("click", function() {
+  const csv = [
+    "LedgerName,LedgerType,BankAccountNo,OpeningBalance,DrCr,IsActive",
+    "ನಗದು,Cash,,10000,Dr,TRUE",
+    "ಬ್ಯಾಂಕ್ ಖಾತೆ,Bank,1234567890,50000,Dr,TRUE"
+  ].join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Ledger_Import_Template.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+});
+
+
+// Download the current Financial Year's Ledger list as an import-ready CSV.
+// LedgerID is intentionally excluded so the next Financial Year creates new IDs.
+document.getElementById("exportLedgerCsvButton").addEventListener("click", async function() {
+  const button = this;
+  const message = document.getElementById("ledgerImportMessage");
+
+  button.disabled = true;
+  const oldText = button.textContent;
+  button.textContent = "Preparing CSV...";
+
+  try {
+    const result = await apiWithSession("getLedgers");
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    }
+
+    const items = result.items || [];
+    if (!items.length) {
+      throw new Error("Download ಮಾಡಲು Ledger ದಾಖಲೆಗಳಿಲ್ಲ.");
+    }
+
+    const headers = [
+      "LedgerID",
+      "LedgerName",
+      "LedgerType",
+      "BankAccountNo",
+      "OpeningBalance",
+      "DrCr",
+      "IsActive"
+    ];
+
+    const csvCell = value => {
+      const text = String(value ?? "");
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+
+    const rows = [headers.join(",")];
+    items.forEach(item => {
+      rows.push([
+        item.LedgerID ?? "",
+        item.LedgerName || "",
+        item.LedgerType || "",
+        item.BankAccountNo || "",
+        Number(item.OpeningBalance || 0).toFixed(2),
+        item.DrCr || "Dr",
+        item.IsActive === true || String(item.IsActive).toLowerCase() === "true"
+          ? "TRUE" : "FALSE"
+      ].map(csvCell).join(","));
+    });
+
+    const csv = "\uFEFF" + rows.join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Ledger_Export.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    message.textContent = items.length +
+      " Ledger ದಾಖಲೆಗಳ CSV Download ಪ್ರಾರಂಭವಾಗಿದೆ. ಮುಂದಿನ Financial Yearಗೆ Import ಮಾಡುವ ಮೊದಲು Opening Balance ಪರಿಶೀಲಿಸಿ.";
+    message.className = "app-message ok";
+  } catch (error) {
+    message.textContent = "CSV Download ದೋಷ: " + (error.message || "ತಿಳಿಯದ ದೋಷ.");
+    message.className = "app-message error";
+  } finally {
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+});
+
+
+// Import the selected CSV file into the currently selected Financial Year.
+document.getElementById("importLedgerButton").addEventListener("click", async function() {
+  const fileInput = document.getElementById("ledgerCsvFile");
+  const message = document.getElementById("ledgerImportMessage");
+  const button = this;
+
+  if (!fileInput.files || !fileInput.files.length) {
+    message.textContent = "ಮೊದಲು CSV File ಆಯ್ಕೆಮಾಡಿ.";
+    message.className = "app-message error";
+    return;
+  }
+
+  const file = fileInput.files[0];
+  if (!file.name.toLowerCase().endsWith(".csv")) {
+    message.textContent = "CSV File ಮಾತ್ರ ಆಯ್ಕೆಮಾಡಿ.";
+    message.className = "app-message error";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Import ಆಗುತ್ತಿದೆ...";
+
+  try {
+    const csvText = await file.text();
+    const items = parseLedgerCSV(csvText);
+
+    if (items.length > 1000) {
+      throw new Error("ಒಂದು ಬಾರಿ ಗರಿಷ್ಠ 1000 Ledger ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬಹುದು.");
+    }
+
+    const confirmed = confirm(
+      "ಪ್ರಸ್ತುತ ಆಯ್ಕೆಮಾಡಿರುವ Financial Yearಗೆ " + items.length +
+      " Ledger ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬೇಕೇ?\n\nಈಗಿರುವ Ledger ದಾಖಲೆಗಳನ್ನು ಅಳಿಸಲಾಗುವುದಿಲ್ಲ."
+    );
+    if (!confirmed) return;
+
+    const result = await apiWithSession("importLedgers", { items });
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "Ledger Import ವಿಫಲವಾಗಿದೆ.");
+    }
+
+    message.textContent = result.message || items.length + " Ledger ದಾಖಲೆಗಳು Import ಆಗಿವೆ.";
+    message.className = "app-message ok";
+    fileInput.value = "";
+    await loadLedgerList();
+  } catch (error) {
+    message.textContent = "Import ದೋಷ: " + (error.message || "ತಿಳಿಯದ ದೋಷ.");
+    message.className = "app-message error";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Import Ledgers";
+  }
+});
+
+  
+// ===== VOUCHER ENTRY: Google Sheets API integration =====
+const voucherState = { ledgers: [], items: [], loaded: false };
+
+function moneyText(value) {
+  return "₹ " + Number(value || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+}
+function setVoucherStatus(message, ok) {
+  const el = document.getElementById("vStatus");
+  el.textContent = message || "";
+  el.style.background = ok ? "#ecfdf3" : "#eef5fb";
+  el.style.color = ok ? "#067647" : "#486176";
+}
+function fillVoucherSelect(id, items, firstText) {
+  const select = document.getElementById(id);
+  const oldValue = select.value;
+  select.innerHTML = "";
+  const first = document.createElement("option");
+  first.value = ""; first.textContent = firstText;
+  select.appendChild(first);
+  items.forEach(item => {
+    const opt = document.createElement("option");
+    opt.value = String(item.LedgerID);
+    opt.textContent = item.LedgerName;
+    select.appendChild(opt);
+  });
+  if ([...select.options].some(o => o.value === oldValue)) select.value = oldValue;
+}
+async function loadVoucherSetup() {
+  const result = await apiWithSession("getVoucherSetup");
+  if (!result || !result.ok) throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
+  voucherState.ledgers = result.ledgers || [];
+  // Ledger Name list includes Income, Expense and ALL FD accounts; Cash/Bank remain in their dedicated controls.
+  fillVoucherSelect("vLedger", voucherState.ledgers.filter(x => !["Cash","Bank"].includes(String(x.LedgerType || "").trim())), "Ledger ಆಯ್ಕೆಮಾಡಿ");
+  fillVoucherSelect("vBankLedger", result.bankLedgers || [], "Bank Ledger ಆಯ್ಕೆಮಾಡಿ");
+  fillVoucherSelect("vFDLedger", result.fdLedgers || [], "FD Ledger ಆಯ್ಕೆಮಾಡಿ");
+}
+function formatVoucherDate(value) {
+  if (!value) return "";
+  const raw = String(value).trim();
+
+  // API date strings are stored as YYYY-MM-DD. Display them as DD-MM-YYYY.
+  let match = raw.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+  if (match) {
+    return String(match[3]).padStart(2, "0") + "-" +
+           String(match[2]).padStart(2, "0") + "-" + match[1];
+  }
+
+  // Also support date strings already in DD-MM-YYYY or DD/MM/YYYY format.
+  match = raw.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+  if (match) {
+    return String(match[1]).padStart(2, "0") + "-" +
+           String(match[2]).padStart(2, "0") + "-" + match[3];
+  }
+
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return raw;
+  return String(date.getDate()).padStart(2, "0") + "-" +
+         String(date.getMonth() + 1).padStart(2, "0") + "-" +
+         date.getFullYear();
+}
+
+async function loadVoucherHistory() {
+  const body = document.getElementById("vTransactionRows");
+  body.innerHTML = '<tr><td colspan="8">Voucher History ಲೋಡ್ ಆಗುತ್ತಿದೆ...</td></tr>';
+  const result = await apiWithSession("getVouchers", { limit: 300 });
+  if (!result || !result.ok) throw new Error(result?.message || "Voucher History ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
+  voucherState.items = result.items || [];
+  body.innerHTML = "";
+  if (!voucherState.items.length) {
+    body.innerHTML = '<tr><td colspan="8">ಇನ್ನೂ Voucher ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>';
+    return;
+  }
+  voucherState.items.forEach(item => {
+    const tr = document.createElement("tr");
+    const checkTd = document.createElement("td");
+    const check = document.createElement("input");
+    check.type = "checkbox"; check.className = "voucher-select";
+    check.value = String(item.VoucherID); checkTd.appendChild(check); tr.appendChild(checkTd);
+    [formatVoucherDate(item.VoucherDate), item.VoucherNo, item.LedgerName, item.DrCr, moneyText(item.Amount), item.Narration].forEach(value => {
+      const td = document.createElement("td"); td.textContent = String(value ?? ""); tr.appendChild(td);
+    });
+    tr.title = "Edit ಮಾಡಲು ಈ ಸಾಲಿನ ಮೇಲೆ ಎರಡು ಬಾರಿ ಕ್ಲಿಕ್ ಮಾಡಿ";
+    tr.addEventListener("dblclick", () => editVoucher(item.VoucherID));
+    body.appendChild(tr);
+  });
+}
+async function loadVoucherBalances() {
+  const result = await apiWithSession("getVoucherBalances");
+  if (!result || !result.ok) throw new Error(result?.message || "Balance ಲೋಡ್ ಆಗಲಿಲ್ಲ.");
+  document.getElementById("vCashBalance").textContent = moneyText(result.cashBalance);
+  document.getElementById("vFDBalance").textContent = moneyText(result.fdBalance);
+  document.getElementById("vBankBalance").textContent = moneyText(result.bankTotal);
+  document.getElementById("vCashBankTotal").textContent = moneyText(result.cashBankTotal);
+  const host = document.getElementById("vBankBalanceList");
+  host.innerHTML = "";
+  (result.bankBalances || []).forEach(item => {
+    const row = document.createElement("div"); row.className = "bank-balance-row";
+    const name = document.createElement("span"); name.textContent = item.LedgerName;
+    const amount = document.createElement("strong"); amount.textContent = moneyText(item.Balance);
+    row.append(name, amount); host.appendChild(row);
+  });
+  if (!(result.bankBalances || []).length) host.textContent = "Bank Ledger ಇಲ್ಲ.";
+}
+async function refreshVoucherScreen() {
+  try {
+    await loadVoucherSetup();
+    await Promise.all([loadVoucherHistory(), loadVoucherBalances()]);
+    voucherState.loaded = true;
+    document.getElementById("voucherApiNotice").textContent =
+      "Google Sheets API ಸಂಪರ್ಕ ಯಶಸ್ವಿಯಾಗಿದೆ. Voucher Save ಮಾಡಿದಾಗ ಆಯ್ಕೆ ಮಾಡಿದ Financial Year Sheetನ tblTransactionsಗೆ ದಾಖಲಾಗುತ್ತದೆ.";
+  } catch (err) {
+    setVoucherStatus("API ದೋಷ: " + err.message, false);
+  }
+}
+function resetVoucherForm() {
+  document.getElementById("vVoucherID").value = "";
+  document.getElementById("vDate").value = new Date().toLocaleDateString("en-CA");
+  document.getElementById("vContra").checked = false;
+  document.getElementById("vFDEnabled").checked = false;
+  document.getElementById("vFDOption").value = "";
+  document.getElementById("vPayMode").value = "Cash";
+  document.getElementById("vDrCr").value = "Dr";
+  document.getElementById("vNo").value = "Auto Number";
+  document.getElementById("vLedger").value = "";
+  document.getElementById("vBankLedger").value = "";
+  document.getElementById("vFDLedger").value = "";
+  document.getElementById("vAmount").value = "";
+  document.getElementById("vNarration").value = "";
+  updateVoucherMode();
+  setVoucherStatus("ಹೊಸ Voucher ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.", true);
+}
+function updateVoucherMode() {
+  const mode = document.getElementById("vPayMode").value;
+  const contra = document.getElementById("vContra").checked;
+  const fdEnabled = document.getElementById("vFDEnabled").checked;
+  const fdOption = document.getElementById("vFDOption").value;
+  const isFDRenewal = fdEnabled && fdOption === "FDR";
+
+  const bankArea = document.getElementById("vBankArea");
+  const fdArea = document.getElementById("vFDLedgerArea");
+  const bankLabel = bankArea.querySelector("label");
+  const bankSelect = document.getElementById("vBankLedger");
+  const fdSelect = document.getElementById("vFDLedger");
+
+  // FD Interest – FD Renewal: show the Bank Interest ledger and a separate FD Ledger list.
+  document.getElementById("vFDOptionArea").style.display = fdEnabled ? "block" : "none";
+  fdArea.style.display = isFDRenewal ? "grid" : "none";
+  bankArea.style.display = !isFDRenewal && (mode === "Bank" || contra) ? "grid" : "none";
+
+  if (isFDRenewal) {
+    bankLabel.textContent = "FD Ledger ಹೆಸರು";
+    // The FD account is selected from the FD list, not from Bank Ledger.
+    bankArea.style.display = "none";
+  } else {
+    bankLabel.textContent = "Bank Ledger";
+  }
+
+  // For FD renewal, restrict the main Ledger Name dropdown to Bank Interest only.
+  const ledgerSelect = document.getElementById("vLedger");
+  const previousLedger = ledgerSelect.value;
+  let ledgerItems = voucherState.ledgers.filter(x =>
+    !["Cash", "Bank"].includes(String(x.LedgerType || "").trim())
+  );
+  if (isFDRenewal) {
+    ledgerItems = ledgerItems.filter(x => {
+      const name = String(x.LedgerName || "").toLowerCase();
+      return name.includes("ಬಡ್ಡಿ") || name.includes("interest");
+    });
+  }
+  fillVoucherSelect("vLedger", ledgerItems, isFDRenewal
+    ? "ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ Ledger ಆಯ್ಕೆಮಾಡಿ"
+    : "Ledger ಆಯ್ಕೆಮಾಡಿ");
+  if (ledgerItems.some(x => String(x.LedgerID) === previousLedger)) {
+    ledgerSelect.value = previousLedger;
+  }
+
+  document.getElementById("vContraInfo").textContent = contra
+    ? "Contra Entry ON – Bank ಮತ್ತು Cash ಎರಡೂ ದಾಖಲೆಗಳು ಒಂದೇ Voucher Numberನಲ್ಲಿ ಸೇರುತ್ತವೆ."
+    : (isFDRenewal
+        ? "FD Interest – FD Renewal: ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ Ledger ಮತ್ತು FD Ledger ಆಯ್ಕೆಮಾಡಿ."
+        : "Contra Entry OFF – ಸಾಮಾನ್ಯ Voucher Entry.");
+}
+async function editVoucher(id) {
+  const item = voucherState.items.find(x => Number(x.VoucherID) === Number(id));
+  if (!item) return;
+  if (item.PayMode === "Contra") { setVoucherStatus("ಈ Contra Voucher ಅನ್ನು ಪ್ರಸ್ತುತ Edit ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.", false); return; }
+  document.getElementById("vVoucherID").value = item.VoucherID;
+  document.getElementById("vDate").value = item.VoucherDate;
+  document.getElementById("vContra").checked = false;
+  document.getElementById("vPayMode").value = item.PayMode;
+  document.getElementById("vDrCr").value = item.DrCr;
+  document.getElementById("vNo").value = item.VoucherNo;
+  document.getElementById("vLedger").value = String(item.LedgerID);
+  document.getElementById("vBankLedger").value = item.BankLedgerID ? String(item.BankLedgerID) : "";
+  document.getElementById("vAmount").value = item.Amount;
+  document.getElementById("vNarration").value = item.Narration;
+  updateVoucherMode();
+  setVoucherStatus("Voucher " + item.VoucherNo + " Edit ಮಾಡಲು ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ.", true);
+}
+document.getElementById("vPayMode").addEventListener("change", updateVoucherMode);
+document.getElementById("vContra").addEventListener("change", updateVoucherMode);
+document.getElementById("vFDEnabled").addEventListener("change", () => {
+  if (!document.getElementById("vFDEnabled").checked) {
+    document.getElementById("vFDOption").value = "";
+  }
+  updateVoucherMode();
+});
+document.getElementById("vFDOption").addEventListener("change", updateVoucherMode);
+document.getElementById("vNewBtn").addEventListener("click", resetVoucherForm);
+document.getElementById("vSaveBtn").addEventListener("click", async () => {
+  const data = {
+    VoucherID: document.getElementById("vVoucherID").value || "",
+    VoucherDate: document.getElementById("vDate").value,
+    Contra: document.getElementById("vContra").checked,
+    PayMode: document.getElementById("vPayMode").value,
+    DrCr: document.getElementById("vDrCr").value,
+    LedgerID: document.getElementById("vLedger").value,
+    BankLedgerID: (document.getElementById("vFDEnabled").checked &&
+                   document.getElementById("vFDOption").value === "FDR")
+                    ? ""
+                    : document.getElementById("vBankLedger").value,
+    FDLedgerID: document.getElementById("vFDLedger").value,
+    FDEntry: document.getElementById("vFDEnabled").checked,
+    FDTransactionType: document.getElementById("vFDOption").value,
+    Amount: document.getElementById("vAmount").value,
+    Narration: document.getElementById("vNarration").value.trim()
+  };
+  if (!data.VoucherDate || !data.LedgerID || !data.Amount || Number(data.Amount) <= 0) {
+    setVoucherStatus("ದಿನಾಂಕ, Ledger ಮತ್ತು ಮೊತ್ತವನ್ನು ಸರಿಯಾಗಿ ನಮೂದಿಸಿ.", false); return;
+  }
+  if (data.FDEntry && data.FDTransactionType === "FDR" && !data.FDLedgerID) {
+    setVoucherStatus("FD Interest – FD Renewalಗೆ FD Ledger ಆಯ್ಕೆಮಾಡಿ.", false); return;
+  }
+  if (data.FDEntry && data.FDTransactionType === "FDR" && data.DrCr !== "Dr") {
+    setVoucherStatus("FD Interest – FD Renewalಗೆ Dr - Receipts ಆಯ್ಕೆಮಾಡಿ.", false); return;
+  }
+  if (!(data.FDEntry && data.FDTransactionType === "FDR") &&
+      data.PayMode === "Bank" && !data.BankLedgerID) {
+    setVoucherStatus("Bank Pay Modeಗೆ Bank Ledger ಆಯ್ಕೆಮಾಡಿ.", false); return;
+  }
+  const btn = document.getElementById("vSaveBtn");
+  btn.disabled = true; btn.textContent = "Saving...";
+  try {
+    const result = await apiWithSession("saveVoucher", { data });
+    if (!result || !result.ok) throw new Error(result?.message || "Voucher Save ವಿಫಲವಾಗಿದೆ.");
+    document.getElementById("vNo").value = result.VoucherNo || "";
+    setVoucherStatus(result.message + " Voucher No: " + result.VoucherNo, true);
+    await Promise.all([loadVoucherHistory(), loadVoucherBalances()]);
+    resetVoucherForm();
+    setVoucherStatus(result.message + " Voucher No: " + result.VoucherNo, true);
+  } catch (err) {
+    setVoucherStatus("ದೋಷ: " + err.message, false);
+  } finally {
+    btn.disabled = false; btn.textContent = "SAVE";
+  }
+});
+document.getElementById("vEditBtn").addEventListener("click", async () => {
+  if (!document.getElementById("vVoucherID").value) {
+    setVoucherStatus("Voucher Historyಯಲ್ಲಿ ಸಾಲಿನ ಮೇಲೆ ಎರಡು ಬಾರಿ ಕ್ಲಿಕ್ ಮಾಡಿ Edit ಆಯ್ಕೆಮಾಡಿ.", false); return;
+  }
+  document.getElementById("vSaveBtn").click();
+});
+document.getElementById("selectAllTransactions").addEventListener("change", e => {
+  document.querySelectorAll(".voucher-select").forEach(c => c.checked = e.target.checked);
+});
+document.getElementById("deleteSelectedBtn").addEventListener("click", async () => {
+  const ids = [...document.querySelectorAll(".voucher-select:checked")].map(x => Number(x.value));
+  if (!ids.length) { document.getElementById("deleteStatus").textContent = "ಮೊದಲು Voucher ಆಯ್ಕೆಮಾಡಿ."; return; }
+  if (!confirm(ids.length + " ಆಯ್ಕೆ ಮಾಡಿದ Transaction ದಾಖಲೆಗಳನ್ನು Delete ಮಾಡಬೇಕೇ?")) return;
+  try {
+    const result = await apiWithSession("deleteVouchers", { voucherIds: ids });
+    if (!result || !result.ok) throw new Error(result?.message || "Delete ವಿಫಲವಾಗಿದೆ.");
+    document.getElementById("deleteStatus").textContent = result.message;
+    document.getElementById("selectAllTransactions").checked = false;
+    await Promise.all([loadVoucherHistory(), loadVoucherBalances()]);
+  } catch (err) {
+    document.getElementById("deleteStatus").textContent = "ದೋಷ: " + err.message;
+  }
+});
+
+// Load Voucher lists and balances when the panel is opened.
+const originalShowAppPanel = showAppPanel;
+showAppPanel = function(panelId) {
+  originalShowAppPanel(panelId);
+  if (panelId === "voucherPanel") {
+    refreshVoucherScreen();
+  }
+};
+updateVoucherMode();
+
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trust Cash Book Login</title>
+  <style>
+    :root {
+      --primary: #174ea6;
+      --primary-dark: #123d83;
+      --page: #f3f6fb;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #d8e0ec;
+      --danger: #b42318;
+      --success: #067647;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: linear-gradient(145deg, #eaf1fb, var(--page));
+      color: var(--text);
+      font-family: "Noto Sans Kannada", "Nirmala UI", Arial, sans-serif;
+    }
+    .login-card {
+      width: min(100%, 420px);
+      background: #fff;
+      border: 1px solid #e5eaf2;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 14px 40px rgba(25, 50, 90, .11);
+    }
+    .brand { text-align: center; margin-bottom: 26px; }
+    .brand-mark {
+      width: 58px; height: 58px; margin: 0 auto 12px;
+      display: grid; place-items: center; border-radius: 16px;
+      background: #eaf1ff; color: var(--primary); font-size: 29px;
+    }
+    h1 { margin: 0; font-size: 25px; font-weight: 700; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .field { margin: 18px 0; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+    input {
+      width: 100%; height: 48px; padding: 0 13px;
+      border: 1px solid var(--border); border-radius: 9px;
+      font: inherit; font-size: 15px; outline: none;
+      background: #fff; color: var(--text);
+    }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23,78,166,.12); }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 48px; }
+    .toggle {
+      position: absolute; right: 5px; top: 5px; height: 38px; width: 38px;
+      border: 0; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 18px;
+    }
+    .login-btn {
+      width: 100%; height: 48px; margin-top: 8px;
+      border: 0; border-radius: 9px; background: var(--primary);
+      color: white; font: inherit; font-size: 16px; font-weight: 700;
+      cursor: pointer;
+    }
+    .login-btn:hover { background: var(--primary-dark); }
+    .login-btn:disabled { opacity: .65; cursor: wait; }
+    .message {
+      display: none; margin-top: 16px; padding: 11px 12px;
+      border-radius: 8px; font-size: 13px; line-height: 1.5;
+    }
+    .message.error { display: block; color: var(--danger); background: #fef3f2; }
+    .message.ok { display: block; color: var(--success); background: #ecfdf3; }
+    .footnote { margin: 20px 0 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    .app-shell { display:none; width:min(100%,1100px); margin:24px auto; }
+    .app-top { background:#fff; border:1px solid #e5eaf2; border-radius:16px; padding:18px 22px; box-shadow:0 8px 26px rgba(25,50,90,.08); }
+    .app-top-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .app-top h1 { font-size:23px; }
+    .app-meta { color:var(--muted); font-size:13px; margin-top:6px; }
+    .app-btn { border:1px solid var(--border); background:#fff; border-radius:9px; padding:10px 14px; font:inherit; cursor:pointer; color:var(--text); }
+    .app-btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); font-weight:700; }
+    .app-btn:disabled { opacity:.6; cursor:wait; }
+    .menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .menu-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; min-height:112px; text-align:left; cursor:pointer; box-shadow:0 5px 18px rgba(25,50,90,.05); }
+    .menu-card:hover { border-color:var(--primary); transform:translateY(-1px); }
+    .menu-card strong { display:block; font-size:17px; color:#174ea6; margin-bottom:7px; }
+    .menu-card span { font-size:13px; color:var(--muted); }
+    .app-panel { display:none; margin-top:18px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; box-shadow:0 5px 18px rgba(25,50,90,.05); }
+    .app-panel.active { display:block; }
+    .app-panel h2 { margin:0 0 16px; font-size:20px; }
+    .app-panel .field { max-width:650px; }
+    .app-panel textarea { width:100%; min-height:90px; padding:12px; border:1px solid var(--border); border-radius:9px; font:inherit; }
+    .year-list { margin-top:16px; display:grid; gap:9px; max-width:700px; }
+    .year-item { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--border); border-radius:9px; padding:12px; flex-wrap:wrap; }
+    .app-message { display:none; margin-top:13px; padding:11px 12px; border-radius:8px; font-size:13px; line-height:1.5; }
+    .app-message.ok { display:block; color:var(--success); background:#ecfdf3; }
+    .app-message.error { display:block; color:var(--danger); background:#fef3f2; }
+    @media(max-width:650px) { .menu-grid { grid-template-columns:1fr; } .app-top { padding:16px; } .app-panel { padding:17px; } }
+
+    @media (max-width: 480px) { .login-card { padding: 25px 20px; } }
+
+
+
+    .report-result { margin-top:18px; overflow-x:auto; }
+    .report-result table { width:100%; border-collapse:collapse; background:#fff; }
+    .report-result th,.report-result td { border:1px solid #d6deea; padding:9px; text-align:left; }
+    .report-result th { background:#eef4fb; }
+    .report-result .num { text-align:right; white-space:nowrap; }
+    .report-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:14px; }
+    .report-summary article { padding:13px; border:1px solid #d6deea; border-radius:9px; background:#f8fbff; }
+    .report-summary strong { display:block; margin-top:6px; font-size:18px; }
+    @media(max-width:750px){.reports-date-row{grid-template-columns:1fr 1fr}.reports-options{grid-template-columns:1fr}.report-summary{grid-template-columns:1fr 1fr}}
+
+    /* Reports main page */
+    #reportsPanel { padding:18px; }
+    .reports-date-row {
+      display:grid; grid-template-columns:150px minmax(180px,1fr) 150px minmax(180px,1fr);
+      gap:12px; align-items:center; margin:8px 0 22px;
+    }
+    .reports-date-row label {
+      margin:0; padding:10px 12px; background:#d8c2df; color:#173d5b;
+      font-weight:700; border:1px solid #c4a8d1;
+    }
+    .reports-date-row input {
+      height:42px; background:#a9d9e7; border:1px solid #79bdcf;
+      border-radius:8px; padding:8px 12px;
+    }
+    .reports-choice-box {
+      border:1px solid #c9c9c9; padding:18px 16px 22px; margin:0;
+    }
+    .reports-choice-box legend { padding:0 8px; color:#52616b; font-weight:600; }
+    .reports-options {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:22px 28px; align-items:center;
+    }
+    .reports-option {
+      display:flex; align-items:center; gap:14px; min-width:0;
+      cursor:pointer; font-weight:600;
+    }
+    .reports-option input {
+      width:16px; height:16px; flex:0 0 auto; margin:0;
+      accent-color:#2875bd;
+    }
+    .reports-option span {
+      display:flex; align-items:center; min-height:39px; width:100%;
+      padding:7px 12px; background:#ffc28f; border:1px solid #b85b9a;
+      color:#23445d; font-size:15px; line-height:1.35;
+    }
+    .reports-actions {
+      display:flex; justify-content:center; gap:28px; flex-wrap:wrap;
+      margin:18px 0 8px;
+    }
+    .reports-actions .app-btn {
+      min-width:136px; min-height:44px; font-weight:700;
+      background:#f4f8fc; border-color:#c9d8e7; box-shadow:0 2px 4px rgba(0,0,0,.08);
+    }
+    .reports-actions .app-btn.primary { background:#286b89; border-color:#286b89; color:#fff; }
+    .reports-note { text-align:center; color:#64748b; font-size:12px; margin:12px 0 0; }
+    @media(max-width:760px) {
+      .reports-date-row { grid-template-columns:1fr; gap:7px; }
+      .reports-options { grid-template-columns:1fr; gap:12px; }
+      .reports-actions { gap:10px; }
+      .reports-actions .app-btn { flex:1 1 130px; }
+    }
+
+    /* Ledger Entry layout matching the requested reference design */
+    .ledger-panel { padding: 12px !important; }
+    .ledger-page-heading {
+      display:flex; justify-content:space-between; align-items:flex-start;
+      gap:12px; flex-wrap:wrap; margin-bottom:10px;
+    }
+    .ledger-page-heading h2 { margin:0 0 5px !important; color:#17456e; font-size:19px !important; }
+    .ledger-page-heading p { margin:0; color:#64748b; font-size:11px; }
+    .ledger-rule { color:#173d5b; font-size:11px; padding-top:5px; }
+    .ledger-details-card,.ledger-list-box {
+      border:1px solid #d4e0ec; border-radius:12px; padding:10px;
+      background:#fff; margin-top:10px;
+    }
+    .ledger-details-card h3,.ledger-list-heading h3 {
+      margin:0 0 10px; font-size:14px; color:#17456e;
+    }
+    #ledgerPanel .ledger-fields {
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:9px;
+      align-items:start;
+    }
+    #ledgerPanel .ledger-field { min-width:0; }
+    #ledgerPanel .ledger-field label {
+      display:block; font-size:11px; font-weight:600; margin:0 0 5px;
+      color:#334e68;
+    }
+    #ledgerPanel .ledger-field input,
+    #ledgerPanel .ledger-field select {
+      width:100%; height:31px; min-width:0; padding:5px 7px;
+      border:1px solid #b9cde2; border-radius:7px; font:inherit;
+      font-size:12px; background:#fff; color:#263746;
+    }
+    #ledgerPanel .ledger-field small {
+      display:block; margin-top:4px; font-size:9px; line-height:1.35;
+      color:#64748b;
+    }
+    .ledger-actions {
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px;
+    }
+    .ledger-status { display:flex; align-items:center; gap:5px; margin:0 10px 0 0; font-size:11px; }
+    .ledger-status input { width:auto !important; height:auto !important; }
+    #ledgerPanel .ledger-actions .app-btn { min-width:112px; padding:7px 12px; font-size:11px; }
+    #ledgerPanel .app-message { margin-top:8px; padding:8px 10px; font-size:11px; }
+    .ledger-list-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .ledger-list-heading h3 { margin:0; }
+    #ledgerRecordCount { font-size:11px; color:#173d5b; }
+    .ledger-table-wrap { width:100%; overflow-x:auto; margin-top:10px; }
+    .ledger-table { width:100%; min-width:800px; border-collapse:collapse; font-size:10px; }
+    .ledger-table th {
+      background:#e5eef8; color:#173d5b; text-align:left; padding:7px 6px;
+      border:1px solid #d2dfed; white-space:nowrap;
+    }
+    .ledger-table td { padding:7px 6px; border:1px solid #d2dfed; white-space:nowrap; }
+    .ledger-table tbody tr:nth-child(even) { background:#f7faff; }
+    .ledger-empty { text-align:center; color:#64748b; padding:12px !important; }
+    .ledger-row-action { padding:5px 8px; margin:1px 2px; border:1px solid #b9cde2; border-radius:6px; background:#fff; color:#174ea6; font:inherit; font-size:10px; cursor:pointer; }
+    .ledger-row-action.danger { color:#b42318; border-color:#efc4c0; }
+    .ledger-row-action:disabled { opacity:.45; cursor:not-allowed; }
+    #ledgerBulkUploadBox input[type="file"] { max-width:100%; }
+
+    @media(max-width:900px) {
+      #ledgerPanel .ledger-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:520px) {
+      #ledgerPanel .ledger-fields { grid-template-columns:1fr; }
+      .ledger-rule { width:100%; }
+    }
+  
+/* ===== Voucher Entry layout based on supplied Access form screenshot ===== */
+#voucherPanel { padding:12px !important; }
+#voucherPanel .ledger-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
+#voucherPanel .ledger-heading h2 { margin:0 0 3px; font-size:19px; color:#17456e; }
+#voucherPanel .ledger-heading p { margin:0; color:#64748b; font-size:11px; }
+#voucherPanel .voucher-heading-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+#voucherPanel .voucher-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(280px,.92fr); gap:10px; align-items:start; }
+#voucherPanel .voucher-layout > .tile, #voucherPanel > .tile { min-width:0; padding:10px; margin:0; border:1px solid #d4e0ec; border-radius:12px; background:#fff; }
+#voucherPanel h3 { margin:0 0 8px; color:#17456e; font-size:14px; }
+#voucherPanel .voucher-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px 9px; align-items:end; }
+#voucherPanel label { display:block; margin:4px 0 3px; color:#334e68; font-size:11px; font-weight:600; }
+#voucherPanel input:not([type=checkbox]), #voucherPanel select, #voucherPanel textarea { width:100%; min-width:0; box-sizing:border-box; height:33px; padding:5px 8px; border:1px solid #b9cde2; border-radius:7px; background:#fff; color:#263746; font:inherit; font-size:12px; }
+#voucherPanel textarea { height:48px; min-height:48px; resize:vertical; }
+#voucherPanel .voucher-check { display:flex; align-items:center; gap:7px; min-height:33px; padding:5px 8px; border:1px solid #d4e0ec; border-radius:7px; background:#f5f9fd; font-size:12px; }
+#voucherPanel input[type=checkbox] { width:auto; height:auto; }
+#voucherPanel .voucher-inline-row { display:grid; grid-template-columns:112px minmax(0,1fr); gap:8px; align-items:center; margin:6px 0; }
+#voucherPanel .voucher-inline-row label { margin:0; font-size:12px; }
+#voucherPanel .voucher-inline-row select, #voucherPanel .voucher-inline-row input { margin:0; }
+#voucherPanel #vContraInfo, #voucherPanel #vStatus, #voucherPanel #deleteStatus { padding:7px 9px; margin:6px 0; border-radius:8px; background:#eef5fb; color:#486176; font-size:11px; }
+#voucherPanel .voucher-actions { display:flex; gap:7px; flex-wrap:wrap; margin:7px 0; }
+#voucherPanel .voucher-actions .app-btn { min-width:76px; padding:7px 16px; font-size:11px; font-weight:700; }
+#voucherPanel .voucher-actions .app-btn.primary { background:#246b8c; color:#fff; border-color:#246b8c; }
+#voucherPanel .voucher-balance-card { border:1px solid #d4e0ec; border-left:4px solid #4d91b3; border-radius:10px; padding:9px 11px; margin:6px 0; background:#f5f9fc; font-size:11px; color:#526b7f; }
+#voucherPanel .voucher-balance-card span { display:block; }
+#voucherPanel .voucher-balance-card strong { display:block; margin-top:3px; text-align:right; color:#17633f; font-size:17px; }
+#voucherPanel .voucher-balance-card.compact { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+#voucherPanel .voucher-balance-card.compact strong { margin:0; white-space:nowrap; }
+#voucherPanel .voucher-balance-card.total { border-left-color:#2b9b67; background:#edf8f2; }
+#voucherPanel .bank-balance-list { margin-top:7px; border-top:1px solid #d5e2ef; }
+#voucherPanel .bank-balance-row { display:flex; justify-content:space-between; gap:10px; padding:6px 1px; border-bottom:1px solid #e1eaf3; }
+#voucherPanel .bank-balance-row strong { white-space:nowrap; }
+#voucherPanel .bank-balance-total { border-top:1px solid #b8cadd; border-bottom:0; font-weight:700; }
+#voucherPanel .voucher-history { margin-top:12px !important; }
+#voucherPanel .list-heading { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+#voucherPanel .list-heading h3 { margin:0; }
+#voucherPanel .list-heading .spacer { flex:1; }
+#voucherPanel .table-wrap { width:100%; overflow-x:auto; margin-top:8px; }
+#voucherPanel table { width:100%; min-width:760px; border-collapse:collapse; font-size:11px; }
+#voucherPanel th { padding:8px 7px; text-align:left; background:#e5eef8; border:1px solid #d2dfed; white-space:nowrap; }
+#voucherPanel td { padding:7px; border:1px solid #d2dfed; }
+#voucherPanel .danger { color:#a32626; border-color:#e6bcbc; background:#fff7f7; }
+#voucherPanel #voucherApiNotice { display:block; margin-top:7px; padding:8px 10px; font-size:11px; }
+@media(max-width:850px) { #voucherPanel .voucher-layout { grid-template-columns:1fr; } }
+@media(max-width:600px) { #voucherPanel .voucher-fields { grid-template-columns:1fr 1fr; } #voucherPanel .voucher-inline-row { grid-template-columns:1fr; gap:3px; } }
+@media(max-width:420px) { #voucherPanel .voucher-fields { grid-template-columns:1fr; } }
+
+  
+/* FD Entry selector: checkbox always visible; five choices appear when checked */
+#voucherPanel #vFDArea { display:block; min-width:0; }
+#voucherPanel #vFDOptionArea { min-width:0; }
+#voucherPanel #vFDOptionArea select { width:100%; }
+
+  </style>
 </head>
 <body>
   <main class="login-card">
