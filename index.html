@@ -960,33 +960,59 @@
 
     let lastTrustUserListGmail = "";
     let trustUserListRequest = 0;
+
     async function loadTrustUsersForLogin(force = false) {
-      const gmail = gmailInput.value.trim().toLowerCase();
+      const gmail = String(gmailInput.value || "").trim().toLowerCase();
       const select = document.getElementById("cashBookUserRole");
-      if (!gmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(gmail)) return;
+      if (!gmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail)) return;
+
       if (!force && gmail === lastTrustUserListGmail) return;
+
       const requestNo = ++trustUserListRequest;
       lastTrustUserListGmail = gmail;
       select.innerHTML = "";
       select.add(new Option("Admin", "ADMIN", true, true));
+      select.title = "Trust Users ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...";
+
       try {
         const result = await callCashBookApi("getTrustCashBookUsers", { gmailId: gmail });
         if (requestNo !== trustUserListRequest) return;
-        if (!result || !result.ok) throw new Error(result?.message || "User ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-        (Array.isArray(result.users) ? result.users : [])
+        if (!result || !result.ok) {
+          throw new Error(result?.message || "User ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+        }
+
+        const users = Array.isArray(result.users) ? result.users : [];
+        users
           .filter(user => String(user.role || "USER").toUpperCase() === "USER")
           .forEach(user => {
             const id = String(user.userId || user.UserID || "").trim();
-            if (id) select.add(new Option(id, "USER:" + id));
+            if (id && !Array.from(select.options).some(option => option.value === "USER:" + id)) {
+              select.add(new Option(id, "USER:" + id));
+            }
           });
+
+        select.title = users.length
+          ? "Admin ಮತ್ತು ಈ Trustಗೆ ಸೇರಿದ Users"
+          : "ಈ Trustಗೆ ಇನ್ನೂ Reports Users ರಚಿಸಲಾಗಿಲ್ಲ.";
       } catch (err) {
-        // Admin login remains available even if the optional Report User list cannot load.
+        if (requestNo !== trustUserListRequest) return;
         select.title = "Report User ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ: " + (err.message || "API ದೋಷ");
       }
     }
+
+    // Gmail autofill does not always fire change/blur when the page first opens.
+    // Reload the list on typing, focus, dropdown focus, page load and browser restore.
+    gmailInput.addEventListener("input", () => loadTrustUsersForLogin(true));
     gmailInput.addEventListener("change", () => loadTrustUsersForLogin(true));
-    gmailInput.addEventListener("blur", () => loadTrustUsersForLogin());
+    gmailInput.addEventListener("blur", () => loadTrustUsersForLogin(true));
+    gmailInput.addEventListener("focus", () => loadTrustUsersForLogin(true));
+    document.getElementById("cashBookUserRole").addEventListener("focus", () => loadTrustUsersForLogin(true));
+    document.getElementById("cashBookUserRole").addEventListener("click", () => loadTrustUsersForLogin(true));
+    window.addEventListener("load", () => loadTrustUsersForLogin(true));
+    window.addEventListener("pageshow", () => loadTrustUsersForLogin(true));
     if (gmailInput.value.trim()) loadTrustUsersForLogin(true);
+    setTimeout(() => loadTrustUsersForLogin(true), 300);
+    setTimeout(() => loadTrustUsersForLogin(true), 1200);
 
     const createPanel = document.getElementById("createPanel");
     const createMessage = document.getElementById("createMessage");
