@@ -1078,8 +1078,10 @@
         return;
       }
       const userId = document.getElementById("trustUserId").value.trim();
-      const password = document.getElementById("trustUserPassword").value;
-      const confirmPassword = document.getElementById("trustUserConfirmPassword").value;
+      // Ignore accidental leading/trailing spaces from keyboard or paste.
+      // The same normalized value is compared and sent to Apps Script.
+      const password = document.getElementById("trustUserPassword").value.trim();
+      const confirmPassword = document.getElementById("trustUserConfirmPassword").value.trim();
       if (!userId || !password || !confirmPassword) {
         setTrustUserMessage("User ID, Password ಮತ್ತು Confirm Password ನಮೂದಿಸಿ.", false);
         return;
@@ -1103,7 +1105,7 @@
         const result = await apiWithSession("adminCreateOrUpdateCashBookUser", {
           userId,
           password,
-          role: "REPORTS_ONLY"
+          confirmPassword
         });
         if (!result || !result.ok) throw new Error(result?.message || "User ರಚನೆ / Password Update ವಿಫಲವಾಗಿದೆ.");
         document.getElementById("trustUserId").value = "";
