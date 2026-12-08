@@ -307,6 +307,18 @@
 .cash-bank-book-report td.money{text-align:right;white-space:nowrap}
 .cash-bank-book-report td.date{white-space:nowrap}
 .cash-bank-book-report .cb-alignment-blank td{height:19px;line-height:19px;padding-top:0;padding-bottom:0}
+.cash-bank-book-report .cb-date-spacer td{
+  height:8px!important;
+  min-height:8px;
+  padding:0!important;
+  line-height:8px!important;
+  background:#fff;
+}
+.cash-bank-book-report .cb-balance-total-row th,
+.cash-bank-book-report .cb-balance-total-row td{
+  font-weight:800!important;
+}
+
 .cash-bank-book-report thead th:nth-child(3){overflow-wrap:anywhere;line-height:1.15}
 
 .cash-bank-book-report tfoot th,.cash-bank-book-report tfoot td{font-weight:700}
@@ -1638,31 +1650,62 @@ async function createCashBankBookReport() {
     const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
     const dateText = `${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)}`;
     const fmt = value => reportMoney(Number(value || 0));
-    const renderRows = rows => (rows || []).map(item => `
-      <tr>
-        <td class="date">${formatReportDateDDMMYYYY(item.VoucherDate)}</td>
+
+    // Group both sides by the same transaction date so a payment appears
+    // horizontally opposite the receipt for that date.
+    const dateKey = value => formatReportDateDDMMYYYY(value);
+    const parseDateKey = key => {
+      const parts = String(key).split("-");
+      return parts.length === 3
+        ? new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])).getTime()
+        : 0;
+    };
+    const receiptRows = data.receipts || [];
+    const paymentRows = data.payments || [];
+    const grouped = new Map();
+
+    const addToDateGroup = (item, side) => {
+      const key = dateKey(item.VoucherDate);
+      if (!grouped.has(key)) grouped.set(key, { receipts: [], payments: [] });
+      grouped.get(key)[side].push(item);
+    };
+    receiptRows.forEach(item => addToDateGroup(item, "receipts"));
+    paymentRows.forEach(item => addToDateGroup(item, "payments"));
+
+    const orderedDates = Array.from(grouped.keys()).sort((a, b) => parseDateKey(a) - parseDateKey(b));
+
+    const renderTransactionRow = (item, displayDate) => item ? `
+      <tr class="cb-transaction-row">
+        <td class="date">${displayDate}</td>
         <td>${escapeReportText(item.LedgerName || "")}</td>
         <td>${escapeReportText(item.VoucherNo || "")}</td>
         <td>${escapeReportText(item.Narration || "")}</td>
         <td class="money">${Number(item.CashAmount || 0) ? fmt(item.CashAmount) : ""}</td>
         <td class="money">${Number(item.BankAmount || 0) ? fmt(item.BankAmount) : ""}</td>
-      </tr>`).join("");
+      </tr>` : `
+      <tr class="cb-transaction-row cb-empty-counterpart">
+        <td class="date">${displayDate}</td><td></td><td></td><td></td><td></td><td></td>
+      </tr>`;
 
-    const receiptRows = data.receipts || [];
-    const paymentRows = data.payments || [];
-    const alignedBodyRowCount = Math.max(receiptRows.length, paymentRows.length);
-    const renderAlignedRows = rows => {
-      const actualRows = renderRows(rows);
-      const emptyMessage = (rows || []).length ? "" :
-        '<tr><td colspan="6" style="text-align:center">ಈ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.</td></tr>';
-      const blankCount = Math.max(0, alignedBodyRowCount - (rows || []).length);
-      const blankRows = Array.from({length: blankCount}, () =>
-        '<tr class="cb-alignment-blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>'
-      ).join("");
-      return actualRows + emptyMessage + blankRows;
+    const renderSideBody = side => {
+      if (!orderedDates.length) {
+        return '<tr><td colspan="6" style="text-align:center">ಈ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.</td></tr>';
+      }
+      return orderedDates.map(key => {
+        const group = grouped.get(key);
+        const sideRows = group[side];
+        const pairCount = Math.max(group.receipts.length, group.payments.length);
+        let rowsHtml = "";
+        for (let i = 0; i < pairCount; i++) {
+          rowsHtml += renderTransactionRow(sideRows[i], key);
+        }
+        // One full blank ruled line after every date, on both sides.
+        rowsHtml += '<tr class="cb-date-spacer"><td colspan="6">&nbsp;</td></tr>';
+        return rowsHtml;
+      }).join("");
     };
 
-    const makeSide = (heading, rows, cashTotal, bankTotal, balanceLabel, cashBalance, bankBalance, grandTotalLabel) => `
+    const makeSide = (heading, side, cashTotal, bankTotal, balanceLabel, cashBalance, bankBalance, grandTotalLabel) => `
       <section class="cb-book-side">
         <h4>${heading}</h4>
         <table>
@@ -1671,19 +1714,39 @@ async function createCashBankBookReport() {
             <col style="width:27%"><col style="width:14%"><col style="width:14%">
           </colgroup>
           <thead><tr>
-            <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>${heading === "ಜಮಾ ವಿವರ" ? "ಜಮಾ ರಶೀದಿ ಸಂಖ್ಯೆ" : "ಪಾವತಿ ರಶೀದಿ ಸಂಖ್ಯೆ"}</th>
+            <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>${side === "receipts" ? "ಜಮಾ ರಶೀದಿ ಸಂಖ್ಯೆ" : "ಪಾವತಿ ರಶೀದಿ ಸಂಖ್ಯೆ"}</th>
             <th>ವಿವರ</th><th>ನಗದು (₹)</th><th>ಬ್ಯಾಂಕ್ (₹)</th>
           </tr></thead>
           <tbody>
-            ${renderAlignedRows(rows)}
+            ${renderSideBody(side)}
           </tbody>
           <tfoot>
             <tr><th colspan="4">ಅವಧಿಯ ಮೊತ್ತ</th><td class="money">${fmt(cashTotal)}</td><td class="money">${fmt(bankTotal)}</td></tr>
-            <tr><th colspan="4">${balanceLabel}</th><td class="money">${fmt(cashBalance)}</td><td class="money">${fmt(bankBalance)}</td></tr>
+            <tr class="cb-balance-total-row"><th colspan="4">${balanceLabel}</th><td class="money">${fmt(cashBalance)}</td><td class="money">${fmt(bankBalance)}</td></tr>
             <tr><th colspan="4">${grandTotalLabel}</th><th class="money">${fmt(Number(cashTotal || 0) + Number(cashBalance || 0))}</th><th class="money">${fmt(Number(bankTotal || 0) + Number(bankBalance || 0))}</th></tr>
           </tfoot>
         </table>
       </section>`;
+
+    const syncPairedTableRows = () => {
+      const tables = output.querySelectorAll(".cb-book-side table");
+      if (tables.length !== 2) return;
+      ["thead", "tbody", "tfoot"].forEach(sectionName => {
+        const leftRows = tables[0].querySelectorAll(`${sectionName} tr`);
+        const rightRows = tables[1].querySelectorAll(`${sectionName} tr`);
+        const count = Math.min(leftRows.length, rightRows.length);
+        for (let i = 0; i < count; i++) {
+          leftRows[i].style.height = "";
+          rightRows[i].style.height = "";
+          const maxHeight = Math.max(
+            leftRows[i].getBoundingClientRect().height,
+            rightRows[i].getBoundingClientRect().height
+          );
+          leftRows[i].style.height = `${maxHeight}px`;
+          rightRows[i].style.height = `${maxHeight}px`;
+        }
+      });
+    };
 
     output.innerHTML = `
       <div class="report-result cash-bank-book-report">
@@ -1693,9 +1756,9 @@ async function createCashBankBookReport() {
           <h3>${dateText} ನಗದು ಪುಸ್ತಕ</h3>
         </header>
         <div class="cb-book-columns">
-          ${makeSide("ಜಮಾ ವಿವರ", data.receipts, data.receiptCash, data.receiptBank,
+          ${makeSide("ಜಮಾ ವಿವರ", "receipts", data.receiptCash, data.receiptBank,
             "ಆರಂಭಿಕ ಶಿಲ್ಕು", data.openingCash, data.openingBank, "ಒಟ್ಟು")}
-          ${makeSide("ಖರ್ಚಿನ ವಿವರ", data.payments, data.paymentCash, data.paymentBank,
+          ${makeSide("ಖರ್ಚಿನ ವಿವರ", "payments", data.paymentCash, data.paymentBank,
             "ಅಂತಿಮ ಶಿಲ್ಕು", data.closingCash, data.closingBank, "ಒಟ್ಟು")}
         </div>
         <footer class="cb-signatures">
@@ -1704,6 +1767,9 @@ async function createCashBankBookReport() {
           <div>ಕೋಶಾಧಿಕಾರಿ</div>
         </footer>
       </div>`;
+
+    // Align matching dates and all three total rows across both tables.
+    syncPairedTableRows();
 
     message.textContent = "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
     return true;
