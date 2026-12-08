@@ -344,6 +344,35 @@
 
 .cash-bank-book-report .cb-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px;text-align:center}
 .cash-bank-book-report .cb-signatures div{padding-top:22px;border-top:1px solid transparent;font-size:11px;font-weight:600}
+
+
+/* Report 3: paired receipt-payment statement */
+.receipt-payment-report{background:#fff;color:#111;padding:10px;font-family:Arial,"Nirmala UI",sans-serif}
+.receipt-payment-report .rp-heading{text-align:center;margin:0 0 12px}
+.receipt-payment-report .rp-heading h2{font-size:16px;margin:0 0 3px}
+.receipt-payment-report .rp-heading p{font-size:10px;margin:2px 0}
+.receipt-payment-report .rp-heading h3{font-size:14px;margin:8px 0 3px}
+.receipt-payment-report table{width:100%;border-collapse:collapse;table-layout:fixed}
+.receipt-payment-report th,.receipt-payment-report td{border:1px solid #222;padding:4px 3px;font-size:8px;line-height:1.25;vertical-align:middle;overflow-wrap:anywhere}
+.receipt-payment-report th{text-align:center;font-weight:700}
+.receipt-payment-report td.rp-money{text-align:right;white-space:nowrap}
+.receipt-payment-report td.rp-date{white-space:nowrap}
+.receipt-payment-report .rp-main-table{margin-top:8px}
+.receipt-payment-report .rp-main-table thead th{background:#f1f1f1}
+.receipt-payment-report .rp-main-table .rp-side-heading th{font-size:10px;background:#e9eef5}
+.receipt-payment-report .rp-balance-table{margin-top:12px}
+.receipt-payment-report .rp-balance-table th{background:#f1f1f1}
+.receipt-payment-report .rp-total-row th,.receipt-payment-report .rp-total-row td{font-weight:800}
+.receipt-payment-report .rp-balance-heading th{background:#e9eef5;font-size:10px}
+.receipt-payment-report .rp-check{text-align:center;font-weight:700;margin-top:8px;font-size:10px}
+.receipt-payment-report .rp-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px;text-align:center}
+.receipt-payment-report .rp-signatures div{padding-top:22px;font-size:11px;font-weight:600}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ .receipt-payment-report{padding:0!important}
+ .receipt-payment-report th,.receipt-payment-report td{font-size:7.5pt!important;padding:3px!important}
+ .receipt-payment-report .rp-signatures{margin-top:24px}
+}
 @media(max-width:700px){.cash-bank-book-report .cb-book-columns{grid-template-columns:1fr}}
 @media print{
   @page{size:A4 landscape;margin:8mm}
@@ -1805,12 +1834,124 @@ async function createCashBankBookReport() {
   }
 }
 
+async function createReceiptPaymentReport() {
+  const from = document.getElementById("reportFromDate").value;
+  const to = document.getElementById("reportToDate").value;
+  const message = document.getElementById("reportsMessage");
+  const output = document.getElementById("reportResult");
+  if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
+  if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
+  const fyBounds = getSelectedFinancialYearBounds();
+  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
+    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
+      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
+      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
+    return false;
+  }
+
+  message.textContent = "ಜಮಾ-ಖರ್ಚು ವರದಿ Google Sheetsನಿಂದ ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+  output.innerHTML = "";
+  try {
+    const data = await apiWithSession("getReceiptPaymentReport", { fromDate: from, toDate: to });
+    if (!data || !data.ok) throw new Error(data?.message || "ಜಮಾ-ಖರ್ಚು ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+
+    const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
+    const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
+    const fmt = value => reportMoney(Number(value || 0));
+    const receipts = data.receipts || [];
+    const payments = data.payments || [];
+    const opening = data.openingAccounts || [];
+    const closing = data.closingAccounts || [];
+    const rowCount = Math.max(receipts.length, payments.length, 1);
+    let rows = "";
+
+    const transactionCells = (item, side) => item ? `
+      <td class="rp-date">${formatReportDateDDMMYYYY(item.VoucherDate)}</td>
+      <td>${escapeReportText(item.LedgerName || "")}</td>
+      <td>${escapeReportText(item.VoucherNo || "")}</td>
+      <td>${escapeReportText(item.Narration || "")}</td>
+      <td class="rp-money">${fmt(item.Amount)}</td>` :
+      '<td></td><td></td><td></td><td></td><td></td>';
+
+    for (let i = 0; i < rowCount; i++) {
+      rows += `<tr>${transactionCells(receipts[i], "receipt")}${transactionCells(payments[i], "payment")}</tr>`;
+    }
+
+    const balanceCount = Math.max(opening.length, closing.length, 1);
+    let balanceRows = "";
+    for (let i = 0; i < balanceCount; i++) {
+      const o = opening[i], c = closing[i];
+      balanceRows += `<tr>
+        <td>${o ? escapeReportText(o.LedgerName) : ""}</td>
+        <td class="rp-money">${o ? fmt(o.Balance) : ""}</td>
+        <td>${c ? escapeReportText(c.LedgerName) : ""}</td>
+        <td class="rp-money">${c ? fmt(c.Balance) : ""}</td>
+      </tr>`;
+    }
+
+    const leftCheck = Number(data.openingTotal || 0) + Number(data.receiptTotal || 0);
+    const rightCheck = Number(data.paymentTotal || 0) + Number(data.closingTotal || 0);
+    const difference = leftCheck - rightCheck;
+
+    output.innerHTML = `
+      <div class="report-result receipt-payment-report">
+        <header class="rp-heading">
+          <h2>${org}</h2><p>${address}</p>
+          <h3>ಜಮಾ-ಖರ್ಚು ವರದಿ</h3>
+          <p>ದಿನಾಂಕದಿಂದ: ${formatReportDateDDMMYYYY(from)} &nbsp;&nbsp; ದಿನಾಂಕದವರೆಗೆ: ${formatReportDateDDMMYYYY(to)}</p>
+        </header>
+        <table class="rp-main-table">
+          <colgroup>
+            <col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:13%"><col style="width:10%">
+            <col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:13%"><col style="width:10%">
+          </colgroup>
+          <thead>
+            <tr class="rp-side-heading"><th colspan="5">ಜಮಾ ವಿವರ</th><th colspan="5">ಖರ್ಚಿನ ವಿವರ</th></tr>
+            <tr>
+              <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ರಶೀದಿ ಸಂಖ್ಯೆ</th><th>ವಿವರ</th><th>ಮೊತ್ತ (₹)</th>
+              <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಪಾವತಿ ಸಂಖ್ಯೆ</th><th>ವಿವರ</th><th>ಮೊತ್ತ (₹)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr class="rp-total-row">
+            <th colspan="4">ಒಟ್ಟು ಜಮಾ</th><td class="rp-money">${fmt(data.receiptTotal)}</td>
+            <th colspan="4">ಒಟ್ಟು ಖರ್ಚು</th><td class="rp-money">${fmt(data.paymentTotal)}</td>
+          </tr></tfoot>
+        </table>
+
+        <table class="rp-balance-table">
+          <colgroup><col style="width:35%"><col style="width:15%"><col style="width:35%"><col style="width:15%"></colgroup>
+          <thead>
+            <tr class="rp-balance-heading"><th colspan="2">ಆರಂಭಿಕ ಶಿಲ್ಕು</th><th colspan="2">ಅಂತಿಮ ಶಿಲ್ಕು</th></tr>
+            <tr><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th></tr>
+          </thead>
+          <tbody>${balanceRows}</tbody>
+          <tfoot><tr class="rp-total-row">
+            <th>ಒಟ್ಟು ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.openingTotal)}</td>
+            <th>ಒಟ್ಟು ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.closingTotal)}</td>
+          </tr></tfoot>
+        </table>
+        <div class="rp-check">ಆರಂಭಿಕ ಶಿಲ್ಕು + ಜಮಾ: ${fmt(leftCheck)} &nbsp;&nbsp; = &nbsp;&nbsp; ಖರ್ಚು + ಅಂತಿಮ ಶಿಲ್ಕು: ${fmt(rightCheck)}
+          ${Math.abs(difference) < 0.005 ? " — ಲೆಕ್ಕ ಹೊಂದಾಣಿಕೆಯಾಗಿದೆ" : " — ವ್ಯತ್ಯಾಸ: " + fmt(difference)}
+        </div>
+        <footer class="rp-signatures"><div>ಅಧ್ಯಕ್ಷರು</div><div>ಕಾರ್ಯದರ್ಶಿ</div><div>ಕೋಶಾಧಿಕಾರಿ</div></footer>
+      </div>`;
+
+    message.textContent = "ಜಮಾ-ಖರ್ಚು ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
+    return true;
+  } catch (error) {
+    message.textContent = "ಜಮಾ-ಖರ್ಚು ವರದಿ ದೋಷ: " + (error.message || error);
+    return false;
+  }
+}
+
 async function createSelectedCashBookReport() {
   const selected = document.querySelector('input[name="reportType"]:checked');
   if (selected?.value === "cash-bank-book") return createCashBankBookReport();
   if (selected?.value === "cash-fd-bank") return createCashFdBankBalanceReport();
+  if (selected?.value === "receipt-payment") return createReceiptPaymentReport();
   document.getElementById("reportsMessage").textContent =
-    "ಈಗ 1. Cash / FD / Bank Balance ಮತ್ತು 2. ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿಗಳಿಗೆ ಮಾತ್ರ PDF ಸೌಲಭ್ಯ ಸಕ್ರಿಯವಾಗಿದೆ.";
+    "ಈಗ 1. Cash / FD / Bank Balance, 2. ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕ ಮತ್ತು 3. ಜಮಾ-ಖರ್ಚು ವರದಿಗಳಿಗೆ ಮಾತ್ರ PDF ಸೌಲಭ್ಯ ಸಕ್ರಿಯವಾಗಿದೆ.";
   return false;
 }
 
@@ -1826,7 +1967,9 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   const selectedReportType = document.querySelector('input[name="reportType"]:checked')?.value || "";
   const report = selectedReportType === "cash-bank-book"
     ? document.querySelector("#reportResult .cash-bank-book-report")
-    : document.querySelector("#reportResult .cfb-print-report");
+    : selectedReportType === "receipt-payment"
+      ? document.querySelector("#reportResult .receipt-payment-report")
+      : document.querySelector("#reportResult .cfb-print-report");
   const button = document.getElementById("reportPdfButton");
   const message = document.getElementById("reportsMessage");
   if (!report) return;
@@ -1846,7 +1989,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   try {
     const options = {
       margin: [5, 5, 5, 5],
-      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
+      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: {
         scale: 2,
@@ -1872,6 +2015,26 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
 
 document.getElementById("reportExcelButton").addEventListener("click", async () => {
   const selectedType = document.querySelector('input[name="reportType"]:checked')?.value || "";
+  if (selectedType === "receipt-payment") {
+    if (!(await createReceiptPaymentReport())) return;
+    const report = document.querySelector("#reportResult .receipt-payment-report");
+    if (!report) return;
+    const from = formatReportDateDDMMYYYY(document.getElementById("reportFromDate").value);
+    const to = formatReportDateDDMMYYYY(document.getElementById("reportToDate").value);
+    const excelHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+      body{font-family:Arial,"Nirmala UI",sans-serif} table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0}
+      th,td{border:1px solid #222;padding:5px;font-size:10px} th{background:#eee}.rp-money{text-align:right}
+      h2,h3,p{text-align:center}
+    </style></head><body>${report.innerHTML}</body></html>`;
+    const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a"); link.href = url;
+    link.download = `Receipt_Payment_Report_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.xls`;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    document.getElementById("reportsMessage").textContent = "ಜಮಾ-ಖರ್ಚು Excel ಫೈಲ್ Download ಆಗಿದೆ.";
+    return;
+  }
   if (selectedType === "cash-bank-book") {
     document.getElementById("reportsMessage").textContent = "ಈ 2ನೇ ವರದಿಗೆ ಪ್ರಸ್ತುತ Print Preview ಮತ್ತು PDF Download ಮಾತ್ರ ಲಭ್ಯವಿದೆ.";
     return;
