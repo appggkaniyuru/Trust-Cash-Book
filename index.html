@@ -306,6 +306,9 @@
 .cash-bank-book-report th{text-align:center;font-weight:700}
 .cash-bank-book-report td.money{text-align:right;white-space:nowrap}
 .cash-bank-book-report td.date{white-space:nowrap}
+.cash-bank-book-report .cb-alignment-blank td{height:19px;line-height:19px;padding-top:0;padding-bottom:0}
+.cash-bank-book-report thead th:nth-child(3){overflow-wrap:anywhere;line-height:1.15}
+
 .cash-bank-book-report tfoot th,.cash-bank-book-report tfoot td{font-weight:700}
 .cash-bank-book-report .cb-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px;text-align:center}
 .cash-bank-book-report .cb-signatures div{padding-top:22px;border-top:1px solid transparent;font-size:11px;font-weight:600}
@@ -1645,20 +1648,34 @@ async function createCashBankBookReport() {
         <td class="money">${Number(item.BankAmount || 0) ? fmt(item.BankAmount) : ""}</td>
       </tr>`).join("");
 
+    const receiptRows = data.receipts || [];
+    const paymentRows = data.payments || [];
+    const alignedBodyRowCount = Math.max(receiptRows.length, paymentRows.length);
+    const renderAlignedRows = rows => {
+      const actualRows = renderRows(rows);
+      const emptyMessage = (rows || []).length ? "" :
+        '<tr><td colspan="6" style="text-align:center">ಈ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.</td></tr>';
+      const blankCount = Math.max(0, alignedBodyRowCount - (rows || []).length);
+      const blankRows = Array.from({length: blankCount}, () =>
+        '<tr class="cb-alignment-blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>'
+      ).join("");
+      return actualRows + emptyMessage + blankRows;
+    };
+
     const makeSide = (heading, rows, cashTotal, bankTotal, balanceLabel, cashBalance, bankBalance, grandTotalLabel) => `
       <section class="cb-book-side">
         <h4>${heading}</h4>
         <table>
           <colgroup>
-            <col style="width:15%"><col style="width:18%"><col style="width:16%">
-            <col style="width:23%"><col style="width:14%"><col style="width:14%">
+            <col style="width:15%"><col style="width:18%"><col style="width:12%">
+            <col style="width:27%"><col style="width:14%"><col style="width:14%">
           </colgroup>
           <thead><tr>
-            <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ರಶೀದಿ ಸಂಖ್ಯೆ</th>
+            <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>${heading === "ಜಮಾ ವಿವರ" ? "ಜಮಾ ರಶೀದಿ ಸಂಖ್ಯೆ" : "ಪಾವತಿ ರಶೀದಿ ಸಂಖ್ಯೆ"}</th>
             <th>ವಿವರ</th><th>ನಗದು (₹)</th><th>ಬ್ಯಾಂಕ್ (₹)</th>
           </tr></thead>
           <tbody>
-            ${renderRows(rows) || '<tr><td colspan="6" style="text-align:center">ಈ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.</td></tr>'}
+            ${renderAlignedRows(rows)}
           </tbody>
           <tfoot>
             <tr><th colspan="4">ಅವಧಿಯ ಮೊತ್ತ</th><td class="money">${fmt(cashTotal)}</td><td class="money">${fmt(bankTotal)}</td></tr>
