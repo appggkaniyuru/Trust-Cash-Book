@@ -1865,16 +1865,14 @@ async function createReceiptPaymentReport() {
     const rowCount = Math.max(receipts.length, payments.length, 1);
     let rows = "";
 
-    const transactionCells = (item, side) => item ? `
-      <td class="rp-date">${formatReportDateDDMMYYYY(item.VoucherDate)}</td>
+    const transactionCells = (item, index) => item ? `
+      <td class="rp-number">${index + 1}</td>
       <td>${escapeReportText(item.LedgerName || "")}</td>
-      <td>${escapeReportText(item.VoucherNo || "")}</td>
-      <td>${escapeReportText(item.Narration || "")}</td>
       <td class="rp-money">${fmt(item.Amount)}</td>` :
-      '<td></td><td></td><td></td><td></td><td></td>';
+      '<td></td><td></td><td></td>';
 
     for (let i = 0; i < rowCount; i++) {
-      rows += `<tr>${transactionCells(receipts[i], "receipt")}${transactionCells(payments[i], "payment")}</tr>`;
+      rows += `<tr>${transactionCells(receipts[i], i)}${transactionCells(payments[i], i)}</tr>`;
     }
 
     const balanceCount = Math.max(opening.length, closing.length, 1);
@@ -1882,8 +1880,10 @@ async function createReceiptPaymentReport() {
     for (let i = 0; i < balanceCount; i++) {
       const o = opening[i], c = closing[i];
       balanceRows += `<tr>
+        <td class="rp-number">${o ? i + 1 : ""}</td>
         <td>${o ? escapeReportText(o.LedgerName) : ""}</td>
         <td class="rp-money">${o ? fmt(o.Balance) : ""}</td>
+        <td class="rp-number">${c ? i + 1 : ""}</td>
         <td>${c ? escapeReportText(c.LedgerName) : ""}</td>
         <td class="rp-money">${c ? fmt(c.Balance) : ""}</td>
       </tr>`;
@@ -1902,33 +1902,39 @@ async function createReceiptPaymentReport() {
         </header>
         <table class="rp-main-table">
           <colgroup>
-            <col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:13%"><col style="width:10%">
-            <col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:13%"><col style="width:10%">
+            <col style="width:7%"><col style="width:33%"><col style="width:10%">
+            <col style="width:7%"><col style="width:33%"><col style="width:10%">
           </colgroup>
           <thead>
-            <tr class="rp-side-heading"><th colspan="5">ಜಮಾ ವಿವರ</th><th colspan="5">ಖರ್ಚಿನ ವಿವರ</th></tr>
+            <tr class="rp-side-heading"><th colspan="3">ಜಮಾ ವಿವರ</th><th colspan="3">ಖರ್ಚಿನ ವಿವರ</th></tr>
             <tr>
-              <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ರಶೀದಿ ಸಂಖ್ಯೆ</th><th>ವಿವರ</th><th>ಮೊತ್ತ (₹)</th>
-              <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಪಾವತಿ ಸಂಖ್ಯೆ</th><th>ವಿವರ</th><th>ಮೊತ್ತ (₹)</th>
+              <th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th>
+              <th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
           <tfoot><tr class="rp-total-row">
-            <th colspan="4">ಒಟ್ಟು ಜಮಾ</th><td class="rp-money">${fmt(data.receiptTotal)}</td>
-            <th colspan="4">ಒಟ್ಟು ಖರ್ಚು</th><td class="rp-money">${fmt(data.paymentTotal)}</td>
+            <th colspan="2">ಒಟ್ಟು ಜಮಾ</th><td class="rp-money">${fmt(data.receiptTotal)}</td>
+            <th colspan="2">ಒಟ್ಟು ಖರ್ಚು</th><td class="rp-money">${fmt(data.paymentTotal)}</td>
           </tr></tfoot>
         </table>
 
         <table class="rp-balance-table">
-          <colgroup><col style="width:35%"><col style="width:15%"><col style="width:35%"><col style="width:15%"></colgroup>
+          <colgroup>
+            <col style="width:7%"><col style="width:28%"><col style="width:15%">
+            <col style="width:7%"><col style="width:28%"><col style="width:15%">
+          </colgroup>
           <thead>
-            <tr class="rp-balance-heading"><th colspan="2">ಆರಂಭಿಕ ಶಿಲ್ಕು</th><th colspan="2">ಅಂತಿಮ ಶಿಲ್ಕು</th></tr>
-            <tr><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th></tr>
+            <tr class="rp-balance-heading"><th colspan="3">ಆರಂಭಿಕ ಶಿಲ್ಕು</th><th colspan="3">ಅಂತಿಮ ಶಿಲ್ಕು</th></tr>
+            <tr>
+              <th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th>
+              <th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th>
+            </tr>
           </thead>
           <tbody>${balanceRows}</tbody>
           <tfoot><tr class="rp-total-row">
-            <th>ಒಟ್ಟು ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.openingTotal)}</td>
-            <th>ಒಟ್ಟು ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.closingTotal)}</td>
+            <th colspan="2">ಒಟ್ಟು ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.openingTotal)}</td>
+            <th colspan="2">ಒಟ್ಟು ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.closingTotal)}</td>
           </tr></tfoot>
         </table>
         <div class="rp-check">ಆರಂಭಿಕ ಶಿಲ್ಕು + ಜಮಾ: ${fmt(leftCheck)} &nbsp;&nbsp; = &nbsp;&nbsp; ಖರ್ಚು + ಅಂತಿಮ ಶಿಲ್ಕು: ${fmt(rightCheck)}
@@ -1944,6 +1950,7 @@ async function createReceiptPaymentReport() {
     return false;
   }
 }
+
 
 async function createSelectedCashBookReport() {
   const selected = document.querySelector('input[name="reportType"]:checked');
