@@ -322,6 +322,26 @@
 .cash-bank-book-report thead th:nth-child(3){overflow-wrap:anywhere;line-height:1.15}
 
 .cash-bank-book-report tfoot th,.cash-bank-book-report tfoot td{font-weight:700}
+
+.cash-bank-book-report tfoot tr{height:20px!important}
+.cash-bank-book-report tfoot th,
+.cash-bank-book-report tfoot td{height:20px!important;box-sizing:border-box}
+.cash-bank-book-report tfoot td.money,
+.cash-bank-book-report tfoot th.money{text-align:right!important;white-space:nowrap;padding-right:5px!important}
+.cash-bank-book-report .cb-grand-total-row th,
+.cash-bank-book-report .cb-grand-total-row td{font-weight:800!important}
+.cash-bank-book-report .cb-book-side table th,
+.cash-bank-book-report .cb-book-side table td,
+.cash-bank-book-report .cb-book-side table tr{background:#fff!important;background-color:#fff!important;background-image:none!important}
+@media print{
+  .cash-bank-book-report .cb-book-side table th,
+  .cash-bank-book-report .cb-book-side table td,
+  .cash-bank-book-report .cb-book-side table tr{background:#fff!important;background-color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cash-bank-book-report tfoot tr,
+  .cash-bank-book-report tfoot th,
+  .cash-bank-book-report tfoot td{height:20px!important}
+}
+
 .cash-bank-book-report .cb-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px;text-align:center}
 .cash-bank-book-report .cb-signatures div{padding-top:22px;border-top:1px solid transparent;font-size:11px;font-weight:600}
 @media(max-width:700px){.cash-bank-book-report .cb-book-columns{grid-template-columns:1fr}}
@@ -1723,7 +1743,7 @@ async function createCashBankBookReport() {
           <tfoot>
             <tr><th colspan="4">ಅವಧಿಯ ಮೊತ್ತ</th><td class="money">${fmt(cashTotal)}</td><td class="money">${fmt(bankTotal)}</td></tr>
             <tr class="cb-balance-total-row"><th colspan="4">${balanceLabel}</th><td class="money">${fmt(cashBalance)}</td><td class="money">${fmt(bankBalance)}</td></tr>
-            <tr><th colspan="4">${grandTotalLabel}</th><th class="money">${fmt(Number(cashTotal || 0) + Number(cashBalance || 0))}</th><th class="money">${fmt(Number(bankTotal || 0) + Number(bankBalance || 0))}</th></tr>
+            <tr class="cb-grand-total-row"><th colspan="4">${grandTotalLabel}</th><td class="money">${fmt(Number(cashTotal || 0) + Number(cashBalance || 0))}</td><td class="money">${fmt(Number(bankTotal || 0) + Number(bankBalance || 0))}</td></tr>
           </tfoot>
         </table>
       </section>`;
@@ -1732,38 +1752,23 @@ async function createCashBankBookReport() {
       const tables = output.querySelectorAll(".cb-book-side table");
       if (tables.length !== 2) return;
 
-      // Match every paired row, including the three footer totals, by
-      // applying the measured height to the cells as well as the TR.
+      // Date groups are rendered in matching pairs on both sides.
+      // Synchronize only the row height (not individual cell heights),
+      // so borders and numeric columns remain on the same baseline.
       ["thead", "tbody", "tfoot"].forEach(sectionName => {
         const leftRows = tables[0].querySelectorAll(`${sectionName} tr`);
         const rightRows = tables[1].querySelectorAll(`${sectionName} tr`);
         const count = Math.min(leftRows.length, rightRows.length);
 
         for (let i = 0; i < count; i++) {
-          const left = leftRows[i];
-          const right = rightRows[i];
-
-          [left, right].forEach(row => {
-            row.style.height = "auto";
-            row.querySelectorAll("th,td").forEach(cell => {
-              cell.style.height = "auto";
-              cell.style.minHeight = "0";
-            });
-          });
-
-          const maxHeight = Math.max(
-            left.getBoundingClientRect().height,
-            right.getBoundingClientRect().height
+          leftRows[i].style.height = "auto";
+          rightRows[i].style.height = "auto";
+          const rowHeight = Math.max(
+            leftRows[i].getBoundingClientRect().height,
+            rightRows[i].getBoundingClientRect().height
           );
-
-          [left, right].forEach(row => {
-            row.style.height = `${maxHeight}px`;
-            row.querySelectorAll("th,td").forEach(cell => {
-              cell.style.height = `${maxHeight}px`;
-              cell.style.minHeight = `${maxHeight}px`;
-              cell.style.boxSizing = "border-box";
-            });
-          });
+          leftRows[i].style.height = `${rowHeight}px`;
+          rightRows[i].style.height = `${rowHeight}px`;
         }
       });
     };
