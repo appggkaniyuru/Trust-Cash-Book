@@ -966,12 +966,13 @@
       const select = document.getElementById("cashBookUserRole");
       if (!gmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail)) return;
 
+      // Do not reload repeatedly for the same Trust Gmail ID.
       if (!force && gmail === lastTrustUserListGmail) return;
 
+      const previousSelection = select.value || "ADMIN";
       const requestNo = ++trustUserListRequest;
       lastTrustUserListGmail = gmail;
-      select.innerHTML = "";
-      select.add(new Option("Admin", "ADMIN", true, true));
+      select.disabled = true;
       select.title = "Trust Users ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...";
 
       try {
@@ -982,14 +983,26 @@
         }
 
         const users = Array.isArray(result.users) ? result.users : [];
+        const options = [new Option("Admin", "ADMIN")];
+        const seen = new Set(["ADMIN"]);
+
         users
           .filter(user => String(user.role || "USER").toUpperCase() === "USER")
           .forEach(user => {
             const id = String(user.userId || user.UserID || "").trim();
-            if (id && !Array.from(select.options).some(option => option.value === "USER:" + id)) {
-              select.add(new Option(id, "USER:" + id));
+            const value = "USER:" + id;
+            if (id && !seen.has(value)) {
+              options.push(new Option(id, value));
+              seen.add(value);
             }
           });
+
+        // Replace options only after the API response, then retain the user's
+        // current selection if it still belongs to this Trust.
+        select.replaceChildren(...options);
+        const selectionStillExists = Array.from(select.options)
+          .some(option => option.value === previousSelection);
+        select.value = selectionStillExists ? previousSelection : "ADMIN";
 
         select.title = users.length
           ? "Admin ಮತ್ತು ಈ Trustಗೆ ಸೇರಿದ Users"
@@ -997,22 +1010,23 @@
       } catch (err) {
         if (requestNo !== trustUserListRequest) return;
         select.title = "Report User ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ: " + (err.message || "API ದೋಷ");
+        // Keep the existing Admin/Users options visible on a refresh error.
+      } finally {
+        if (requestNo === trustUserListRequest) select.disabled = false;
       }
     }
 
-    // Gmail autofill does not always fire change/blur when the page first opens.
-    // Reload the list on typing, focus, dropdown focus, page load and browser restore.
-    gmailInput.addEventListener("input", () => loadTrustUsersForLogin(true));
+    // Load the list when the Trust Gmail ID is first entered or changed.
+    // Do not reload on User dropdown focus/click or Gmail blur: doing so can
+    // reset the selected User while the user is entering the password.
+    gmailInput.addEventListener("input", () => {
+      const gmail = String(gmailInput.value || "").trim().toLowerCase();
+      if (gmail && gmail !== lastTrustUserListGmail) loadTrustUsersForLogin(true);
+    });
     gmailInput.addEventListener("change", () => loadTrustUsersForLogin(true));
-    gmailInput.addEventListener("blur", () => loadTrustUsersForLogin(true));
-    gmailInput.addEventListener("focus", () => loadTrustUsersForLogin(true));
-    document.getElementById("cashBookUserRole").addEventListener("focus", () => loadTrustUsersForLogin(true));
-    document.getElementById("cashBookUserRole").addEventListener("click", () => loadTrustUsersForLogin(true));
     window.addEventListener("load", () => loadTrustUsersForLogin(true));
-    window.addEventListener("pageshow", () => loadTrustUsersForLogin(true));
+    window.addEventListener("pageshow", () => loadTrustUsersForLogin(false));
     if (gmailInput.value.trim()) loadTrustUsersForLogin(true);
-    setTimeout(() => loadTrustUsersForLogin(true), 300);
-    setTimeout(() => loadTrustUsersForLogin(true), 1200);
 
     const createPanel = document.getElementById("createPanel");
     const createMessage = document.getElementById("createMessage");
