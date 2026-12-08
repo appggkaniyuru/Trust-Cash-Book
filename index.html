@@ -408,40 +408,9 @@
     </form>
 
     <p class="footnote">
-      ಟ್ರಸ್ಟ್‌ಗೆ ಸಂಬಂಧಿಸಿದ Gmail ID, User ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
-      <br>ಒಂದೇ ಟ್ರಸ್ಟ್‌ನ ಎಲ್ಲಾ Users ಒಂದೇ Gmail ID ಬಳಸಬೇಕು. Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
+      ಟ್ರಸ್ಟ್‌ನ Gmail ID, ಆಯ್ಕೆ ಮಾಡಿದ User ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
+      <br>ಮೊದಲ Admin ಖಾತೆಯನ್ನು Apps Script ಮೂಲಕ ಒಮ್ಮೆ ಸೃಷ್ಟಿಸಿ. ನಂತರ Admin, Data Managementನಲ್ಲಿ ಇತರ Usersಗೆ Password ರಚಿಸುತ್ತಾರೆ. Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
     </p>
-    <p style="text-align:center;margin:16px 0 0" hidden>
-      <button type="button" id="showCreate" style="border:0;background:none;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
-        ಮೊದಲ ಬಾರಿ Password ರಚಿಸಿ
-      </button>
-    </p>
-
-    <section id="createPanel" hidden style="margin-top:18px;border-top:1px solid #e5eaf2;padding-top:18px">
-      <h2 style="font-size:18px;text-align:center;margin:0 0 16px">Create Cash Book Password</h2>
-      <div class="field">
-        <label for="createGmail">Gmail ID</label>
-        <input id="createGmail" type="email" placeholder="example@gmail.com" maxlength="254">
-      </div>
-      <div class="field">
-        <label for="activationCode">Activation Code</label>
-        <input id="activationCode" type="text" placeholder="Email ಮೂಲಕ ಬಂದ Code ನಮೂದಿಸಿ" maxlength="32" autocomplete="one-time-code">
-        <button type="button" id="sendActivationButton" style="margin-top:8px;width:100%;padding:10px;border:1px solid #174ea6;border-radius:8px;background:#fff;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
-          ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ
-        </button>
-      </div>
-      <div class="field">
-        <label for="newPassword">New Cash Book Password</label>
-        <input id="newPassword" type="password" placeholder="ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು" maxlength="256">
-      </div>
-      <div class="field">
-        <label for="confirmPassword">Confirm Cash Book Password</label>
-        <input id="confirmPassword" type="password" placeholder="Password ಮತ್ತೆ ನಮೂದಿಸಿ" maxlength="256">
-      </div>
-      <button class="login-btn" id="savePasswordButton" type="button">Save Password</button>
-      <button type="button" id="backToLogin" style="width:100%;margin-top:10px;padding:10px;border:0;background:transparent;color:#174ea6;cursor:pointer">Login‌ಗೆ ಹಿಂತಿರುಗಿ</button>
-      <div id="createMessage" class="message" role="alert" aria-live="polite"></div>
-    </section>
   </main>
 
 
@@ -943,79 +912,7 @@
       messageBox.className = "message " + type;
     }
 
-    const createPanel = document.getElementById("createPanel");
-    const createMessage = document.getElementById("createMessage");
-    document.getElementById("showCreate").addEventListener("click", () => {
-      createPanel.hidden = false;
-      form.hidden = true;
-      document.querySelector(".footnote").hidden = true;
-      document.getElementById("createGmail").value = gmailInput.value.trim().toLowerCase();
-    });
-    document.getElementById("backToLogin").addEventListener("click", () => {
-      createPanel.hidden = true;
-      form.hidden = false;
-      document.querySelector(".footnote").hidden = false;
-      createMessage.className = "message";
-    });
-    document.getElementById("sendActivationButton").addEventListener("click", () => {
-      const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
-      if (!gmail) {
-        createMessage.textContent = "ಮೊದಲು Gmail ID ನಮೂದಿಸಿ.";
-        createMessage.className = "message error"; return;
-      }
-      const sendBtn = document.getElementById("sendActivationButton");
-      sendBtn.disabled = true; sendBtn.textContent = "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...";
-      callCashBookApi("sendActivationCode", { gmailId: gmail })
-        .then(result => {
-          createMessage.textContent = result && result.message ? result.message : "Code ಕಳುಹಿಸುವಲ್ಲಿ ಸಮಸ್ಯೆ.";
-          createMessage.className = "message " + (result && result.ok ? "ok" : "error");
-        })
-        .catch(err => {
-          createMessage.textContent = err.message || "Email ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.";
-          createMessage.className = "message error";
-        })
-        .finally(() => {
-          sendBtn.disabled = false;
-          sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
-        });
-    });
-
-    document.getElementById("savePasswordButton").addEventListener("click", () => {
-      const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
-      const activation = document.getElementById("activationCode").value;
-      const p1 = document.getElementById("newPassword").value;
-      const p2 = document.getElementById("confirmPassword").value;
-      if (!gmail || !activation || !p1 || !p2) {
-        createMessage.textContent = "ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.";
-        createMessage.className = "message error"; return;
-      }
-      if (p1.length < 10) {
-        createMessage.textContent = "Password ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳಿರಬೇಕು.";
-        createMessage.className = "message error"; return;
-      }
-      if (p1 !== p2) {
-        createMessage.textContent = "ಎರಡು Passwordಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.";
-        createMessage.className = "message error"; return;
-      }
-      const btn = document.getElementById("savePasswordButton");
-      btn.disabled = true; btn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
-      callCashBookApi("createCashBookPassword", {
-        gmailId: gmail, activationCode: activation, newPassword: p1
-      }).then(result => {
-        createMessage.textContent = result && result.message ? result.message : "ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಗಿದೆ.";
-        createMessage.className = "message " + (result && result.ok ? "ok" : "error");
-        if (result && result.ok) {
-          document.getElementById("activationCode").value = "";
-          document.getElementById("newPassword").value = "";
-          document.getElementById("confirmPassword").value = "";
-        }
-      }).catch(err => {
-        createMessage.textContent = err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.";
-        createMessage.className = "message error";
-      }).finally(() => {
-        btn.disabled = false; btn.textContent = "Save Password";
-      });
-    });
+    // Password creation is intentionally restricted to Admin > Data Management.
 
     // One trust Gmail is shared by every user belonging to that trust.
     const userSelect = document.getElementById("cashBookUserId");
@@ -1042,7 +939,7 @@
             userSelect.appendChild(option);
           });
           if (!result.users.length) {
-            userSelect.innerHTML = '<option value="">ಈ Gmail IDಗೆ Users ಇನ್ನೂ ರಚಿಸಿಲ್ಲ</option>';
+            userSelect.innerHTML = '<option value="">ಈ Trustಗೆ Admin/User ಖಾತೆ ಇನ್ನೂ ರಚಿಸಿಲ್ಲ. ಮೊದಲು ಆರಂಭಿಕ Admin ಖಾತೆ ಸೃಷ್ಟಿಸಿ.</option>';
           }
         } else {
           userSelect.innerHTML = '<option value="">ಬಳಕೆದಾರರ ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ</option>';
