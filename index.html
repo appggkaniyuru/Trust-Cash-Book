@@ -105,6 +105,19 @@
 
     @media (max-width: 480px) { .login-card { padding: 25px 20px; } }
 
+    /* Admin-only Cash Book user management */
+    .trust-user-box { border:1px solid #d4e0ec; border-radius:12px; padding:16px; margin:18px 0 22px; background:#fbfdff; }
+    .trust-user-box h3 { margin:0 0 8px; color:#17456e; font-size:17px; }
+    .trust-user-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:760px; }
+    .trust-user-grid .field { margin:8px 0; }
+    .trust-user-grid input { height:42px; }
+    .trust-user-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
+    .trust-user-list { display:grid; gap:8px; max-width:760px; margin-top:14px; }
+    .trust-user-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fff; }
+    .trust-user-row button { padding:6px 10px; }
+    @media(max-width:600px){ .trust-user-grid { grid-template-columns:1fr; } }
+
+
 
 
     .report-result { margin-top:18px; overflow-x:auto; }
@@ -413,37 +426,7 @@
       ನೋಂದಾಯಿತ Gmail ID ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
       <br>Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
     </p>
-    <p style="text-align:center;margin:16px 0 0">
-      <button type="button" id="showCreate" style="border:0;background:none;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
-        ಮೊದಲ ಬಾರಿ Password ರಚಿಸಿ
-      </button>
-    </p>
 
-    <section id="createPanel" hidden style="margin-top:18px;border-top:1px solid #e5eaf2;padding-top:18px">
-      <h2 style="font-size:18px;text-align:center;margin:0 0 16px">Create Cash Book Password</h2>
-      <div class="field">
-        <label for="createGmail">Gmail ID</label>
-        <input id="createGmail" type="email" placeholder="example@gmail.com" maxlength="254">
-      </div>
-      <div class="field">
-        <label for="activationCode">Activation Code</label>
-        <input id="activationCode" type="text" placeholder="Email ಮೂಲಕ ಬಂದ Code ನಮೂದಿಸಿ" maxlength="32" autocomplete="one-time-code">
-        <button type="button" id="sendActivationButton" style="margin-top:8px;width:100%;padding:10px;border:1px solid #174ea6;border-radius:8px;background:#fff;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
-          ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ
-        </button>
-      </div>
-      <div class="field">
-        <label for="newPassword">New Cash Book Password</label>
-        <input id="newPassword" type="password" placeholder="ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು" maxlength="256">
-      </div>
-      <div class="field">
-        <label for="confirmPassword">Confirm Cash Book Password</label>
-        <input id="confirmPassword" type="password" placeholder="Password ಮತ್ತೆ ನಮೂದಿಸಿ" maxlength="256">
-      </div>
-      <button class="login-btn" id="savePasswordButton" type="button">Save Password</button>
-      <button type="button" id="backToLogin" style="width:100%;margin-top:10px;padding:10px;border:0;background:transparent;color:#174ea6;cursor:pointer">Login‌ಗೆ ಹಿಂತಿರುಗಿ</button>
-      <div id="createMessage" class="message" role="alert" aria-live="polite"></div>
-    </section>
   </main>
 
 
@@ -482,6 +465,37 @@
       </div>
       <button class="app-btn primary" id="saveOrganizationButton" type="button">ಸಂಸ್ಥೆಯ ವಿವರ Save ಮಾಡಿ</button>
       <div id="organizationMessage" class="app-message"></div>
+
+      <!-- ADMIN ONLY: Cash Book Users -->
+      <section id="trustUserManagement" class="trust-user-box">
+        <h3>Cash Book Users – User Management</h3>
+        <p class="app-meta">Admin ಮಾತ್ರ User ID ರಚಿಸಬಹುದು ಮತ್ತು Password ರಚಿಸಬಹುದು / ಬದಲಾಯಿಸಬಹುದು. Userಗಳಿಗೆ Reports ವೀಕ್ಷಣೆ ಮತ್ತು PDF Download ಮಾತ್ರ.</p>
+        <div class="trust-user-grid">
+          <div class="field">
+            <label for="trustUserId">User ID</label>
+            <input id="trustUserId" type="text" maxlength="60" autocomplete="off" placeholder="ಉದಾ: REPORTUSER01">
+          </div>
+          <div class="field">
+            <label for="trustUserPassword">Password</label>
+            <input id="trustUserPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="ಹೊಸ Password ನಮೂದಿಸಿ">
+          </div>
+          <div class="field">
+            <label for="trustUserConfirmPassword">Confirm Password</label>
+            <input id="trustUserConfirmPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="Password ಮತ್ತೆ ನಮೂದಿಸಿ">
+          </div>
+        </div>
+        <div class="trust-user-actions">
+          <button class="app-btn primary" id="createTrustUserButton" type="button">Create User / Update Password</button>
+          <button class="app-btn" id="clearTrustUserFormButton" type="button">Clear</button>
+          <button class="app-btn" id="refreshTrustUsersButton" type="button">Refresh Users</button>
+        </div>
+        <div id="trustUserMessage" class="app-message"></div>
+        <div id="trustUserList" class="trust-user-list">
+          <div class="app-meta">User ಪಟ್ಟಿ ಲೋಡ್ ಮಾಡಲು Refresh Users ಒತ್ತಿರಿ.</div>
+        </div>
+      </section>
+      <!-- END ADMIN ONLY: Cash Book Users -->
+
       <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
       <h2>Create New Cash Book</h2>
       <div class="field">
@@ -915,79 +929,7 @@
       messageBox.className = "message " + type;
     }
 
-    const createPanel = document.getElementById("createPanel");
-    const createMessage = document.getElementById("createMessage");
-    document.getElementById("showCreate").addEventListener("click", () => {
-      createPanel.hidden = false;
-      form.hidden = true;
-      document.querySelector(".footnote").hidden = true;
-      document.getElementById("createGmail").value = gmailInput.value.trim().toLowerCase();
-    });
-    document.getElementById("backToLogin").addEventListener("click", () => {
-      createPanel.hidden = true;
-      form.hidden = false;
-      document.querySelector(".footnote").hidden = false;
-      createMessage.className = "message";
-    });
-    document.getElementById("sendActivationButton").addEventListener("click", () => {
-      const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
-      if (!gmail) {
-        createMessage.textContent = "ಮೊದಲು Gmail ID ನಮೂದಿಸಿ.";
-        createMessage.className = "message error"; return;
-      }
-      const sendBtn = document.getElementById("sendActivationButton");
-      sendBtn.disabled = true; sendBtn.textContent = "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...";
-      callCashBookApi("sendActivationCode", { gmailId: gmail })
-        .then(result => {
-          createMessage.textContent = result && result.message ? result.message : "Code ಕಳುಹಿಸುವಲ್ಲಿ ಸಮಸ್ಯೆ.";
-          createMessage.className = "message " + (result && result.ok ? "ok" : "error");
-        })
-        .catch(err => {
-          createMessage.textContent = err.message || "Email ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.";
-          createMessage.className = "message error";
-        })
-        .finally(() => {
-          sendBtn.disabled = false;
-          sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
-        });
-    });
-
-    document.getElementById("savePasswordButton").addEventListener("click", () => {
-      const gmail = document.getElementById("createGmail").value.trim().toLowerCase();
-      const activation = document.getElementById("activationCode").value;
-      const p1 = document.getElementById("newPassword").value;
-      const p2 = document.getElementById("confirmPassword").value;
-      if (!gmail || !activation || !p1 || !p2) {
-        createMessage.textContent = "ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.";
-        createMessage.className = "message error"; return;
-      }
-      if (p1.length < 10) {
-        createMessage.textContent = "Password ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳಿರಬೇಕು.";
-        createMessage.className = "message error"; return;
-      }
-      if (p1 !== p2) {
-        createMessage.textContent = "ಎರಡು Passwordಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.";
-        createMessage.className = "message error"; return;
-      }
-      const btn = document.getElementById("savePasswordButton");
-      btn.disabled = true; btn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
-      callCashBookApi("createCashBookPassword", {
-        gmailId: gmail, activationCode: activation, newPassword: p1
-      }).then(result => {
-        createMessage.textContent = result && result.message ? result.message : "ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಗಿದೆ.";
-        createMessage.className = "message " + (result && result.ok ? "ok" : "error");
-        if (result && result.ok) {
-          document.getElementById("activationCode").value = "";
-          document.getElementById("newPassword").value = "";
-          document.getElementById("confirmPassword").value = "";
-        }
-      }).catch(err => {
-        createMessage.textContent = err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.";
-        createMessage.className = "message error";
-      }).finally(() => {
-        btn.disabled = false; btn.textContent = "Save Password";
-      });
-    });
+    // Password creation is available only to Admin in Data Management.
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -1048,6 +990,9 @@
       });
       document.getElementById("dataManagementPanel").hidden = !admin;
       document.getElementById("ledgerPanel").hidden = !admin;
+      // Reports-only users may preview reports and download PDF, but not export Excel.
+      const excelExportButton = document.getElementById("reportExcelButton");
+      if (excelExportButton) excelExportButton.hidden = !admin;
       document.getElementById("voucherPanel").hidden = !admin;
       // Donation panel is not present in this uploaded HTML; its menu entry remains hidden for USER.
       document.getElementById("activeRoleLabel").textContent = admin ? "Admin" : "User (Reports ಮಾತ್ರ)";
@@ -1073,6 +1018,109 @@
     async function apiWithSession(action, extra = {}) {
       return callCashBookApi(action, { token: appToken(), ...extra });
     }
+
+    // Admin-only User Management. These actions require matching authorization in the Cloudflare Worker.
+    function setTrustUserMessage(message, ok) {
+      const el = document.getElementById("trustUserMessage");
+      if (!el) return;
+      el.textContent = message || "";
+      el.className = "app-message " + (ok ? "ok" : "error");
+    }
+
+    function clearTrustUserForm() {
+      document.getElementById("trustUserId").value = "";
+      document.getElementById("trustUserPassword").value = "";
+      document.getElementById("trustUserConfirmPassword").value = "";
+      setTrustUserMessage("", false);
+    }
+
+    async function refreshTrustUserList() {
+      if (!isAdmin()) return;
+      const host = document.getElementById("trustUserList");
+      host.textContent = "User ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...";
+      try {
+        const result = await apiWithSession("adminListCashBookUsers");
+        if (!result || !result.ok) throw new Error(result?.message || "User ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+        const users = Array.isArray(result.users) ? result.users : [];
+        host.innerHTML = "";
+        if (!users.length) {
+          host.textContent = "ಇನ್ನೂ ಯಾವುದೇ User ರಚಿಸಲಾಗಿಲ್ಲ.";
+          return;
+        }
+        users.forEach(user => {
+          const row = document.createElement("div");
+          row.className = "trust-user-row";
+          const label = document.createElement("strong");
+          label.textContent = String(user.userId || user.UserID || "");
+          const role = document.createElement("span");
+          role.className = "app-meta";
+          role.textContent = "Reports ಮಾತ್ರ";
+          const choose = document.createElement("button");
+          choose.type = "button";
+          choose.className = "app-btn";
+          choose.textContent = "Password ಬದಲಾಯಿಸಿ";
+          choose.addEventListener("click", () => {
+            document.getElementById("trustUserId").value = String(user.userId || user.UserID || "");
+            document.getElementById("trustUserPassword").focus();
+            setTrustUserMessage("ಆಯ್ಕೆ ಮಾಡಿದ Userಗೆ ಹೊಸ Password ನಮೂದಿಸಿ.", true);
+          });
+          row.append(label, role, choose);
+          host.appendChild(row);
+        });
+      } catch (err) {
+        host.textContent = "User ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ: " + (err.message || "Server API ದೋಷ.");
+      }
+    }
+
+    document.getElementById("createTrustUserButton").addEventListener("click", async () => {
+      if (!isAdmin()) {
+        setTrustUserMessage("ಈ ಕಾರ್ಯ Adminಗೆ ಮಾತ್ರ ಅನುಮತಿ ಇದೆ.", false);
+        return;
+      }
+      const userId = document.getElementById("trustUserId").value.trim();
+      const password = document.getElementById("trustUserPassword").value;
+      const confirmPassword = document.getElementById("trustUserConfirmPassword").value;
+      if (!userId || !password || !confirmPassword) {
+        setTrustUserMessage("User ID, Password ಮತ್ತು Confirm Password ನಮೂದಿಸಿ.", false);
+        return;
+      }
+      if (!/^[A-Za-z0-9._-]{3,60}$/.test(userId)) {
+        setTrustUserMessage("User ID 3–60 ಅಕ್ಷರಗಳಿರಲಿ; English ಅಕ್ಷರ, ಸಂಖ್ಯೆ, dot, underscore ಅಥವಾ hyphen ಮಾತ್ರ ಬಳಸಿ.", false);
+        return;
+      }
+      if (password.length < 8) {
+        setTrustUserMessage("Password ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳಿರಬೇಕು.", false);
+        return;
+      }
+      if (password !== confirmPassword) {
+        setTrustUserMessage("Password ಮತ್ತು Confirm Password ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.", false);
+        return;
+      }
+      const button = document.getElementById("createTrustUserButton");
+      button.disabled = true;
+      button.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
+      try {
+        const result = await apiWithSession("adminCreateOrUpdateCashBookUser", {
+          userId,
+          password,
+          role: "REPORTS_ONLY"
+        });
+        if (!result || !result.ok) throw new Error(result?.message || "User ರಚನೆ / Password Update ವಿಫಲವಾಗಿದೆ.");
+        document.getElementById("trustUserId").value = "";
+        document.getElementById("trustUserPassword").value = "";
+        document.getElementById("trustUserConfirmPassword").value = "";
+        setTrustUserMessage(result.message || "User ವಿವರಗಳು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.", true);
+        await refreshTrustUserList();
+      } catch (err) {
+        setTrustUserMessage(err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", false);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Create User / Update Password";
+      }
+    });
+
+    document.getElementById("clearTrustUserFormButton").addEventListener("click", clearTrustUserForm);
+    document.getElementById("refreshTrustUsersButton").addEventListener("click", refreshTrustUserList);
     async function openCashBookApp(gmail) {
       document.body.classList.add("cashbook-authenticated");
       loginCard.style.display = "none";
@@ -1094,6 +1142,7 @@
       document.getElementById("organizationAddress").value = org.address || "";
       renderYearList(result.cashBooks || []);
       updateFinancialYearPeriod();
+      if (isAdmin()) refreshTrustUserList();
       if (result.selectedFinancialYear) {
         document.getElementById("activeYear").textContent = result.selectedFinancialYear;
       }
