@@ -291,6 +291,33 @@
 #voucherPanel #vFDOptionArea select { width:100%; }
 
   
+
+/* Report 2: Two-sided Cash-Bank Book matching the supplied PDF */
+.cash-bank-book-report{background:#fff;color:#111;padding:10px;font-family:Arial,"Nirmala UI",sans-serif}
+.cash-bank-book-report .cb-book-heading{text-align:center;margin:0 0 12px}
+.cash-bank-book-report .cb-book-heading h2{font-size:16px;margin:0 0 3px}
+.cash-bank-book-report .cb-book-heading p{font-size:10px;margin:2px 0}
+.cash-bank-book-report .cb-book-heading h3{font-size:14px;margin:8px 0 3px}
+.cash-bank-book-report .cb-book-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.cash-bank-book-report .cb-book-side{min-width:0}
+.cash-bank-book-report .cb-book-side h4{text-align:center;border:1px solid #111;margin:0;padding:4px;font-size:11px}
+.cash-bank-book-report table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cash-bank-book-report th,.cash-bank-book-report td{border:1px solid #111;padding:4px 3px;font-size:8px;line-height:1.25;vertical-align:middle;overflow-wrap:anywhere}
+.cash-bank-book-report th{text-align:center;font-weight:700}
+.cash-bank-book-report td.money{text-align:right;white-space:nowrap}
+.cash-bank-book-report td.date{white-space:nowrap}
+.cash-bank-book-report tfoot th,.cash-bank-book-report tfoot td{font-weight:700}
+.cash-bank-book-report .cb-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px;text-align:center}
+.cash-bank-book-report .cb-signatures div{padding-top:22px;border-top:1px solid transparent;font-size:11px;font-weight:600}
+@media(max-width:700px){.cash-bank-book-report .cb-book-columns{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  .cash-bank-book-report{padding:0!important}
+  .cash-bank-book-report .cb-book-columns{grid-template-columns:1fr 1fr!important;gap:7px!important}
+  .cash-bank-book-report th,.cash-bank-book-report td{font-size:7.5pt!important;padding:3px!important}
+  .cash-bank-book-report .cb-signatures{margin-top:28px}
+}
+
 /* Cash FD Bank balance paired report */
 .cfb-report-heading{text-align:center;margin-bottom:12px}
 .cfb-report-heading h2{font-size:19px;margin:0 0 4px}
@@ -1576,16 +1603,121 @@ async function createCashFdBankBalanceReport() {
   }
 }
 
+
+async function createCashBankBookReport() {
+  const from = document.getElementById("reportFromDate").value;
+  const to = document.getElementById("reportToDate").value;
+  const message = document.getElementById("reportsMessage");
+  const output = document.getElementById("reportResult");
+  if (!from || !to) {
+    message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ.";
+    return false;
+  }
+  if (from > to) {
+    message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು.";
+    return false;
+  }
+  const fyBounds = getSelectedFinancialYearBounds();
+  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
+    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
+      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
+      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
+    return false;
+  }
+
+  message.textContent = "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವಹಿವಾಟುಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+  output.innerHTML = "";
+  try {
+    const data = await apiWithSession("getCashBankBookReport", { fromDate: from, toDate: to });
+    if (!data || !data.ok) throw new Error(data?.message || "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+
+    const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
+    const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
+    const dateText = `${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)}`;
+    const fmt = value => reportMoney(Number(value || 0));
+    const renderRows = rows => (rows || []).map(item => `
+      <tr>
+        <td class="date">${formatReportDateDDMMYYYY(item.VoucherDate)}</td>
+        <td>${escapeReportText(item.LedgerName || "")}</td>
+        <td>${escapeReportText(item.VoucherNo || "")}</td>
+        <td>${escapeReportText(item.Narration || "")}</td>
+        <td class="money">${Number(item.CashAmount || 0) ? fmt(item.CashAmount) : ""}</td>
+        <td class="money">${Number(item.BankAmount || 0) ? fmt(item.BankAmount) : ""}</td>
+      </tr>`).join("");
+
+    const makeSide = (heading, rows, cashTotal, bankTotal, balanceLabel, cashBalance, bankBalance, grandTotalLabel) => `
+      <section class="cb-book-side">
+        <h4>${heading}</h4>
+        <table>
+          <colgroup>
+            <col style="width:15%"><col style="width:18%"><col style="width:16%">
+            <col style="width:23%"><col style="width:14%"><col style="width:14%">
+          </colgroup>
+          <thead><tr>
+            <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ರಶೀದಿ ಸಂಖ್ಯೆ</th>
+            <th>ವಿವರ</th><th>ನಗದು (₹)</th><th>ಬ್ಯಾಂಕ್ (₹)</th>
+          </tr></thead>
+          <tbody>
+            ${renderRows(rows) || '<tr><td colspan="6" style="text-align:center">ಈ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.</td></tr>'}
+          </tbody>
+          <tfoot>
+            <tr><th colspan="4">ಅವಧಿಯ ಮೊತ್ತ</th><td class="money">${fmt(cashTotal)}</td><td class="money">${fmt(bankTotal)}</td></tr>
+            <tr><th colspan="4">${balanceLabel}</th><td class="money">${fmt(cashBalance)}</td><td class="money">${fmt(bankBalance)}</td></tr>
+            <tr><th colspan="4">${grandTotalLabel}</th><th class="money">${fmt(Number(cashTotal || 0) + Number(cashBalance || 0))}</th><th class="money">${fmt(Number(bankTotal || 0) + Number(bankBalance || 0))}</th></tr>
+          </tfoot>
+        </table>
+      </section>`;
+
+    output.innerHTML = `
+      <div class="report-result cash-bank-book-report">
+        <header class="cb-book-heading">
+          <h2>${org}</h2>
+          <p>${address}</p>
+          <h3>${dateText} ನಗದು ಪುಸ್ತಕ</h3>
+        </header>
+        <div class="cb-book-columns">
+          ${makeSide("ಜಮಾ ವಿವರ", data.receipts, data.receiptCash, data.receiptBank,
+            "ಆರಂಭಿಕ ಶಿಲ್ಕು", data.openingCash, data.openingBank, "ಒಟ್ಟು")}
+          ${makeSide("ಖರ್ಚಿನ ವಿವರ", data.payments, data.paymentCash, data.paymentBank,
+            "ಅಂತಿಮ ಶಿಲ್ಕು", data.closingCash, data.closingBank, "ಒಟ್ಟು")}
+        </div>
+        <footer class="cb-signatures">
+          <div>ಅಧ್ಯಕ್ಷರು</div>
+          <div>ಕಾರ್ಯದರ್ಶಿ</div>
+          <div>ಕೋಶಾಧಿಕಾರಿ</div>
+        </footer>
+      </div>`;
+
+    message.textContent = "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
+    return true;
+  } catch (error) {
+    message.textContent = "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ ದೋಷ: " + (error.message || error);
+    return false;
+  }
+}
+
+async function createSelectedCashBookReport() {
+  const selected = document.querySelector('input[name="reportType"]:checked');
+  if (selected?.value === "cash-bank-book") return createCashBankBookReport();
+  if (selected?.value === "cash-fd-bank") return createCashFdBankBalanceReport();
+  document.getElementById("reportsMessage").textContent =
+    "ಈಗ 1. Cash / FD / Bank Balance ಮತ್ತು 2. ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿಗಳಿಗೆ ಮಾತ್ರ PDF ಸೌಲಭ್ಯ ಸಕ್ರಿಯವಾಗಿದೆ.";
+  return false;
+}
+
 document.getElementById("reportPreviewButton").addEventListener("click", async () => {
-  if (await createCashFdBankBalanceReport()) {
+  if (await createSelectedCashBookReport()) {
     const output = document.getElementById("reportResult");
     output.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 });
 
 document.getElementById("reportPdfButton").addEventListener("click", async () => {
-  if (!(await createCashFdBankBalanceReport())) return;
-  const report = document.querySelector("#reportResult .cfb-print-report");
+  if (!(await createSelectedCashBookReport())) return;
+  const selectedReportType = document.querySelector('input[name="reportType"]:checked')?.value || "";
+  const report = selectedReportType === "cash-bank-book"
+    ? document.querySelector("#reportResult .cash-bank-book-report")
+    : document.querySelector("#reportResult .cfb-print-report");
   const button = document.getElementById("reportPdfButton");
   const message = document.getElementById("reportsMessage");
   if (!report) return;
@@ -1605,7 +1737,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   try {
     const options = {
       margin: [5, 5, 5, 5],
-      filename: `Cash_FD_Bank_Balance_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
+      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: {
         scale: 2,
@@ -1630,6 +1762,11 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
 });
 
 document.getElementById("reportExcelButton").addEventListener("click", async () => {
+  const selectedType = document.querySelector('input[name="reportType"]:checked')?.value || "";
+  if (selectedType === "cash-bank-book") {
+    document.getElementById("reportsMessage").textContent = "ಈ 2ನೇ ವರದಿಗೆ ಪ್ರಸ್ತುತ Print Preview ಮತ್ತು PDF Download ಮಾತ್ರ ಲಭ್ಯವಿದೆ.";
+    return;
+  }
   if (!(await createCashFdBankBalanceReport())) return;
   const report = document.querySelector("#reportResult .cfb-print-report");
   if (!report) return;
