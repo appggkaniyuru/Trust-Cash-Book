@@ -359,8 +359,8 @@
 .receipt-payment-report td.rp-date{white-space:nowrap}
 .receipt-payment-report .rp-main-table{margin-top:8px}
 .receipt-payment-report .rp-main-table .rp-side-heading th{font-size:10px}
-.receipt-payment-report .rp-balance-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;align-items:start}
-.receipt-payment-report .rp-balance-side{min-width:0}
+.receipt-payment-report .rp-balance-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:12px;align-items:start}
+.receipt-payment-report .rp-balance-side{min-width:0;width:100%;}
 .receipt-payment-report .rp-balance-side h4{margin:0 0 5px;text-align:center;font-size:10px;font-weight:700;background:transparent!important}
 .receipt-payment-report .rp-balance-table,.receipt-payment-report .rp-balance-summary{margin:0;width:100%;border-collapse:collapse;table-layout:fixed}
 .receipt-payment-report .rp-balance-summary{margin-top:7px}
@@ -372,7 +372,7 @@
  @page{size:A4 landscape;margin:8mm}
  .receipt-payment-report{padding:0!important}
  .receipt-payment-report th,.receipt-payment-report td{font-size:7.5pt!important;padding:3px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .receipt-payment-report .rp-balance-pair{gap:6px}
+ .receipt-payment-report .rp-balance-pair{gap:0}
  .receipt-payment-report .rp-signatures{margin-top:24px}
 }
 @media(max-width:700px){.cash-bank-book-report .cb-book-columns{grid-template-columns:1fr}}
@@ -1915,22 +1915,22 @@ async function createReceiptPaymentReport() {
           <section class="rp-balance-side">
             <h4>ಆರಂಭಿಕ ಶಿಲ್ಕು</h4>
             <table class="rp-balance-table">
-              <colgroup><col style="width:72%"><col style="width:28%"></colgroup>
+              <colgroup><col style="width:80%"><col style="width:20%"></colgroup>
               <tbody>${balanceRows(opening)}</tbody>
               <tfoot><tr class="rp-total-row"><th>ಒಟ್ಟು ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.openingTotal)}</td></tr></tfoot>
             </table>
-            <table class="rp-balance-summary"><colgroup><col style="width:72%"><col style="width:28%"></colgroup>
+            <table class="rp-balance-summary"><colgroup><col style="width:80%"><col style="width:20%"></colgroup>
               <tbody><tr><th>ಒಟ್ಟು ಜಮಾ + ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(leftCheck)}</td></tr></tbody>
             </table>
           </section>
           <section class="rp-balance-side">
             <h4>ಅಂತಿಮ ಶಿಲ್ಕು</h4>
             <table class="rp-balance-table">
-              <colgroup><col style="width:72%"><col style="width:28%"></colgroup>
+              <colgroup><col style="width:80%"><col style="width:20%"></colgroup>
               <tbody>${balanceRows(closing)}</tbody>
               <tfoot><tr class="rp-total-row"><th>ಒಟ್ಟು ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.closingTotal)}</td></tr></tfoot>
             </table>
-            <table class="rp-balance-summary"><colgroup><col style="width:72%"><col style="width:28%"></colgroup>
+            <table class="rp-balance-summary"><colgroup><col style="width:80%"><col style="width:20%"></colgroup>
               <tbody><tr><th>ಒಟ್ಟು ಖರ್ಚು + ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(rightCheck)}</td></tr></tbody>
             </table>
           </section>
