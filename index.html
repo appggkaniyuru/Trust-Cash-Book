@@ -1684,7 +1684,7 @@ async function createCashBankBookReport() {
         <td class="money">${Number(item.BankAmount || 0) ? fmt(item.BankAmount) : ""}</td>
       </tr>` : `
       <tr class="cb-transaction-row cb-empty-counterpart">
-        <td class="date">${displayDate}</td><td></td><td></td><td></td><td></td><td></td>
+        <td class="date"></td><td></td><td></td><td></td><td></td><td></td>
       </tr>`;
 
     const renderSideBody = side => {
@@ -1731,19 +1731,39 @@ async function createCashBankBookReport() {
     const syncPairedTableRows = () => {
       const tables = output.querySelectorAll(".cb-book-side table");
       if (tables.length !== 2) return;
+
+      // Match every paired row, including the three footer totals, by
+      // applying the measured height to the cells as well as the TR.
       ["thead", "tbody", "tfoot"].forEach(sectionName => {
         const leftRows = tables[0].querySelectorAll(`${sectionName} tr`);
         const rightRows = tables[1].querySelectorAll(`${sectionName} tr`);
         const count = Math.min(leftRows.length, rightRows.length);
+
         for (let i = 0; i < count; i++) {
-          leftRows[i].style.height = "";
-          rightRows[i].style.height = "";
+          const left = leftRows[i];
+          const right = rightRows[i];
+
+          [left, right].forEach(row => {
+            row.style.height = "auto";
+            row.querySelectorAll("th,td").forEach(cell => {
+              cell.style.height = "auto";
+              cell.style.minHeight = "0";
+            });
+          });
+
           const maxHeight = Math.max(
-            leftRows[i].getBoundingClientRect().height,
-            rightRows[i].getBoundingClientRect().height
+            left.getBoundingClientRect().height,
+            right.getBoundingClientRect().height
           );
-          leftRows[i].style.height = `${maxHeight}px`;
-          rightRows[i].style.height = `${maxHeight}px`;
+
+          [left, right].forEach(row => {
+            row.style.height = `${maxHeight}px`;
+            row.querySelectorAll("th,td").forEach(cell => {
+              cell.style.height = `${maxHeight}px`;
+              cell.style.minHeight = `${maxHeight}px`;
+              cell.style.boxSizing = "border-box";
+            });
+          });
         }
       });
     };
@@ -1770,6 +1790,7 @@ async function createCashBankBookReport() {
 
     // Align matching dates and all three total rows across both tables.
     syncPairedTableRows();
+    requestAnimationFrame(() => syncPairedTableRows());
 
     message.textContent = "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
     return true;
