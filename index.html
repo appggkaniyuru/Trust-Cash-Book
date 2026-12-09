@@ -2300,7 +2300,14 @@ async function getDonationsForReport(from,to) {
 function donationReportHeader(title,from,to) {
   const org=escapeReportText(document.getElementById("organizationName")?.value||"Trust Cash Book");
   const address=escapeReportText(document.getElementById("organizationAddress")?.value||"");
-  return `<header class="don-report-header"><h2>${org}</h2><p>${address}</p><h3>${title}</h3><p>ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p></header>`;
+  // Inline alignment is intentional: preserve centered organization heading in
+  // browser preview, html2canvas/PDF export and Excel HTML export.
+  return `<header class="don-report-header" style="display:block!important;width:100%!important;text-align:center!important;margin:0 auto 12px!important;">
+    <h2 style="display:block!important;width:100%!important;text-align:center!important;margin:0 auto 4px!important;">${org}</h2>
+    <p style="display:block!important;width:100%!important;text-align:center!important;margin:3px auto!important;">${address}</p>
+    <h3 style="display:block!important;width:100%!important;text-align:center!important;margin:8px auto 4px!important;">${title}</h3>
+    <p style="display:block!important;width:100%!important;text-align:center!important;margin:3px auto!important;">ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
+  </header>`;
 }
 function donationReportMoney(v){return "₹ "+Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
 async function createBankDonationReport() {
@@ -2656,6 +2663,46 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
 .donation-register-table tfoot th{font-size:10px!important;white-space:normal!important}
 .donation-desc-table th,.donation-desc-table td{padding:8px}
 @media print{.donation-report{padding:0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.donation-report .don-report-header,.donation-report .don-report-header h2,.donation-report .don-report-header p,.donation-report .don-report-header h3{text-align:center!important}.donation-report table.don-report-table{display:table!important;width:100%!important;border:1.5px solid #000!important;border-collapse:collapse!important;table-layout:fixed!important}.donation-report table.don-report-table th,.donation-report table.don-report-table td{border:1px solid #000!important;outline:1px solid transparent!important}.don-report-table{break-inside:auto}.don-report-table tr{break-inside:avoid}}
+
+
+/* v10: force centered organization heading and a visible full grid on reports 6, 7 and 8. */
+#reportResult .donation-report,
+#reportResult .donation-report * { box-sizing:border-box!important; }
+#reportResult .donation-report .don-report-header,
+#reportResult .donation-report .don-report-header h2,
+#reportResult .donation-report .don-report-header h3,
+#reportResult .donation-report .don-report-header p {
+  display:block!important; width:100%!important; text-align:center!important;
+  margin-left:auto!important; margin-right:auto!important; float:none!important;
+}
+#reportResult .donation-report table.don-report-table {
+  display:table!important; width:100%!important; border:1.5px solid #000!important;
+  border-collapse:collapse!important; border-spacing:0!important; table-layout:fixed!important;
+}
+#reportResult .donation-report table.don-report-table thead th,
+#reportResult .donation-report table.don-report-table tbody td,
+#reportResult .donation-report table.don-report-table tfoot th {
+  border:1px solid #000!important;
+  border-top:1px solid #000!important; border-right:1px solid #000!important;
+  border-bottom:1px solid #000!important; border-left:1px solid #000!important;
+  border-style:solid!important; border-color:#000!important;
+  background:#fff!important; color:#111!important;
+}
+#reportResult .donation-report table.don-report-table thead th {
+  background:#e9edf2!important; text-align:center!important; font-weight:700!important;
+}
+#reportResult .donation-report table.don-report-table tfoot th {
+  background:#f1f3f5!important; font-weight:800!important;
+}
+@media print {
+  #reportResult .donation-report .don-report-header,
+  #reportResult .donation-report .don-report-header h2,
+  #reportResult .donation-report .don-report-header h3,
+  #reportResult .donation-report .don-report-header p {text-align:center!important;width:100%!important;}
+  #reportResult .donation-report table.don-report-table {border:1.5px solid #000!important;border-collapse:collapse!important;}
+  #reportResult .donation-report table.don-report-table th,
+  #reportResult .donation-report table.don-report-table td {border:1px solid #000!important;border-style:solid!important;border-color:#000!important;}
+}
 
 </style></head><body>
     <h2>${escapeReportText(org)}</h2><p>${escapeReportText(address)}</p>
