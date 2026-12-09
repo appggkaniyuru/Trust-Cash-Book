@@ -592,7 +592,7 @@
         <button class="menu-card" data-open-panel="dataManagementPanel" type="button"><strong>1. Data Management</strong><span>ಸಂಸ್ಥೆಯ ವಿವರಗಳು ಮತ್ತು Financial Year Cash Book ನಿರ್ವಹಣೆ</span></button>
         <button class="menu-card" data-module="Ledger Entry" type="button"><strong>2. Ledger Entry</strong><span>Ledger ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
         <button class="menu-card" data-module="Voucher Entry" type="button"><strong>3. Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು Voucher History</span></button>
-        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>ಈ HTML ಆವೃತ್ತಿಯಲ್ಲಿ Donation API ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ</span></button>
+        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>Cash / Bank ಮೂಲಕ ದೇಣಿಗೆ ಸ್ವೀಕೃತಿ ಮತ್ತು ರಶೀದಿ</span></button>
         <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಿತ ವರದಿ: Cash / FD / Bank Balance</span></button>
       </div>
       <div id="menuMessage" class="app-message"></div>
@@ -641,6 +641,21 @@
       </section>
       <!-- END ADMIN ONLY: Cash Book Users -->
 
+      <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
+      <section id="receiptStockAdminBox" class="trust-user-box">
+        <h3>Receipt Book Stock – ರಶೀದಿ ಪುಸ್ತಕ ನಿರ್ವಹಣೆ</h3>
+        <p class="app-meta">Current Receipt No ಎಂದರೆ ಮುಂದಿನದಾಗಿ ನೀಡಬೇಕಾದ ರಶೀದಿ ಸಂಖ್ಯೆ. Donation Save ಯಶಸ್ವಿಯಾದ ನಂತರ ಮಾತ್ರ ಮುಂದಿನ ಸಂಖ್ಯೆಗೆ ಹೆಚ್ಚುತ್ತದೆ.</p>
+        <div class="trust-user-grid">
+          <div class="field"><label for="rbBookNo">Book No</label><input id="rbBookNo" maxlength="30" placeholder="001"></div>
+          <div class="field"><label for="rbFrom">From Receipt No</label><input id="rbFrom" type="number" min="1"></div>
+          <div class="field"><label for="rbTo">To Receipt No</label><input id="rbTo" type="number" min="1"></div>
+          <div class="field"><label for="rbCurrent">Current Receipt No (ಮುಂದಿನ ಸಂಖ್ಯೆ)</label><input id="rbCurrent" type="number" min="1"></div>
+          <div class="field"><label><input id="rbActive" type="checkbox" checked> Active</label></div>
+        </div>
+        <input type="hidden" id="rbBookID">
+        <div class="trust-user-actions"><button class="app-btn primary" id="rbSaveButton" type="button">Save Receipt Book</button><button class="app-btn" id="rbClearButton" type="button">New / Clear</button><button class="app-btn" id="rbRefreshButton" type="button">Refresh List</button></div>
+        <div id="rbMessage" class="app-message"></div><div id="rbList" class="trust-user-list"></div>
+      </section>
       <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
       <h2>Create New Cash Book</h2>
       <div class="field">
@@ -953,6 +968,27 @@
 </div>
 
 </section>
+
+    <section id="donationPanel" class="app-panel">
+      <div class="app-top-row"><div><h2>Donation Entry</h2><p class="app-meta">Access Table: tblDonation · Receipt Book: tblReceiptBookStock</p></div><button class="app-btn" id="donationBackButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button></div>
+      <form id="donationForm" class="trust-user-box">
+        <input type="hidden" id="donationEditId">
+        <div class="trust-user-grid">
+          <div class="field"><label for="donationDate">ದಿನಾಂಕ *</label><input id="donationDate" type="date" required></div>
+          <div class="field"><label for="donationBook">ರಶೀದಿ ಪುಸ್ತಕ ಸಂಖ್ಯೆ *</label><select id="donationBook" required><option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option></select></div>
+          <div class="field"><label for="donationReceiptNo">ರಶೀದಿ ಸಂಖ್ಯೆ</label><input id="donationReceiptNo" readonly placeholder="ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬರುತ್ತದೆ"></div>
+          <div class="field"><label for="donationDonor">ದಾನಿಯ ಹೆಸರು *</label><input id="donationDonor" required maxlength="255"></div>
+          <div class="field"><label for="donationPayMode">ಪಾವತಿ ವಿಧ *</label><select id="donationPayMode"><option value="Cash">Cash</option><option value="Bank">Bank</option></select></div>
+          <div class="field" id="donationBankWrap" hidden><label for="donationBank">Bank Ledger *</label><select id="donationBank"><option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option></select></div>
+          <div class="field"><label for="donationAmount">ಮೊತ್ತ (₹) *</label><input id="donationAmount" type="number" min="0.01" step="0.01" required></div>
+          <div class="field" id="donationUtrWrap" hidden><label for="donationUtr">UTR Number *</label><input id="donationUtr" maxlength="100"></div>
+          <div class="field" style="grid-column:1/-1"><label for="donationNarration">ವಿವರಣೆ</label><textarea id="donationNarration" rows="2"></textarea></div>
+        </div>
+        <div class="trust-user-actions"><button class="app-btn primary" id="donationSaveButton" type="submit">SAVE</button><button class="app-btn" id="donationNewButton" type="button">NEW</button><button class="app-btn" id="donationRefreshButton" type="button">Refresh List</button></div>
+        <div id="donationMessage" class="app-message"></div>
+      </form>
+      <section class="trust-user-box"><div class="app-top-row"><h3>Donation List</h3></div><div class="table-wrap"><table><thead><tr><th>ದಿನಾಂಕ</th><th>Receipt Book</th><th>Receipt No</th><th>ದಾನಿಯ ಹೆಸರು</th><th>ಪಾವತಿ ವಿಧ</th><th>ಮೊತ್ತ</th><th>Bank Ledger</th><th>UTR</th><th>ವಿವರಣೆ</th></tr></thead><tbody id="donationListBody"><tr><td colspan="9">Donation ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr></tbody></table></div></section>
+    </section>
 
     <section id="reportsPanel" class="app-panel">
       <div class="app-top-row" style="margin-bottom:14px">
@@ -1280,20 +1316,21 @@
 
     function applyRolePermissions() {
       const admin = isAdmin();
-      document.querySelectorAll('#mainMenuPanel [data-open-panel], #mainMenuPanel [data-module="Ledger Entry"], #mainMenuPanel [data-module="Voucher Entry"], #mainMenuPanel [data-module="Donation Entry"]').forEach(el => {
+      document.querySelectorAll('#mainMenuPanel [data-open-panel], #mainMenuPanel [data-module="Ledger Entry"], #mainMenuPanel [data-module="Voucher Entry"]').forEach(el => {
         el.hidden = !admin;
       });
       document.getElementById("dataManagementPanel").hidden = !admin;
       document.getElementById("ledgerPanel").hidden = !admin;
       document.getElementById("voucherPanel").hidden = !admin;
+      document.getElementById("donationPanel").hidden = false;
+      document.getElementById("receiptStockAdminBox").hidden = !admin;
       const excelButton = document.getElementById("reportExcelButton");
       if (excelButton) excelButton.hidden = !admin;
-      // Donation panel is not present in this uploaded HTML; its menu entry remains hidden for USER.
-      document.getElementById("activeRoleLabel").textContent = admin ? "Admin" : "User (Reports + PDF ಮಾತ್ರ)";
+      document.getElementById("activeRoleLabel").textContent = admin ? "Admin" : "User (Donation Entry + Reports)";
     }
 
     function showAppPanel(panelId) {
-      if (!isAdmin() && panelId !== "mainMenuPanel" && panelId !== "reportsPanel") {
+      if (!isAdmin() && panelId !== "mainMenuPanel" && panelId !== "reportsPanel" && panelId !== "donationPanel") {
         showAppPanel("reportsPanel");
         return;
       }
@@ -1422,6 +1459,7 @@
       appShell.style.display = "block";
       document.getElementById("activeGmail").textContent = gmail || sessionStorage.getItem("cashBookGmailId") || "";
       applyRolePermissions();
+      document.getElementById("donationDate").value = new Date().toISOString().slice(0,10);
       showAppPanel("mainMenuPanel");
       const result = await apiWithSession("getCashBookDashboard");
       if (!result || !result.ok) {
@@ -1440,7 +1478,7 @@
       if (result.selectedFinancialYear) {
         document.getElementById("activeYear").textContent = result.selectedFinancialYear;
       }
-      if (isAdmin()) await refreshTrustUserList();
+      if (isAdmin()) { await refreshTrustUserList(); await refreshReceiptStock().catch(e=>receiptStockMsg(e.message,false)); }
     }
     function normalizeFinancialYearInput(raw) {
       const value = String(raw || "").trim().replace(/[\s–—]/g, "-");
@@ -1523,6 +1561,11 @@ document.querySelectorAll("[data-module]").forEach(button => {
       showAppPanel("reportsPanel");
       return;
     }
+    if (button.dataset.module === "Donation Entry") {
+      showAppPanel("donationPanel");
+      loadDonationScreen();
+      return;
+    }
 
     setAppMessage(
       "menuMessage",
@@ -1532,6 +1575,39 @@ document.querySelectorAll("[data-module]").forEach(button => {
     );
   });
 });
+
+
+// Donation Entry: available to Admin and User; receipt stock maintenance is Admin-only.
+let donationBooksCache = [];
+function donationMsg(message, ok){const el=document.getElementById("donationMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
+function receiptStockMsg(message,ok){const el=document.getElementById("rbMessage");if(!el)return;el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
+function donationMoney(v){return Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+async function loadDonationScreen(){
+  donationMsg("ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",true);
+  const [books,banks,list]=await Promise.all([apiWithSession("getReceiptBookStock"),apiWithSession("getDonationBanks"),apiWithSession("getDonationList")]);
+  if(!books.ok)throw new Error(books.message||"Receipt Book ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.");
+  if(!banks.ok)throw new Error(banks.message||"Bank ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.");
+  donationBooksCache=books.items||[];
+  const bsel=document.getElementById("donationBook");bsel.innerHTML='<option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option>';
+  donationBooksCache.filter(x=>x.IsActive&&x.CurrentReceiptNo>=x.FromReceiptNo&&x.CurrentReceiptNo<=x.ToReceiptNo).forEach(x=>{const o=document.createElement("option");o.value=x.BookID;o.textContent=x.BookNo;bsel.appendChild(o);});
+  const bankSel=document.getElementById("donationBank");bankSel.innerHTML='<option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option>';(banks.items||[]).forEach(x=>{const o=document.createElement("option");o.value=x.LedgerID;o.textContent=x.LedgerName+(x.BankAccountNo?" – "+x.BankAccountNo:"");bankSel.appendChild(o);});
+  renderDonationList(list.items||[]);updateDonationReceiptNo();updateDonationPayMode();donationMsg("Receipt Book ಮತ್ತು Bank ಪಟ್ಟಿ ಸಿದ್ಧವಾಗಿದೆ.",true);
+}
+function updateDonationReceiptNo(){const b=donationBooksCache.find(x=>String(x.BookID)===document.getElementById("donationBook").value);document.getElementById("donationReceiptNo").value=b?b.CurrentReceiptNo:"";}
+function updateDonationPayMode(){const bank=document.getElementById("donationPayMode").value==="Bank";document.getElementById("donationBankWrap").hidden=!bank;document.getElementById("donationUtrWrap").hidden=!bank;document.getElementById("donationBank").required=bank;document.getElementById("donationUtr").required=bank;if(!bank){document.getElementById("donationBank").value="";document.getElementById("donationUtr").value="";}}
+function renderDonationList(items){const body=document.getElementById("donationListBody");body.replaceChildren();if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=9;td.textContent="Donation ದಾಖಲೆಗಳಿಲ್ಲ.";tr.appendChild(td);body.appendChild(tr);return;}items.forEach(x=>{const tr=document.createElement("tr");[x.Date,x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(x.Amount),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});body.appendChild(tr);});}
+function clearDonationForm(){document.getElementById("donationForm").reset();document.getElementById("donationDate").value=new Date().toISOString().slice(0,10);document.getElementById("donationEditId").value="";updateDonationPayMode();updateDonationReceiptNo();donationMsg("ಹೊಸ Donation ನಮೂದಿಸಲು ಸಿದ್ಧ.",true);}
+document.getElementById("donationBook").addEventListener("change",updateDonationReceiptNo);
+document.getElementById("donationPayMode").addEventListener("change",updateDonationPayMode);
+document.getElementById("donationForm").addEventListener("submit",async e=>{e.preventDefault();const btn=document.getElementById("donationSaveButton");btn.disabled=true;try{const data={Date:document.getElementById("donationDate").value,BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:document.getElementById("donationPayMode").value,Amount:Number(document.getElementById("donationAmount").value),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,Narration:document.getElementById("donationNarration").value};const r=await apiWithSession("saveDonation",{data});if(!r.ok)throw new Error(r.message||"Donation Save ವಿಫಲವಾಗಿದೆ.");donationMsg(r.message,true);await loadDonationScreen();clearDonationForm();donationMsg(r.message,true);}catch(err){donationMsg(err.message,false);}finally{btn.disabled=false;}});
+document.getElementById("donationNewButton").addEventListener("click",clearDonationForm);
+document.getElementById("donationRefreshButton").addEventListener("click",()=>loadDonationScreen().catch(e=>donationMsg(e.message,false)));
+document.getElementById("donationBackButton").addEventListener("click",()=>showAppPanel("mainMenuPanel"));
+function clearReceiptStockForm(){["rbBookID","rbBookNo","rbFrom","rbTo","rbCurrent"].forEach(id=>document.getElementById(id).value="");document.getElementById("rbActive").checked=true;receiptStockMsg("ಹೊಸ Receipt Book ಸೇರಿಸಲು ಸಿದ್ಧ.",true);}
+async function refreshReceiptStock(){if(!isAdmin())return;const r=await apiWithSession("getReceiptBookStock");if(!r.ok)throw new Error(r.message);const host=document.getElementById("rbList");host.replaceChildren();(r.items||[]).forEach(x=>{const row=document.createElement("div");row.className="year-item";const label=document.createElement("strong");label.textContent=`Book ${x.BookNo} | ${x.FromReceiptNo}-${x.ToReceiptNo} | Next: ${x.CurrentReceiptNo} | ${x.IsActive?"Active":"Inactive"}`;const b=document.createElement("button");b.className="app-btn";b.type="button";b.textContent="Edit";b.addEventListener("click",()=>{document.getElementById("rbBookID").value=x.BookID;document.getElementById("rbBookNo").value=x.BookNo;document.getElementById("rbFrom").value=x.FromReceiptNo;document.getElementById("rbTo").value=x.ToReceiptNo;document.getElementById("rbCurrent").value=x.CurrentReceiptNo;document.getElementById("rbActive").checked=x.IsActive;});row.append(label,b);host.appendChild(row);});if(!(r.items||[]).length)host.textContent="Receipt Book ದಾಖಲೆಗಳಿಲ್ಲ.";}
+document.getElementById("rbSaveButton").addEventListener("click",async()=>{try{const data={BookID:Number(document.getElementById("rbBookID").value||0),BookNo:document.getElementById("rbBookNo").value,FromReceiptNo:Number(document.getElementById("rbFrom").value),ToReceiptNo:Number(document.getElementById("rbTo").value),CurrentReceiptNo:Number(document.getElementById("rbCurrent").value),IsActive:document.getElementById("rbActive").checked};const r=await apiWithSession("saveReceiptBookStock",{data});if(!r.ok)throw new Error(r.message);receiptStockMsg(r.message,true);clearReceiptStockForm();await refreshReceiptStock();}catch(e){receiptStockMsg(e.message,false);}});
+document.getElementById("rbClearButton").addEventListener("click",clearReceiptStockForm);
+document.getElementById("rbRefreshButton").addEventListener("click",()=>refreshReceiptStock().catch(e=>receiptStockMsg(e.message,false)));
 
 // Return from Ledger Entry to Main Menu.
 document.getElementById("ledgerBackToMenuButton").addEventListener("click", () => {
