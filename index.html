@@ -926,6 +926,18 @@
   </div>
 
   
+<div class="tile" id="voucherBulkUploadBox" style="margin-top:14px">
+  <div class="ledger-list-heading"><h3>Voucher Bulk Upload / Download</h3><span>CSV File Import / Export</span></div>
+  <p class="app-meta">CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ Import ಮಾಡಿ. ಸಾಮಾನ್ಯ Dr / Cr Voucher ದಾಖಲೆಗಳು ಮಾತ್ರ; Contra ಮತ್ತು FD Renewal ಅನ್ನು Voucher Form ಮೂಲಕ ದಾಖಲಿಸಿ.</p>
+  <div class="ledger-actions">
+    <input type="file" id="voucherCsvFile" accept=".csv,text/csv" style="max-width:320px;font-size:12px">
+    <button type="button" class="app-btn primary" id="importVoucherButton">Import Vouchers</button>
+    <button type="button" class="app-btn" id="downloadVoucherTemplate">Download CSV Template</button>
+    <button type="button" class="app-btn" id="exportVoucherCsvButton">Download Voucher CSV</button>
+  </div>
+  <div id="voucherImportMessage" class="app-message">CSV File ಆಯ್ಕೆಮಾಡಿ Import Vouchers ಕ್ಲಿಕ್ ಮಾಡಿ.</div>
+</div>
+
 <div class="tile" style="margin-top:16px">
 
   <div class="row list-heading">
@@ -987,7 +999,21 @@
         <div class="trust-user-actions"><button class="app-btn primary" id="donationSaveButton" type="submit">SAVE</button><button class="app-btn" id="donationNewButton" type="button">NEW</button><button class="app-btn" id="donationRefreshButton" type="button">Refresh List</button></div>
         <div id="donationMessage" class="app-message"></div>
       </form>
-      <section class="trust-user-box"><div class="app-top-row"><h3>Donation List</h3></div><div class="table-wrap"><table><thead><tr><th>ದಿನಾಂಕ</th><th>Receipt Book</th><th>Receipt No</th><th>ದಾನಿಯ ಹೆಸರು</th><th>ಪಾವತಿ ವಿಧ</th><th>ಮೊತ್ತ</th><th>Bank Ledger</th><th>UTR</th><th>ವಿವರಣೆ</th></tr></thead><tbody id="donationListBody"><tr><td colspan="9">Donation ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr></tbody></table></div></section>
+      <section class="trust-user-box">
+        <div class="app-top-row"><h3>Donation List</h3><strong id="donationRecordCount">0 Records</strong></div>
+        <div class="ledger-list-box" id="donationBulkUploadBox">
+          <div class="ledger-list-heading"><h3>Donation Bulk Upload / Download</h3><span>CSV File Import / Export</span></div>
+          <p class="app-meta">CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ Import ಮಾಡಿ. Receipt Book No ಮತ್ತು Receipt No ಕಡ್ಡಾಯ. ಗರಿಷ್ಠ 1000 ದಾಖಲೆಗಳು.</p>
+          <div class="ledger-actions">
+            <input type="file" id="donationCsvFile" accept=".csv,text/csv" style="max-width:320px;font-size:12px">
+            <button type="button" class="app-btn primary" id="importDonationButton">Import Donations</button>
+            <button type="button" class="app-btn" id="downloadDonationTemplate">Download CSV Template</button>
+            <button type="button" class="app-btn" id="exportDonationCsvButton">Download Donation CSV</button>
+          </div>
+          <div id="donationImportMessage" class="app-message">CSV File ಆಯ್ಕೆಮಾಡಿ Import Donations ಕ್ಲಿಕ್ ಮಾಡಿ.</div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>ದಿನಾಂಕ</th><th>Receipt Book</th><th>Receipt No</th><th>ದಾನಿಯ ಹೆಸರು</th><th>ಪಾವತಿ ವಿಧ</th><th>ಮೊತ್ತ (₹)</th><th>Bank Ledger</th><th>UTR</th><th>ವಿವರಣೆ</th><th>Action</th></tr></thead><tbody id="donationListBody"><tr><td colspan="10">Donation ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr></tbody><tfoot id="donationListFoot"></tfoot></table></div>
+      </section>
     </section>
 
     <section id="reportsPanel" class="app-panel">
@@ -1578,28 +1604,76 @@ document.querySelectorAll("[data-module]").forEach(button => {
 
 
 // Donation Entry: available to Admin and User; receipt stock maintenance is Admin-only.
-let donationBooksCache = [];
-function donationMsg(message, ok){const el=document.getElementById("donationMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
-function receiptStockMsg(message,ok){const el=document.getElementById("rbMessage");if(!el)return;el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
+let donationBooksCache=[], donationBanksCache=[], donationItemsCache=[];
+function donationMsg(message,ok){const el=document.getElementById("donationMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
+function donationImportMsg(message,ok){const el=document.getElementById("donationImportMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
 function donationMoney(v){return Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
 async function loadDonationScreen(){
   donationMsg("ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",true);
   const [books,banks,list]=await Promise.all([apiWithSession("getReceiptBookStock"),apiWithSession("getDonationBanks"),apiWithSession("getDonationList")]);
   if(!books.ok)throw new Error(books.message||"Receipt Book ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.");
   if(!banks.ok)throw new Error(banks.message||"Bank ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.");
-  donationBooksCache=books.items||[];
-  const bsel=document.getElementById("donationBook");bsel.innerHTML='<option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option>';
-  donationBooksCache.filter(x=>x.IsActive&&x.CurrentReceiptNo>=x.FromReceiptNo&&x.CurrentReceiptNo<=x.ToReceiptNo).forEach(x=>{const o=document.createElement("option");o.value=x.BookID;o.textContent=x.BookNo;bsel.appendChild(o);});
-  const bankSel=document.getElementById("donationBank");bankSel.innerHTML='<option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option>';(banks.items||[]).forEach(x=>{const o=document.createElement("option");o.value=x.LedgerID;o.textContent=x.LedgerName+(x.BankAccountNo?" – "+x.BankAccountNo:"");bankSel.appendChild(o);});
-  renderDonationList(list.items||[]);updateDonationReceiptNo();updateDonationPayMode();donationMsg("Receipt Book ಮತ್ತು Bank ಪಟ್ಟಿ ಸಿದ್ಧವಾಗಿದೆ.",true);
+  if(!list.ok)throw new Error(list.message||"Donation ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.");
+  donationBooksCache=books.items||[];donationBanksCache=banks.items||[];donationItemsCache=list.items||[];
+  const bsel=document.getElementById("donationBook"),oldBook=bsel.value;bsel.innerHTML='<option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option>';
+  donationBooksCache.filter(x=>x.IsActive).forEach(x=>{const o=document.createElement("option");o.value=x.BookID;o.textContent=x.BookNo;bsel.appendChild(o);});
+  if([...bsel.options].some(o=>o.value===oldBook))bsel.value=oldBook;
+  const bankSel=document.getElementById("donationBank"),oldBank=bankSel.value;bankSel.innerHTML='<option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option>';
+  donationBanksCache.forEach(x=>{const o=document.createElement("option");o.value=x.LedgerID;o.textContent=x.LedgerName+(x.BankAccountNo?" – "+x.BankAccountNo:"");bankSel.appendChild(o);});
+  if([...bankSel.options].some(o=>o.value===oldBank))bankSel.value=oldBank;
+  renderDonationList(donationItemsCache);updateDonationReceiptNo();updateDonationPayMode();donationMsg("Receipt Book ಮತ್ತು Bank ಪಟ್ಟಿ ಸಿದ್ಧವಾಗಿದೆ.",true);
 }
-function updateDonationReceiptNo(){const select=document.getElementById("donationBook");const b=donationBooksCache.find(x=>String(x.BookID)===select.value);const field=document.getElementById("donationReceiptNo");field.value=b?String(b.CurrentReceiptNo):"";field.placeholder=b?"ಮುಂದಿನ ರಶೀದಿ ಸಂಖ್ಯೆ":"ಮೊದಲು Receipt Book ಆಯ್ಕೆಮಾಡಿ";}
+function updateDonationReceiptNo(){
+  const select=document.getElementById("donationBook"),b=donationBooksCache.find(x=>String(x.BookID)===select.value);
+  const field=document.getElementById("donationReceiptNo"),editId=Number(document.getElementById("donationEditId").value||0);
+  if(editId){const item=donationItemsCache.find(x=>x.ID===editId);field.value=item?String(item.ReceiptNumber):"";field.placeholder="ಈಗಿರುವ Receipt No";return;}
+  field.value=b?String(b.CurrentReceiptNo):"";field.placeholder=b?"ಮುಂದಿನ ರಶೀದಿ ಸಂಖ್ಯೆ":"ಮೊದಲು Receipt Book ಆಯ್ಕೆಮಾಡಿ";
+}
 function updateDonationPayMode(){const bank=document.getElementById("donationPayMode").value==="Bank";document.getElementById("donationBankWrap").hidden=!bank;document.getElementById("donationUtrWrap").hidden=!bank;document.getElementById("donationBank").required=bank;document.getElementById("donationUtr").required=bank;if(!bank){document.getElementById("donationBank").value="";document.getElementById("donationUtr").value="";}}
-function renderDonationList(items){const body=document.getElementById("donationListBody");body.replaceChildren();if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=9;td.textContent="Donation ದಾಖಲೆಗಳಿಲ್ಲ.";tr.appendChild(td);body.appendChild(tr);return;}items.forEach(x=>{const tr=document.createElement("tr");[x.Date,x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(x.Amount),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});body.appendChild(tr);});}
-function clearDonationForm(){document.getElementById("donationForm").reset();document.getElementById("donationDate").value=new Date().toISOString().slice(0,10);document.getElementById("donationEditId").value="";updateDonationPayMode();updateDonationReceiptNo();donationMsg("ಹೊಸ Donation ನಮೂದಿಸಲು ಸಿದ್ಧ.",true);}
+function renderDonationList(items){
+  const body=document.getElementById("donationListBody"),foot=document.getElementById("donationListFoot");body.replaceChildren();foot.replaceChildren();
+  const count=document.getElementById("donationRecordCount");count.textContent=(items.length||0)+" Records";
+  if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=10;td.textContent="Donation ದಾಖಲೆಗಳಿಲ್ಲ.";tr.appendChild(td);body.appendChild(tr);}
+  let total=0;
+  items.forEach(x=>{total+=Number(x.Amount||0);const tr=document.createElement("tr");
+    [x.Date,x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(x.Amount),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});
+    const action=document.createElement("td"),edit=document.createElement("button"),del=document.createElement("button");
+    edit.type=del.type="button";edit.className="app-btn";del.className="app-btn danger";edit.textContent="Edit";del.textContent="Delete";edit.style.marginRight="5px";
+    edit.addEventListener("click",()=>editDonation(x.ID));del.addEventListener("click",()=>deleteDonationRow(x.ID));action.append(edit,del);tr.appendChild(action);body.appendChild(tr);
+  });
+  const totalRow=document.createElement("tr");const label=document.createElement("th");label.colSpan=5;label.textContent="ಒಟ್ಟು Donation ಮೊತ್ತ";label.style.textAlign="right";
+  const amount=document.createElement("th");amount.textContent="₹ "+donationMoney(total);const rest=document.createElement("th");rest.colSpan=4;rest.textContent="";
+  totalRow.append(label,amount,rest);foot.appendChild(totalRow);
+}
+function clearDonationForm(){document.getElementById("donationForm").reset();document.getElementById("donationDate").value=new Date().toISOString().slice(0,10);document.getElementById("donationEditId").value="";document.getElementById("donationSaveButton").textContent="SAVE";document.getElementById("donationBook").disabled=false;updateDonationPayMode();updateDonationReceiptNo();donationMsg("ಹೊಸ Donation ನಮೂದಿಸಲು ಸಿದ್ಧ.",true);}
+function editDonation(id){
+  const x=donationItemsCache.find(v=>v.ID===Number(id));if(!x)return;
+  const book=donationBooksCache.find(b=>String(b.BookNo)===String(x.ReceiptBookNumber));
+  document.getElementById("donationEditId").value=x.ID;document.getElementById("donationDate").value=x.Date;
+  if(book)document.getElementById("donationBook").value=String(book.BookID);
+  document.getElementById("donationBook").disabled=true;document.getElementById("donationReceiptNo").value=x.ReceiptNumber;
+  document.getElementById("donationDonor").value=x.DonerName;document.getElementById("donationPayMode").value=x.PayMode;
+  updateDonationPayMode();document.getElementById("donationBank").value=x.BankLedgerID||"";
+  document.getElementById("donationAmount").value=x.Amount;document.getElementById("donationUtr").value=x.UTRNumber||"";
+  document.getElementById("donationNarration").value=x.Narration||"";document.getElementById("donationSaveButton").textContent="UPDATE";
+  document.getElementById("donationForm").scrollIntoView({behavior:"smooth",block:"start"});donationMsg("Donation Edit ಮಾಡಲು ವಿವರಗಳನ್ನು ಬದಲಾಯಿಸಿ UPDATE ಒತ್ತಿ.",true);
+}
+async function deleteDonationRow(id){
+  const x=donationItemsCache.find(v=>v.ID===Number(id));if(!x)return;
+  if(!confirm("Receipt Book "+x.ReceiptBookNumber+" / "+x.ReceiptNumber+" Donation ದಾಖಲೆಯನ್ನು Delete ಮಾಡಬೇಕೇ? Receipt No ಮರುಬಳಕೆಯಾಗುವುದಿಲ್ಲ."))return;
+  try{const r=await apiWithSession("deleteDonation",{id:Number(id)});if(!r.ok)throw new Error(r.message||"Delete ವಿಫಲವಾಗಿದೆ.");await loadDonationScreen();donationMsg(r.message,true);}
+  catch(e){donationMsg(e.message,false);}
+}
 document.getElementById("donationBook").addEventListener("change",updateDonationReceiptNo);
 document.getElementById("donationPayMode").addEventListener("change",updateDonationPayMode);
-document.getElementById("donationForm").addEventListener("submit",async e=>{e.preventDefault();const btn=document.getElementById("donationSaveButton");btn.disabled=true;try{const data={Date:document.getElementById("donationDate").value,BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:document.getElementById("donationPayMode").value,Amount:Number(document.getElementById("donationAmount").value),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,Narration:document.getElementById("donationNarration").value};const r=await apiWithSession("saveDonation",{data});if(!r.ok)throw new Error(r.message||"Donation Save ವಿಫಲವಾಗಿದೆ.");donationMsg(r.message,true);await loadDonationScreen();clearDonationForm();donationMsg(r.message,true);}catch(err){donationMsg(err.message,false);}finally{btn.disabled=false;}});
+document.getElementById("donationForm").addEventListener("submit",async e=>{
+  e.preventDefault();const btn=document.getElementById("donationSaveButton");btn.disabled=true;
+  try{
+    const data={ID:Number(document.getElementById("donationEditId").value||0),Date:document.getElementById("donationDate").value,BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:document.getElementById("donationPayMode").value,Amount:Number(document.getElementById("donationAmount").value),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,Narration:document.getElementById("donationNarration").value};
+    const r=await apiWithSession("saveDonation",{data});if(!r.ok)throw new Error(r.message||"Donation Save ವಿಫಲವಾಗಿದೆ.");
+    await loadDonationScreen();clearDonationForm();donationMsg(r.message,true);
+  }catch(err){donationMsg(err.message,false);}finally{btn.disabled=false;}
+});
 document.getElementById("donationNewButton").addEventListener("click",clearDonationForm);
 document.getElementById("donationRefreshButton").addEventListener("click",()=>loadDonationScreen().catch(e=>donationMsg(e.message,false)));
 document.getElementById("donationBackButton").addEventListener("click",()=>showAppPanel("mainMenuPanel"));
@@ -2684,6 +2758,53 @@ function parseLedgerCSV(csvText) {
 }
 
 
+
+function parseCsvMatrix(csvText){
+  const rows=[];let row=[],field="",quoted=false;
+  for(let i=0;i<csvText.length;i++){const ch=csvText[i];
+    if(ch==='"'){if(quoted&&csvText[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}
+    else if(ch===","&&!quoted){row.push(field.trim());field="";}
+    else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&csvText[i+1]==="\n")i++;row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);row=[];field="";}
+    else field+=ch;
+  }
+  row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);
+  if(quoted)throw new Error("CSVಯಲ್ಲಿ ಮುಚ್ಚದ quotation mark ಇದೆ.");
+  if(rows.length<2)throw new Error("CSV ಫೈಲ್‌ನಲ್ಲಿ ದಾಖಲೆಗಳಿಲ್ಲ.");
+  const headers=rows[0].map(v=>v.replace(/^\uFEFF/,"").trim().toLowerCase());
+  return rows.slice(1).map((values,i)=>{const o={};headers.forEach((k,j)=>o[k]=values[j]||"");o.__row=i+2;return o;});
+}
+function downloadCsvFile(filename,headers,items){
+  const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv="\uFEFF"+[headers.join(","),...items.map(item=>headers.map(h=>cell(item[h])).join(","))].join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.getElementById("downloadDonationTemplate").addEventListener("click",()=>downloadCsvFile("Donation_Import_Template.csv",
+  ["ReceiptBookNumber","ReceiptNumber","Date","DonerName","Amount","PayMode","BankLedgerID","UTRNumber","Narration"],[
+  {ReceiptBookNumber:"001",ReceiptNumber:"1",Date:"2025-04-01",DonerName:"ದಾನಿಯ ಹೆಸರು",Amount:"500.00",PayMode:"Cash",BankLedgerID:"",UTRNumber:"",Narration:""}]));
+document.getElementById("exportDonationCsvButton").addEventListener("click",async()=>{
+  try{const r=await apiWithSession("getDonationList");if(!r.ok)throw new Error(r.message);
+    if(!(r.items||[]).length)throw new Error("Download ಮಾಡಲು Donation ದಾಖಲೆಗಳಿಲ್ಲ.");
+    const items=r.items.map(x=>({ID:x.ID,ReceiptBookNumber:x.ReceiptBookNumber,ReceiptNumber:x.ReceiptNumber,Date:x.Date,DonerName:x.DonerName,Amount:Number(x.Amount||0).toFixed(2),PayMode:x.PayMode,BankLedgerID:x.BankLedgerID||"",BankLedger:x.BankLedger||"",UTRNumber:x.UTRNumber||"",Narration:x.Narration||""}));
+    downloadCsvFile("Donation_Export.csv",["ID","ReceiptBookNumber","ReceiptNumber","Date","DonerName","Amount","PayMode","BankLedgerID","BankLedger","UTRNumber","Narration"],items);
+    donationImportMsg(items.length+" Donation ದಾಖಲೆಗಳ CSV Download ಪ್ರಾರಂಭವಾಗಿದೆ.",true);
+  }catch(e){donationImportMsg(e.message,false);}
+});
+document.getElementById("importDonationButton").addEventListener("click",async()=>{
+  const input=document.getElementById("donationCsvFile"),btn=document.getElementById("importDonationButton");
+  if(!input.files||!input.files.length){donationImportMsg("ಮೊದಲು CSV File ಆಯ್ಕೆಮಾಡಿ.",false);return;}
+  btn.disabled=true;
+  try{
+    const rows=parseCsvMatrix(await input.files[0].text());
+    if(rows.length>1000)throw new Error("ಒಂದು ಬಾರಿ ಗರಿಷ್ಠ 1000 Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬಹುದು.");
+    const items=rows.map((r)=>({BookNo:r.receiptbooknumber,ReceiptNumber:Number(r.receiptnumber),Date:r.date,DonerName:r.donername,Amount:Number(String(r.amount).replace(/,/g,"")),PayMode:r.paymode,BankLedgerID:Number(r.bankledgerid||0),UTRNumber:r.utrnumber,Narration:r.narration}));
+    if(items.some(x=>!x.BookNo||!x.ReceiptNumber||!x.Date||!x.DonerName||!x.Amount))throw new Error("CSVಯಲ್ಲಿ Book No, Receipt No, Date, Doner Name ಮತ್ತು Amount ಕಡ್ಡಾಯ.");
+    if(!confirm(items.length+" Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬೇಕೇ? ಈಗಿರುವ ದಾಖಲೆಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ."))return;
+    const r=await apiWithSession("importDonations",{items});if(!r.ok)throw new Error(r.message||"Import ವಿಫಲವಾಗಿದೆ.");
+    input.value="";donationImportMsg(r.message,true);await loadDonationScreen();
+  }catch(e){donationImportMsg("Import ದೋಷ: "+e.message,false);}finally{btn.disabled=false;}
+});
+
 // Download a blank CSV template with the required column headings.
 document.getElementById("downloadLedgerTemplate").addEventListener("click", function() {
   const csv = [
@@ -2834,7 +2955,35 @@ document.getElementById("importLedgerButton").addEventListener("click", async fu
 
   
 // ===== VOUCHER ENTRY: Google Sheets API integration =====
+
 const voucherState = { ledgers: [], items: [], loaded: false };
+function voucherImportMsg(message,ok){const el=document.getElementById("voucherImportMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
+document.getElementById("downloadVoucherTemplate").addEventListener("click",()=>downloadCsvFile("Voucher_Import_Template.csv",
+ ["VoucherDate","LedgerID","BankLedgerID","DrCr","Amount","PayMode","Narration"],[
+ {VoucherDate:"2025-04-01",LedgerID:"5",BankLedgerID:"",DrCr:"Dr",Amount:"500.00",PayMode:"Cash",Narration:"ವಿವರಣೆ"}]));
+document.getElementById("exportVoucherCsvButton").addEventListener("click",async()=>{
+ try{const r=await apiWithSession("getVouchers",{limit:5000});if(!r.ok)throw new Error(r.message);
+  if(!(r.items||[]).length)throw new Error("Download ಮಾಡಲು Voucher ದಾಖಲೆಗಳಿಲ್ಲ.");
+  const items=r.items.map(x=>({VoucherID:x.VoucherID,VoucherDate:x.VoucherDate, VoucherNo:x.VoucherNo,LedgerID:x.LedgerID,BankLedgerID:x.BankLedgerID||"",DrCr:x.DrCr,Amount:Number(x.Amount||0).toFixed(2),PayMode:x.PayMode,Narration:x.Narration||""}));
+  downloadCsvFile("Voucher_Export.csv",["VoucherID","VoucherDate","VoucherNo","LedgerID","BankLedgerID","DrCr","Amount","PayMode","Narration"],items);
+  voucherImportMsg(items.length+" Voucher ದಾಖಲೆಗಳ CSV Download ಪ್ರಾರಂಭವಾಗಿದೆ.",true);
+ }catch(e){voucherImportMsg(e.message,false);}
+});
+document.getElementById("importVoucherButton").addEventListener("click",async()=>{
+ const input=document.getElementById("voucherCsvFile"),btn=document.getElementById("importVoucherButton");
+ if(!input.files||!input.files.length){voucherImportMsg("ಮೊದಲು CSV File ಆಯ್ಕೆಮಾಡಿ.",false);return;}
+ btn.disabled=true;
+ try{
+  const rows=parseCsvMatrix(await input.files[0].text());
+  if(rows.length>1000)throw new Error("ಒಂದು ಬಾರಿ ಗರಿಷ್ಠ 1000 Voucher ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬಹುದು.");
+  const items=rows.map(r=>({VoucherDate:r.voucherdate,LedgerID:Number(r.ledgerid),BankLedgerID:Number(r.bankledgerid||0),DrCr:r.drcr,Amount:Number(String(r.amount).replace(/,/g,"")),PayMode:r.paymode,Narration:r.narration}));
+  if(items.some(x=>!x.VoucherDate||!x.LedgerID||!x.Amount))throw new Error("CSVಯಲ್ಲಿ VoucherDate, LedgerID ಮತ್ತು Amount ಕಡ್ಡಾಯ.");
+  if(!confirm(items.length+" Voucher ದಾಖಲೆಗಳನ್ನು ಪ್ರಸ್ತುತ Financial Yearಗೆ Import ಮಾಡಬೇಕೇ?"))return;
+  const r=await apiWithSession("importVouchers",{items});if(!r.ok)throw new Error(r.message||"Voucher Import ವಿಫಲವಾಗಿದೆ.");
+  input.value="";voucherImportMsg(r.message,true);await Promise.all([loadVoucherHistory(),loadVoucherBalances()]);
+ }catch(e){voucherImportMsg("Import ದೋಷ: "+e.message,false);}finally{btn.disabled=false;}
+});
+
 
 function moneyText(value) {
   return "₹ " + Number(value || 0).toLocaleString("en-IN", {
@@ -2940,6 +3089,7 @@ async function loadVoucherBalances() {
 }
 async function refreshVoucherScreen() {
   try {
+    document.getElementById("voucherBulkUploadBox").style.display = isAdmin() ? "block" : "none";
     await loadVoucherSetup();
     await Promise.all([loadVoucherHistory(), loadVoucherBalances()]);
     voucherState.loaded = true;
