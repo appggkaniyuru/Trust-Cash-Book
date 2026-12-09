@@ -2548,11 +2548,15 @@ async function createMonthlyReceiptPaymentReport() {
           ${renderBalanceTable(data.closingAccounts,"ಅಂತಿಮ ಶಿಲ್ಕು",data.closingTotal)}
         </div>
       </section>
-      <div class="monthly-equation-box">
-        ಆರಂಭಿಕ ಶಿಲ್ಕು ${money(data.openingTotal)} + ಜಮಾ ${money(data.receiptTotal)}
-        &nbsp; = &nbsp; ಖರ್ಚು ${money(data.paymentTotal)} + ಅಂತಿಮ ಶಿಲ್ಕು ${money(data.closingTotal)}
-        <span class="monthly-equation-status">${Math.abs(Number(data.balanceDifference||0))<0.01?"ಲೆಕ್ಕ ಸರಿಹೊಂದಿದೆ":"ಲೆಕ್ಕದ ವ್ಯತ್ಯಾಸ: "+money(data.balanceDifference)}</span>
-      </div>
+      <table class="monthly-equation-table" aria-label="ಒಟ್ಟು ಜಮಾ ಮತ್ತು ಖರ್ಚಿನ ಲೆಕ್ಕ ಪರಿಶೀಲನೆ">
+        <colgroup><col style="width:36%"><col style="width:14%"><col style="width:36%"><col style="width:14%"></colgroup>
+        <tbody><tr>
+          <th>ಒಟ್ಟು ಜಮಾ + ಆರಂಭಿಕ ಶಿಲ್ಕು =</th>
+          <td class="dr-money">${money(Number(data.openingTotal||0)+Number(data.receiptTotal||0))}</td>
+          <th>ಒಟ್ಟು ಖರ್ಚು + ಅಂತಿಮ ಶಿಲ್ಕು =</th>
+          <td class="dr-money">${money(Number(data.paymentTotal||0)+Number(data.closingTotal||0))}</td>
+        </tr></tbody>
+      </table>
     </div>`;
     applyDonationReportGrid(output);
     message.textContent=`ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ಜಮಾ ಖಾತೆಗಳು: ${(data.receipts||[]).length}, ಖರ್ಚು ಖಾತೆಗಳು: ${(data.payments||[]).length}, ನಗದು/ಬ್ಯಾಂಕ್ ಖಾತೆಗಳು: ${(data.openingAccounts||[]).length}.`;
@@ -2683,7 +2687,50 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
   #reportResult .donation-report table.don-report-table td {outline:1px solid #000!important;outline-offset:-1px!important;box-shadow:inset 0 0 0 1px #000!important;}
 }
 
-</style></head><body>${report.innerHTML}</body></html>`;
+</style></head><body>${report.innerHTML}
+<style id="reports-1-to-9-monochrome-final">
+/* Reports 1-9: remove blue accents and keep report printouts monochrome. */
+#reportResult, #reportResult * { color:#111 !important; }
+#reportResult table th, #reportResult table td {
+  color:#111 !important;
+  background-color:#fff !important;
+  background-image:none !important;
+}
+#reportResult table { border-color:#000 !important; }
+#reportResult .dr-money,
+#reportResult .rp-money,
+#reportResult .lar-money,
+#reportResult .mfd-amount,
+#reportResult .amount,
+#reportResult .money,
+#reportResult td[class*="money"] {
+  text-align:right !important;
+  white-space:nowrap !important;
+  padding-right:6px !important;
+}
+#reportResult .monthly-equation-table {
+  width:100% !important;
+  table-layout:fixed !important;
+  border-collapse:collapse !important;
+  margin-top:8px !important;
+}
+#reportResult .monthly-equation-table th {
+  text-align:left !important;
+  white-space:normal !important;
+}
+#reportResult .monthly-equation-table td {
+  text-align:right !important;
+  white-space:nowrap !important;
+}
+@media print {
+  #reportResult, #reportResult * { color:#111 !important; }
+  #reportResult table th, #reportResult table td {
+    background-color:#fff !important;
+    background-image:none !important;
+  }
+}
+</style>
+</body></html>`;
     const blob = new Blob(["\\ufeff", excelHtml], {type:"application/vnd.ms-excel;charset=utf-8"});
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a"); link.href=url;
@@ -3881,6 +3928,15 @@ document.addEventListener("keydown", function(event) {
 #reportResult .monthly-balance-table th,#reportResult .monthly-balance-table td { padding:3px 4px!important;font-size:9px!important;line-height:1.15!important;border:1px solid #000!important; }
 #reportResult .monthly-equation-box { border:1px solid #000!important;padding:7px 8px!important;text-align:center!important;font-size:10px!important;font-weight:700!important;margin-top:8px!important; }
 #reportResult .monthly-equation-status { display:block;font-size:9px!important;font-weight:700!important;margin-top:3px!important; }
+#reportResult .monthly-equation-table { width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; margin-top:8px!important; font-size:10px!important; }
+#reportResult .monthly-equation-table th,
+#reportResult .monthly-equation-table td { border:1px solid #000!important; padding:7px 6px!important; background:#fff!important; color:#111!important; font-weight:700!important; }
+#reportResult .monthly-equation-table th { text-align:center!important; }
+#reportResult .monthly-equation-table td { text-align:right!important; white-space:nowrap!important; }
+/* Reports 1-9: monochrome print and preview; remove blue text/accent colors. */
+#reportResult, #reportResult * { color:#111!important; }
+#reportResult table th { background-color:#e9edf2!important; }
+#reportResult table td { background-color:#fff!important; }
 @media(max-width:700px){#reportResult .monthly-activity-grid,#reportResult .monthly-balance-grid{grid-template-columns:1fr;}}
 @media print {#reportResult .monthly-activity-grid,#reportResult .monthly-balance-grid{grid-template-columns:1fr 1fr;gap:6px;} }
 
