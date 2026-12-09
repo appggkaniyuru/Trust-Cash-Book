@@ -384,6 +384,29 @@
   .cash-bank-book-report .cb-signatures{margin-top:28px}
 }
 
+
+/* Reports 4 & 5: account-wise activity statements */
+.ledger-activity-report{background:#fff;color:#111;padding:10px;font-family:Arial,"Nirmala UI",sans-serif}
+.ledger-activity-report .lar-heading{text-align:center;margin:0 0 12px}
+.ledger-activity-report .lar-heading h2{font-size:16px;margin:0 0 3px}
+.ledger-activity-report .lar-heading p{font-size:10px;margin:2px 0}
+.ledger-activity-report .lar-heading h3{font-size:14px;margin:8px 0 3px}
+.ledger-activity-report .lar-account{margin:0 0 14px;break-inside:avoid;page-break-inside:avoid}
+.ledger-activity-report .lar-account h4{text-align:center;font-size:11px;margin:8px 0 5px;color:#244a64}
+.ledger-activity-report table{width:100%;border-collapse:collapse;table-layout:fixed}
+.ledger-activity-report th,.ledger-activity-report td{border:1px solid #222;padding:5px 4px;font-size:9px;line-height:1.3;vertical-align:middle;overflow-wrap:anywhere;background:#fff!important}
+.ledger-activity-report th{text-align:center;font-weight:700}
+.ledger-activity-report td.lar-date{text-align:center;white-space:nowrap}
+.ledger-activity-report td.lar-money{text-align:right;white-space:nowrap}
+.ledger-activity-report tfoot th,.ledger-activity-report tfoot td{font-weight:800}
+.ledger-activity-report .lar-empty{text-align:center;padding:14px}
+@media print{
+ @page{size:A4 portrait;margin:9mm}
+ .ledger-activity-report{padding:0!important}
+ .ledger-activity-report .lar-account{break-inside:avoid;page-break-inside:avoid}
+ .ledger-activity-report th,.ledger-activity-report td{font-size:8pt!important;padding:4px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 /* Cash FD Bank balance paired report */
 .cfb-report-heading{text-align:center;margin-bottom:12px}
 .cfb-report-heading h2{font-size:19px;margin:0 0 4px}
@@ -1947,13 +1970,87 @@ async function createReceiptPaymentReport() {
 }
 
 
+
+async function createLedgerActivityReport(reportKind) {
+  const from = document.getElementById("reportFromDate").value;
+  const to = document.getElementById("reportToDate").value;
+  const message = document.getElementById("reportsMessage");
+  const output = document.getElementById("reportResult");
+  if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
+  if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
+  const fyBounds = getSelectedFinancialYearBounds();
+  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
+    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
+      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
+      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
+    return false;
+  }
+
+  message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳ ಖಾತೆ ವ್ಯವಹಾರಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+  output.innerHTML = "";
+  try {
+    const data = await apiWithSession("getLedgerActivityReports", { fromDate: from, toDate: to });
+    if (!data || !data.ok) throw new Error(data?.message || "ಖಾತೆಗಳ ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    const accounts = reportKind === "bank" ? (data.bankAccounts || []) : (data.generalAccounts || []);
+    const title = reportKind === "bank" ? "ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ" : "ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ";
+    const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
+    const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
+    const fmt = value => reportMoney(Number(value || 0));
+
+    const accountHtml = accounts.map(account => {
+      const rows = (account.transactions || []).map(tx => `
+        <tr>
+          <td class="lar-date">${formatReportDateDDMMYYYY(tx.VoucherDate)}</td>
+          <td>${escapeReportText(tx.Narration || tx.LedgerName || "")}
+            ${tx.VoucherNo ? `<div style="font-size:8px;color:#555">${escapeReportText(tx.VoucherNo)}</div>` : ""}
+          </td>
+          <td class="lar-money">${tx.DrCr === "DR" ? fmt(tx.Amount) : ""}</td>
+          <td class="lar-money">${tx.DrCr === "CR" ? fmt(tx.Amount) : ""}</td>
+        </tr>`).join("");
+      return `
+        <section class="lar-account">
+          <h4>${escapeReportText(account.LedgerName)}</h4>
+          <table>
+            <colgroup><col style="width:16%"><col style="width:46%"><col style="width:19%"><col style="width:19%"></colgroup>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>ವಿವರ</th><th>ಜಮಾ ಮೊತ್ತ</th><th>ಖರ್ಚು ಮೊತ್ತ</th></tr></thead>
+            <tbody>${rows}</tbody>
+            <tfoot><tr>
+              <th colspan="2">ಒಟ್ಟು ${escapeReportText(account.LedgerName)}</th>
+              <td class="lar-money">${fmt(account.receiptTotal)}</td>
+              <td class="lar-money">${fmt(account.paymentTotal)}</td>
+            </tr></tfoot>
+          </table>
+        </section>`;
+    }).join("");
+
+    output.innerHTML = `
+      <div class="report-result ledger-activity-report">
+        <header class="lar-heading">
+          <h2>${org}</h2><p>${address}</p>
+          <h3>${title}</h3>
+          <p>ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
+        </header>
+        ${accountHtml || `<div class="lar-empty">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ವ್ಯವಹಾರ ಇರುವ ಖಾತೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</div>`}
+      </div>`;
+    message.textContent = accounts.length
+      ? `${title} ಸಿದ್ಧವಾಗಿದೆ. ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ವ್ಯವಹಾರ ಇರುವ ${accounts.length} ಖಾತೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.`
+      : `${title}: ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಯಾವುದೇ ಖಾತೆ ವ್ಯವಹಾರಗಳಿಲ್ಲ.`;
+    return true;
+  } catch (error) {
+    message.textContent = title + " ದೋಷ: " + (error.message || error);
+    return false;
+  }
+}
+
 async function createSelectedCashBookReport() {
   const selected = document.querySelector('input[name="reportType"]:checked');
   if (selected?.value === "cash-bank-book") return createCashBankBookReport();
   if (selected?.value === "cash-fd-bank") return createCashFdBankBalanceReport();
   if (selected?.value === "receipt-payment") return createReceiptPaymentReport();
+  if (selected?.value === "general-ledgers") return createLedgerActivityReport("general");
+  if (selected?.value === "bank-ledgers") return createLedgerActivityReport("bank");
   document.getElementById("reportsMessage").textContent =
-    "ಈಗ 1. Cash / FD / Bank Balance, 2. ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕ ಮತ್ತು 3. ಜಮಾ-ಖರ್ಚು ವರದಿಗಳಿಗೆ ಮಾತ್ರ PDF ಸೌಲಭ್ಯ ಸಕ್ರಿಯವಾಗಿದೆ.";
+    "ಆಯ್ಕೆ ಮಾಡಿದ ವರದಿ ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.";
   return false;
 }
 
@@ -1971,7 +2068,9 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
     ? document.querySelector("#reportResult .cash-bank-book-report")
     : selectedReportType === "receipt-payment"
       ? document.querySelector("#reportResult .receipt-payment-report")
-      : document.querySelector("#reportResult .cfb-print-report");
+      : (selectedReportType === "general-ledgers" || selectedReportType === "bank-ledgers")
+        ? document.querySelector("#reportResult .ledger-activity-report")
+        : document.querySelector("#reportResult .cfb-print-report");
   const button = document.getElementById("reportPdfButton");
   const message = document.getElementById("reportsMessage");
   if (!report) return;
@@ -1991,7 +2090,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   try {
     const options = {
       margin: [5, 5, 5, 5],
-      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
+      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : selectedReportType === "general-ledgers" ? "General_Ledger_Report" : selectedReportType === "bank-ledgers" ? "Bank_Ledger_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: {
         scale: 2,
@@ -2000,7 +2099,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
         scrollX: 0,
         scrollY: 0
       },
-      jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
+      jsPDF: { unit: "mm", format: "a4", orientation: (selectedReportType === "general-ledgers" || selectedReportType === "bank-ledgers") ? "portrait" : "landscape" },
       pagebreak: { mode: ["avoid-all", "css", "legacy"] }
     };
 
@@ -2017,6 +2116,30 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
 
 document.getElementById("reportExcelButton").addEventListener("click", async () => {
   const selectedType = document.querySelector('input[name="reportType"]:checked')?.value || "";
+  if (selectedType === "general-ledgers" || selectedType === "bank-ledgers") {
+    const kind = selectedType === "bank-ledgers" ? "bank" : "general";
+    if (!(await createLedgerActivityReport(kind))) return;
+    const report = document.querySelector("#reportResult .ledger-activity-report");
+    if (!report) return;
+    const from = formatReportDateDDMMYYYY(document.getElementById("reportFromDate").value);
+    const to = formatReportDateDDMMYYYY(document.getElementById("reportToDate").value);
+    const filename = kind === "bank" ? "Bank_Ledger_Report" : "General_Ledger_Report";
+    const excelHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+      body{font-family:Arial,"Nirmala UI",sans-serif;color:#111}
+      table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0}
+      th,td{border:1px solid #222;padding:5px;font-size:10px;background:#fff!important}
+      .lar-date{text-align:center}.lar-money{text-align:right;white-space:nowrap}
+      h2,h3,p{text-align:center}.lar-account{margin-bottom:14px}
+    </style></head><body>${report.innerHTML}</body></html>`;
+    const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a"); link.href = url;
+    link.download = `${filename}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.xls`;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    document.getElementById("reportsMessage").textContent = `${filename} Excel ಫೈಲ್ Download ಆಗಿದೆ.`;
+    return;
+  }
   if (selectedType === "receipt-payment") {
     if (!(await createReceiptPaymentReport())) return;
     const report = document.querySelector("#reportResult .receipt-payment-report");
