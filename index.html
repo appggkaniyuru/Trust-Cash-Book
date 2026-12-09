@@ -1108,6 +1108,10 @@
             <input type="radio" name="reportType" value="donation">
             <span>8. ಧನಸಹಾಯದ ವರದಿ</span>
           </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="monthly-receipt-payment">
+            <span>9. ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</span>
+          </label>
         </div>
       </fieldset>
 
@@ -2334,6 +2338,30 @@ function applyDonationReportGrid(root){
     });
   });
 }
+function applyDonationRegisterCompactTypography(root) {
+  const table = root?.querySelector(".donation-register-table");
+  if (!table) return;
+  table.style.setProperty("font-size","9px","important");
+  table.style.setProperty("line-height","1.12","important");
+  table.querySelectorAll("th,td").forEach(cell => {
+    cell.style.setProperty("font-size","9px","important");
+    cell.style.setProperty("line-height","1.12","important");
+    cell.style.setProperty("padding","3px 3px","important");
+    cell.style.setProperty("overflow-wrap","anywhere","important");
+    cell.style.setProperty("word-break","break-word","important");
+  });
+  // Bank account, UTR and narration are compact to keep each column aligned.
+  table.querySelectorAll("tr").forEach(row => {
+    [7,8,9].forEach(index => {
+      const cell=row.children[index];
+      if(cell){
+        cell.style.setProperty("font-size","7.5px","important");
+        cell.style.setProperty("line-height","1.08","important");
+        cell.style.setProperty("padding","2px 2px","important");
+      }
+    });
+  });
+}
 async function createBankDonationReport() {
   const message=document.getElementById("reportsMessage"),output=document.getElementById("reportResult");
   try {
@@ -2441,9 +2469,65 @@ async function createDonationRegisterReport() {
         </tfoot>
       </table></div>`;
     applyDonationReportGrid(output);
+    applyDonationRegisterCompactTypography(output);
     message.textContent=`ಧನಸಹಾಯದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ${rows.length} ದಾಖಲೆಗಳು.`;
     return true;
   } catch(e){message.textContent="ಧನಸಹಾಯದ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
+}
+
+
+async function createMonthlyReceiptPaymentReport() {
+  const message=document.getElementById("reportsMessage");
+  const output=document.getElementById("reportResult");
+  const from=document.getElementById("reportFromDate").value;
+  const to=document.getElementById("reportToDate").value;
+  if(!from||!to){message.textContent="ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ.";return false;}
+  if(from>to){message.textContent="ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು.";return false;}
+  const fyBounds=getSelectedFinancialYearBounds();
+  if(fyBounds&&(from<fyBounds.start||to>fyBounds.end)){
+    message.textContent="ಆಯ್ಕೆ ಮಾಡಿದ Financial Year ಅವಧಿಯೊಳಗಿನ ದಿನಾಂಕಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.";return false;
+  }
+  output.innerHTML="";
+  message.textContent="ತಿಂಗಳವಾರು ಜಮಾ-ಖರ್ಚಿನ ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+  try{
+    const months=[];
+    const start=new Date(Number(from.slice(0,4)),Number(from.slice(5,7))-1,1);
+    const end=new Date(Number(to.slice(0,4)),Number(to.slice(5,7))-1,1);
+    for(let d=new Date(start);d<=end;d.setMonth(d.getMonth()+1)){
+      const y=d.getFullYear(),m=d.getMonth();
+      const monthStart=`${y}-${String(m+1).padStart(2,"0")}-01`;
+      const monthEndDate=new Date(y,m+1,0);
+      const monthEnd=`${y}-${String(m+1).padStart(2,"0")}-${String(monthEndDate.getDate()).padStart(2,"0")}`;
+      const periodFrom=monthStart<from?from:monthStart;
+      const periodTo=monthEnd>to?to:monthEnd;
+      const data=await apiWithSession("getCashBankBookReport",{fromDate:periodFrom,toDate:periodTo});
+      if(!data||!data.ok)throw new Error(data?.message||"ಮಾಸಿಕ ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+      const sumRows=arr=>(arr||[]).reduce((t,x)=>t+Number(x.CashAmount||0)+Number(x.BankAmount||0),0);
+      months.push({label:new Intl.DateTimeFormat("kn-IN",{month:"long",year:"numeric"}).format(d),receipts:sumRows(data.receipts),payments:sumRows(data.payments)});
+    }
+    const totalReceipts=months.reduce((t,x)=>t+x.receipts,0);
+    const totalPayments=months.reduce((t,x)=>t+x.payments,0);
+    const money=v=>reportMoney(Number(v||0));
+    const rows=months.map((x,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${escapeReportText(x.label)}</td><td class="num">${money(x.receipts)}</td><td class="num">${money(x.payments)}</td><td class="num">${money(x.receipts-x.payments)}</td></tr>`).join("");
+    const org=escapeReportText(document.getElementById("organizationName")?.value||"Trust Cash Book");
+    const address=escapeReportText(document.getElementById("organizationAddress")?.value||"");
+    output.innerHTML=`<div class="donation-report monthly-receipt-payment-report">
+      <header class="don-report-header" style="display:block;width:100%;text-align:center;margin:0 auto 12px">
+        <h2 style="text-align:center;margin:0 auto 4px">${org}</h2>
+        <p style="text-align:center;margin:3px auto">${address}</p>
+        <h3 style="text-align:center;margin:8px auto 4px">ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</h3>
+        <p style="text-align:center;margin:3px auto">ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
+      </header>
+      <table class="don-report-table monthly-rp-table" style="width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid #000">
+        <colgroup><col style="width:10%"><col style="width:34%"><col style="width:19%"><col style="width:19%"><col style="width:18%"></colgroup>
+        <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ತಿಂಗಳು</th><th>ಒಟ್ಟು ಜಮಾ (₹)</th><th>ಒಟ್ಟು ಖರ್ಚು (₹)</th><th>ಉಳಿಕೆ (₹)</th></tr></thead>
+        <tbody>${rows||'<tr><td colspan="5">ಆಯ್ಕೆ ಮಾಡಿದ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.</td></tr>'}</tbody>
+        <tfoot><tr><th colspan="2">ಒಟ್ಟು</th><th class="num">${money(totalReceipts)}</th><th class="num">${money(totalPayments)}</th><th class="num">${money(totalReceipts-totalPayments)}</th></tr></tfoot>
+      </table></div>`;
+    applyDonationReportGrid(output);
+    message.textContent=`ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ${months.length} ತಿಂಗಳುಗಳು.`;
+    return true;
+  }catch(e){message.textContent="ಮಾಸಿಕ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
 }
 
 async function createSelectedCashBookReport() {
@@ -2456,6 +2540,7 @@ async function createSelectedCashBookReport() {
   if (selected?.value === "bank-donation") return createBankDonationReport();
   if (selected?.value === "donation-desc") return createDonationDescendingReport();
   if (selected?.value === "donation") return createDonationRegisterReport();
+  if (selected?.value === "monthly-receipt-payment") return createMonthlyReceiptPaymentReport();
   document.getElementById("reportsMessage").textContent =
     "ಆಯ್ಕೆ ಮಾಡಿದ ವರದಿ ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.";
   return false;
@@ -2477,7 +2562,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
       ? document.querySelector("#reportResult .receipt-payment-report")
       : (selectedReportType === "general-ledgers" || selectedReportType === "bank-ledgers")
         ? document.querySelector("#reportResult .ledger-activity-report")
-        : (selectedReportType === "bank-donation" || selectedReportType === "donation-desc" || selectedReportType === "donation")
+        : (selectedReportType === "bank-donation" || selectedReportType === "donation-desc" || selectedReportType === "donation" || selectedReportType === "monthly-receipt-payment")
           ? document.querySelector("#reportResult .donation-report")
           : document.querySelector("#reportResult .cfb-print-report");
   const button = document.getElementById("reportPdfButton");
@@ -2525,14 +2610,14 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
 
 document.getElementById("reportExcelButton").addEventListener("click", async () => {
   const selectedType = document.querySelector('input[name="reportType"]:checked')?.value || "";
-  if (selectedType === "bank-donation" || selectedType === "donation-desc" || selectedType === "donation") {
-    const createReport = selectedType === "bank-donation" ? createBankDonationReport : selectedType === "donation-desc" ? createDonationDescendingReport : createDonationRegisterReport;
+  if (selectedType === "bank-donation" || selectedType === "donation-desc" || selectedType === "donation" || selectedType === "monthly-receipt-payment") {
+    const createReport = selectedType === "bank-donation" ? createBankDonationReport : selectedType === "donation-desc" ? createDonationDescendingReport : selectedType === "donation" ? createDonationRegisterReport : createMonthlyReceiptPaymentReport;
     if (!(await createReport())) return;
     const report = document.querySelector("#reportResult .donation-report");
     if (!report) return;
     const from = formatReportDateDDMMYYYY(document.getElementById("reportFromDate").value);
     const to = formatReportDateDDMMYYYY(document.getElementById("reportToDate").value);
-    const filename = selectedType === "bank-donation" ? "Bank_Donation_Report" : selectedType === "donation-desc" ? "Donation_Descending_Report" : "Donation_Register_Report";
+    const filename = selectedType === "bank-donation" ? "Bank_Donation_Report" : selectedType === "donation-desc" ? "Donation_Descending_Report" : selectedType === "donation" ? "Donation_Register_Report" : "Monthly_Receipt_Payment_Report";
     const excelHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
       body{font-family:Arial,"Nirmala UI",sans-serif;color:#111}
       table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0}
@@ -2760,6 +2845,17 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
   #reportResult .donation-report table.don-report-table td {border:1px solid #000!important;border-style:solid!important;border-color:#000!important;}
 }
 
+
+
+/* v13: compact long text fields in Donation Register report. */
+#reportResult .donation-register-table th,
+#reportResult .donation-register-table td { font-size:9px!important; line-height:1.12!important; padding:3px 3px!important; overflow-wrap:anywhere!important; word-break:break-word!important; }
+#reportResult .donation-register-table th:nth-child(8),
+#reportResult .donation-register-table td:nth-child(8),
+#reportResult .donation-register-table th:nth-child(9),
+#reportResult .donation-register-table td:nth-child(9),
+#reportResult .donation-register-table th:nth-child(10),
+#reportResult .donation-register-table td:nth-child(10) { font-size:7.5px!important; line-height:1.08!important; padding:2px!important; }
 </style></head><body>
     <h2>${escapeReportText(org)}</h2><p>${escapeReportText(address)}</p>
     <h3>Cash / FD / Bank Balance ವರದಿ</h3>
@@ -3687,6 +3783,32 @@ showAppPanel = function(panelId) {
 };
 updateVoucherMode();
 
+// Keyboard navigation: Enter moves to the next editable field across data-entry forms.
+// Tab retains its normal browser behaviour. Textareas keep Enter for new lines;
+// Ctrl+Enter moves from a textarea to the next field.
+document.addEventListener("keydown", function(event) {
+  if (event.key !== "Enter" || event.altKey || event.metaKey || event.shiftKey) return;
+  const current = event.target;
+  if (!(current instanceof HTMLElement)) return;
+  if (!current.matches("input, select, textarea")) return;
+  if (current.matches("textarea") && !event.ctrlKey) return;
+  if (current.matches('input[type="submit"],input[type="button"],input[type="checkbox"],input[type="radio"],input[type="file"],input[readonly],input[disabled]')) return;
+  if (current.closest("#reportsPanel")) return;
+  const scope = current.form || current.closest("section, .app-panel, .panel") || document;
+  const fields = Array.from(scope.querySelectorAll("input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea"))
+    .filter(el => !el.disabled && !el.readOnly && el.tabIndex !== -1 && el.getClientRects().length > 0);
+  const index = fields.indexOf(current);
+  if (index < 0) return;
+  event.preventDefault();
+  const next = fields[index + 1];
+  if (next) {
+    next.focus();
+    if (next instanceof HTMLInputElement && ["text","number","search","tel","url"].includes(next.type)) next.select?.();
+    return;
+  }
+  const submit = scope.querySelector('button[type="submit"],input[type="submit"]');
+  if (submit && !submit.disabled) submit.click();
+});
 </script>
 </body>
 </html>
