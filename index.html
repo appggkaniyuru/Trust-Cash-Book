@@ -1012,7 +1012,18 @@
           </div>
           <div id="donationImportMessage" class="app-message">CSV File ಆಯ್ಕೆಮಾಡಿ Import Donations ಕ್ಲಿಕ್ ಮಾಡಿ.</div>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>ದಿನಾಂಕ</th><th>Receipt Book</th><th>Receipt No</th><th>ದಾನಿಯ ಹೆಸರು</th><th>ಪಾವತಿ ವಿಧ</th><th>ಮೊತ್ತ (₹)</th><th>Bank Ledger</th><th>UTR</th><th>ವಿವರಣೆ</th><th>Action</th></tr></thead><tbody id="donationListBody"><tr><td colspan="10">Donation ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr></tbody><tfoot id="donationListFoot"></tfoot></table></div>
+        <div class="table-wrap donation-table-wrap">
+          <table class="donation-list-table">
+            <colgroup>
+              <col style="width:9%"><col style="width:7%"><col style="width:7%">
+              <col style="width:15%"><col style="width:8%"><col style="width:9%">
+              <col style="width:15%"><col style="width:11%"><col style="width:10%"><col style="width:9%">
+            </colgroup>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>Receipt Book</th><th>Receipt No</th><th>ದಾನಿಯ ಹೆಸರು</th><th>ಪಾವತಿ ವಿಧ</th><th>ಮೊತ್ತ (₹)</th><th>Bank Ledger</th><th>UTR</th><th>ವಿವರಣೆ</th><th>Action</th></tr></thead>
+            <tbody id="donationListBody"><tr><td colspan="10" class="donation-empty">Donation ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr></tbody>
+            <tfoot id="donationListFoot"></tfoot>
+          </table>
+        </div>
       </section>
     </section>
 
@@ -2363,7 +2374,53 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
       th{background:#eee}
       .num{text-align:right}
       .cfb-two-columns{width:100%}
-    </style></head><body>
+    
+/* Donation List: compact, aligned columns and inline actions */
+#donationPanel .donation-table-wrap{
+  width:100%; overflow-x:auto; margin-top:10px;
+}
+#donationPanel .donation-list-table{
+  width:100%; min-width:940px; table-layout:fixed;
+  border-collapse:collapse; font-size:11px; background:#fff;
+}
+#donationPanel .donation-list-table th,
+#donationPanel .donation-list-table td{
+  border:1px solid #cbd5e1; padding:6px 5px;
+  vertical-align:middle; line-height:1.3;
+  overflow-wrap:anywhere;
+}
+#donationPanel .donation-list-table th{
+  background:#eef3f8; color:#173d5b; text-align:center;
+  white-space:normal; font-weight:700;
+}
+#donationPanel .donation-list-table td:nth-child(1),
+#donationPanel .donation-list-table td:nth-child(2),
+#donationPanel .donation-list-table td:nth-child(3),
+#donationPanel .donation-list-table td:nth-child(5),
+#donationPanel .donation-list-table td:nth-child(6),
+#donationPanel .donation-list-table td:nth-child(8),
+#donationPanel .donation-list-table td:nth-child(10){
+  text-align:center;
+}
+#donationPanel .donation-list-table td:nth-child(6){white-space:nowrap}
+#donationPanel .donation-list-table td:nth-child(10){white-space:nowrap}
+#donationPanel .donation-list-table td:nth-child(10) .app-btn{
+  display:inline-flex!important; width:auto!important; min-width:0!important;
+  margin:2px 2px!important; padding:5px 8px!important;
+  font-size:10px!important; line-height:1.15!important;
+  vertical-align:middle;
+}
+#donationPanel .donation-list-table tfoot th{
+  background:#f4f7fb; font-weight:800; padding:8px 6px;
+}
+#donationPanel .donation-list-table .donation-empty{
+  text-align:center; color:#64748b; padding:12px;
+}
+@media(max-width:700px){
+  #donationPanel .donation-list-table{min-width:940px}
+}
+
+</style></head><body>
     <h2>${escapeReportText(org)}</h2><p>${escapeReportText(address)}</p>
     <h3>Cash / FD / Bank Balance ವರದಿ</h3>
     <p>ದಿನಾಂಕದಿಂದ: ${from} &nbsp;&nbsp; ದಿನಾಂಕದವರೆಗೆ: ${to}</p>
