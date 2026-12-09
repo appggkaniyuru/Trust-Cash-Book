@@ -2310,6 +2310,30 @@ function donationReportHeader(title,from,to) {
   </header>`;
 }
 function donationReportMoney(v){return "₹ "+Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+// Apply borders directly to rendered report elements. This avoids conflicts
+// with the application's global table CSS and preserves the grid in print/PDF.
+function applyDonationReportGrid(root){
+  if(!root) return;
+  root.querySelectorAll(".donation-report table.don-report-table").forEach(table=>{
+    table.style.setProperty("width","100%","important");
+    table.style.setProperty("border-collapse","collapse","important");
+    table.style.setProperty("border-spacing","0","important");
+    table.style.setProperty("border","1.5px solid #000","important");
+    table.style.setProperty("table-layout","fixed","important");
+    table.querySelectorAll("tr").forEach(tr=>{
+      tr.style.setProperty("border","1px solid #000","important");
+      tr.style.setProperty("border-bottom","1px solid #000","important");
+    });
+    table.querySelectorAll("th,td").forEach(cell=>{
+      ["border","border-top","border-right","border-bottom","border-left"].forEach(prop=>cell.style.setProperty(prop,"1px solid #000","important"));
+      cell.style.setProperty("border-style","solid","important");
+      cell.style.setProperty("border-color","#000","important");
+      cell.style.setProperty("box-shadow","inset 0 0 0 1px #000","important");
+      cell.style.setProperty("background-color",cell.tagName==="TH"?(cell.closest("tfoot")?"#f1f3f5":"#e9edf2"):"#fff","important");
+      cell.style.setProperty("color","#111","important");
+    });
+  });
+}
 async function createBankDonationReport() {
   const message=document.getElementById("reportsMessage"),output=document.getElementById("reportResult");
   try {
@@ -2340,6 +2364,7 @@ async function createBankDonationReport() {
         <tbody>${body||'<tr><td colspan="8" class="dr-center">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಬ್ಯಾಂಕ್ ಧನಸಹಾಯದ ವ್ಯವಹಾರಗಳಿಲ್ಲ.</td></tr>'}</tbody>
         <tfoot><tr><th colspan="7" class="dr-total-label">ಒಟ್ಟು ಬ್ಯಾಂಕ್ ಧನಸಹಾಯ</th><th class="dr-money">${donationReportMoney(total)}</th></tr></tfoot>
       </table></div>`;
+    applyDonationReportGrid(output);
     message.textContent=`ಬ್ಯಾಂಕ್ ಧನಸಹಾಯದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ${rows.length} ದಾಖಲೆಗಳು.`;
     return true;
   } catch(e){message.textContent="ಬ್ಯಾಂಕ್ ಧನಸಹಾಯದ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
@@ -2371,6 +2396,7 @@ async function createDonationDescendingReport() {
         <tbody>${body||'<tr><td colspan="3" class="dr-center">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಧನಸಹಾಯದ ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
         <tfoot><tr><th colspan="2" class="dr-total-label">ಒಟ್ಟು ಧನ ಸಹಾಯ</th><th class="dr-money">${donationReportMoney(total)}</th></tr></tfoot>
       </table></div>`;
+    applyDonationReportGrid(output);
     message.textContent=`ಧನ ಸಹಾಯದ ಮೊತ್ತದ ಇಳಿಕೆ ಕ್ರಮದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ${rows.length} ದಾನಿಗಳು.`;
     return true;
   } catch(e){message.textContent="ಧನಸಹಾಯದ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
@@ -2414,6 +2440,7 @@ async function createDonationRegisterReport() {
           <tr><th colspan="10" style="text-align:center!important;border:1px solid #000!important;padding:9px 6px!important">ನಗದು ರೂಪದಲ್ಲಿ ಧನ ಸಹಾಯ - ${donationReportMoney(cashTotal)} &nbsp; + &nbsp; ಬ್ಯಾಂಕ್ ಖಾತೆಗಳಿಗೆ ಧನ ಸಹಾಯ ಜಮೆ - ${donationReportMoney(bankTotal)} &nbsp; = &nbsp; ಒಟ್ಟು ಧನ ಸಹಾಯ ${donationReportMoney(total)}</th></tr>
         </tfoot>
       </table></div>`;
+    applyDonationReportGrid(output);
     message.textContent=`ಧನಸಹಾಯದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ${rows.length} ದಾಖಲೆಗಳು.`;
     return true;
   } catch(e){message.textContent="ಧನಸಹಾಯದ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
@@ -2694,7 +2721,7 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
 @media print{.donation-report{padding:0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.donation-report .don-report-header,.donation-report .don-report-header h2,.donation-report .don-report-header p,.donation-report .don-report-header h3{text-align:center!important}.donation-report table.don-report-table{display:table!important;width:100%!important;border:1.5px solid #000!important;border-collapse:collapse!important;table-layout:fixed!important}.donation-report table.don-report-table th,.donation-report table.don-report-table td{border:1px solid #000!important;outline:1px solid transparent!important}.don-report-table{break-inside:auto}.don-report-table tr{break-inside:avoid}}
 
 
-/* v10: force centered organization heading and a visible full grid on reports 6, 7 and 8. */
+/* v12: centered organization heading; apply cell borders inline after report rendering to defeat global CSS overrides. */
 #reportResult .donation-report,
 #reportResult .donation-report * { box-sizing:border-box!important; }
 #reportResult .donation-report .don-report-header,
