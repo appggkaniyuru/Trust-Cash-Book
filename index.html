@@ -2369,6 +2369,49 @@ async function createDonationDescendingReport() {
   } catch(e){message.textContent="ಧನಸಹಾಯದ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
 }
 
+
+async function createDonationRegisterReport() {
+  const message=document.getElementById("reportsMessage"),output=document.getElementById("reportResult");
+  try {
+    const {from,to}=donationReportPeriod();
+    message.textContent="ಧನಸಹಾಯದ ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+    output.innerHTML="";
+    const items=await getDonationsForReport(from,to);
+    // Sort by transaction date, then Receipt Book number, then Receipt number.
+    const rows=items.slice().sort((a,b)=>
+      donationReportISO(a.Date).localeCompare(donationReportISO(b.Date)) ||
+      Number(a.ReceiptBookNumber||0)-Number(b.ReceiptBookNumber||0) ||
+      Number(a.ReceiptNumber||0)-Number(b.ReceiptNumber||0));
+    let cashTotal=0,bankTotal=0;
+    rows.forEach(x=>{const v=Number(x.Amount||0);if(String(x.PayMode||"").toLowerCase()==="bank")bankTotal+=v;else cashTotal+=v;});
+    const total=cashTotal+bankTotal;
+    const body=rows.map((x,i)=>`<tr>
+      <td class="dr-center">${i+1}</td>
+      <td class="dr-center">${formatReportDateDDMMYYYY(donationReportISO(x.Date))}</td>
+      <td class="dr-center">${escapeReportText(x.ReceiptBookNumber??"")}</td>
+      <td class="dr-center">${escapeReportText(x.ReceiptNumber??"")}</td>
+      <td>${escapeReportText(x.DonerName||"")}</td>
+      <td class="dr-money">${donationReportMoney(x.Amount)}</td>
+      <td class="dr-center">${escapeReportText(x.PayMode||"")}</td>
+      <td>${escapeReportText(x.PayMode==="Bank"?(x.BankLedger||""):"")}</td>
+      <td>${escapeReportText(x.PayMode==="Bank"?(x.UTRNumber||""):"")}</td>
+      <td>${escapeReportText(x.Narration||"")}</td>
+    </tr>`).join("");
+    output.innerHTML=`<div class="donation-report donation-register-report">
+      ${donationReportHeader("ಧನಸಹಾಯದ ವರದಿ",from,to)}
+      <table class="don-report-table donation-register-table" style="border:1.5px solid #000;border-collapse:collapse;width:100%;table-layout:fixed">
+        <colgroup><col style="width:5%"><col style="width:11%"><col style="width:8%"><col style="width:8%"><col style="width:19%"><col style="width:9%"><col style="width:8%"><col style="width:15%"><col style="width:9%"><col style="width:8%"></colgroup>
+        <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಿನಾಂಕ</th><th>ಪುಸ್ತಕ ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ರಶೀದಿ ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಾನಿಗಳ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th><th>ಪಾವತಿ ವಿಧ</th><th>ಬ್ಯಾಂಕ್ ಖಾತೆಯ ಹೆಸರು</th><th>UTR Number</th><th>ವಿವರಣೆ</th></tr></thead>
+        <tbody>${body||'<tr><td colspan="10" class="dr-center">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಧನಸಹಾಯದ ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
+        <tfoot>
+          <tr><th colspan="10" style="text-align:center!important;border:1px solid #000!important;padding:9px 6px!important">ನಗದು ರೂಪದಲ್ಲಿ ಧನ ಸಹಾಯ - ${donationReportMoney(cashTotal)} &nbsp; + &nbsp; ಬ್ಯಾಂಕ್ ಖಾತೆಗಳಿಗೆ ಧನ ಸಹಾಯ ಜಮೆ - ${donationReportMoney(bankTotal)} &nbsp; = &nbsp; ಒಟ್ಟು ಧನ ಸಹಾಯ ${donationReportMoney(total)}</th></tr>
+        </tfoot>
+      </table></div>`;
+    message.textContent=`ಧನಸಹಾಯದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ${rows.length} ದಾಖಲೆಗಳು.`;
+    return true;
+  } catch(e){message.textContent="ಧನಸಹಾಯದ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
+}
+
 async function createSelectedCashBookReport() {
   const selected = document.querySelector('input[name="reportType"]:checked');
   if (selected?.value === "cash-bank-book") return createCashBankBookReport();
@@ -2378,6 +2421,7 @@ async function createSelectedCashBookReport() {
   if (selected?.value === "bank-ledgers") return createLedgerActivityReport("bank");
   if (selected?.value === "bank-donation") return createBankDonationReport();
   if (selected?.value === "donation-desc") return createDonationDescendingReport();
+  if (selected?.value === "donation") return createDonationRegisterReport();
   document.getElementById("reportsMessage").textContent =
     "ಆಯ್ಕೆ ಮಾಡಿದ ವರದಿ ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.";
   return false;
@@ -2399,7 +2443,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
       ? document.querySelector("#reportResult .receipt-payment-report")
       : (selectedReportType === "general-ledgers" || selectedReportType === "bank-ledgers")
         ? document.querySelector("#reportResult .ledger-activity-report")
-        : (selectedReportType === "bank-donation" || selectedReportType === "donation-desc")
+        : (selectedReportType === "bank-donation" || selectedReportType === "donation-desc" || selectedReportType === "donation")
           ? document.querySelector("#reportResult .donation-report")
           : document.querySelector("#reportResult .cfb-print-report");
   const button = document.getElementById("reportPdfButton");
@@ -2421,7 +2465,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   try {
     const options = {
       margin: [5, 5, 5, 5],
-      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : selectedReportType === "general-ledgers" ? "General_Ledger_Report" : selectedReportType === "bank-ledgers" ? "Bank_Ledger_Report" : selectedReportType === "bank-donation" ? "Bank_Donation_Report" : selectedReportType === "donation-desc" ? "Donation_Descending_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
+      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : selectedReportType === "general-ledgers" ? "General_Ledger_Report" : selectedReportType === "bank-ledgers" ? "Bank_Ledger_Report" : selectedReportType === "bank-donation" ? "Bank_Donation_Report" : selectedReportType === "donation-desc" ? "Donation_Descending_Report" : selectedReportType === "donation" ? "Donation_Register_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: {
         scale: 2,
@@ -2447,17 +2491,18 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
 
 document.getElementById("reportExcelButton").addEventListener("click", async () => {
   const selectedType = document.querySelector('input[name="reportType"]:checked')?.value || "";
-  if (selectedType === "bank-donation" || selectedType === "donation-desc") {
-    if (!(await (selectedType === "bank-donation" ? createBankDonationReport() : createDonationDescendingReport()))) return;
+  if (selectedType === "bank-donation" || selectedType === "donation-desc" || selectedType === "donation") {
+    const createReport = selectedType === "bank-donation" ? createBankDonationReport : selectedType === "donation-desc" ? createDonationDescendingReport : createDonationRegisterReport;
+    if (!(await createReport())) return;
     const report = document.querySelector("#reportResult .donation-report");
     if (!report) return;
     const from = formatReportDateDDMMYYYY(document.getElementById("reportFromDate").value);
     const to = formatReportDateDDMMYYYY(document.getElementById("reportToDate").value);
-    const filename = selectedType === "bank-donation" ? "Bank_Donation_Report" : "Donation_Descending_Report";
+    const filename = selectedType === "bank-donation" ? "Bank_Donation_Report" : selectedType === "donation-desc" ? "Donation_Descending_Report" : "Donation_Register_Report";
     const excelHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
       body{font-family:Arial,"Nirmala UI",sans-serif;color:#111}
       table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0}
-      th,td{border:1px solid #222;padding:5px;font-size:10px;background:#fff!important}
+      th,td{border:1px solid #000!important;padding:5px;font-size:10px;background:#fff!important}table{border:1.5px solid #000!important;border-collapse:collapse!important}
       .dr-center{text-align:center}.dr-money{text-align:right;white-space:nowrap}
       h2,h3,p{text-align:center}
     </style></head><body>${report.innerHTML}</body></html>`;
@@ -2596,16 +2641,21 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
 .don-report-header h2{font-size:18px;margin:0 0 4px}
 .don-report-header h3{font-size:14px;margin:8px 0 4px}
 .don-report-header p{font-size:11px;margin:3px 0}
-.donation-report table.don-report-table{display:table;width:100%!important;border:1.5px solid #000!important;border-collapse:collapse!important;border-spacing:0!important;table-layout:fixed;font-size:10px;background:#fff!important}
-.donation-report .don-report-table th,.donation-report .don-report-table td{border:1px solid #000!important;outline:0!important;padding:6px 5px;background:#fff!important;vertical-align:middle;overflow-wrap:anywhere;box-sizing:border-box}
+.donation-report table.don-report-table{display:table!important;width:100%!important;border:1.5px solid #000!important;border-collapse:collapse!important;border-spacing:0!important;table-layout:fixed!important;font-size:10px;background:#fff!important}
+.donation-report table.don-report-table thead th,.donation-report table.don-report-table tbody td,.donation-report table.don-report-table tfoot th{border:1px solid #000!important;outline:1px solid transparent!important;padding:6px 5px!important;background:#fff!important;vertical-align:middle;overflow-wrap:anywhere;box-sizing:border-box!important}
+.donation-report table.don-report-table tr{border:1px solid #000!important}
+.donation-report table.don-report-table th+th,.donation-report table.don-report-table td+td{border-left:1px solid #000!important}
 .donation-report .don-report-table thead th{font-weight:700;text-align:center!important;background:#e9edf2!important;border:1px solid #000!important}
 .don-report-table .dr-center{text-align:center}
 .don-report-table .dr-money{text-align:right;white-space:nowrap}
 .don-report-table .dr-total-label{text-align:right}
 .donation-report .don-report-table tfoot th{font-weight:800;background:#f1f3f5!important;border:1px solid #000!important}
 .donation-desc-table{font-size:12px}
+.donation-register-table{font-size:9px!important}
+.donation-register-table th,.donation-register-table td{padding:5px 4px!important;border:1px solid #000!important}
+.donation-register-table tfoot th{font-size:10px!important;white-space:normal!important}
 .donation-desc-table th,.donation-desc-table td{padding:8px}
-@media print{.donation-report{padding:0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.donation-report .don-report-header,.donation-report .don-report-header h2,.donation-report .don-report-header p,.donation-report .don-report-header h3{text-align:center!important}.donation-report table.don-report-table{width:100%!important;border:1.5px solid #000!important;border-collapse:collapse!important}.donation-report .don-report-table th,.donation-report .don-report-table td{border:1px solid #000!important}.don-report-table{break-inside:auto}.don-report-table tr{break-inside:avoid}}
+@media print{.donation-report{padding:0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.donation-report .don-report-header,.donation-report .don-report-header h2,.donation-report .don-report-header p,.donation-report .don-report-header h3{text-align:center!important}.donation-report table.don-report-table{display:table!important;width:100%!important;border:1.5px solid #000!important;border-collapse:collapse!important;table-layout:fixed!important}.donation-report table.don-report-table th,.donation-report table.don-report-table td{border:1px solid #000!important;outline:1px solid transparent!important}.don-report-table{break-inside:auto}.don-report-table tr{break-inside:avoid}}
 
 </style></head><body>
     <h2>${escapeReportText(org)}</h2><p>${escapeReportText(address)}</p>
