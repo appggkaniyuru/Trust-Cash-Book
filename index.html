@@ -496,6 +496,36 @@
     .trust-user-row button { padding:6px 10px; }
     @media(max-width:600px){ .trust-user-grid { grid-template-columns:1fr; } }
 
+
+/* Donation form: compact four-row layout matching the requested form. */
+#donationPanel .donation-form-grid{
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px 12px; max-width:100%; align-items:start;
+}
+#donationPanel .donation-form-grid .field{
+  margin:0; max-width:none; min-width:0; width:100%;
+}
+#donationPanel .donation-form-grid label{margin-bottom:5px;}
+#donationPanel .donation-form-grid input,
+#donationPanel .donation-form-grid select,
+#donationPanel .donation-form-grid textarea{width:100%; max-width:100%; box-sizing:border-box;}
+#donationPanel .donation-form-grid input,
+#donationPanel .donation-form-grid select{height:40px;}
+#donationPanel .donation-form-grid textarea{min-height:68px;}
+#donationPanel .donation-form-grid .donation-full{grid-column:1/-1;}
+#donationPanel .donation-list-table{width:100%; min-width:0; table-layout:fixed; border-collapse:collapse;}
+#donationPanel .donation-list-table th,
+#donationPanel .donation-list-table td{padding:6px 4px; overflow-wrap:anywhere; vertical-align:middle;}
+#donationPanel .donation-list-table th{white-space:normal;}
+#donationPanel .donation-list-table td:nth-child(1){white-space:nowrap;}
+#donationPanel .donation-list-table td:nth-child(6){white-space:nowrap;}
+#donationPanel .donation-list-table td:nth-child(10){white-space:nowrap;}
+#donationPanel .donation-list-table td:nth-child(10) .app-btn{display:inline-flex!important;margin:2px 1px!important;padding:5px 6px!important;}
+@media(max-width:700px){
+  #donationPanel .donation-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  #donationPanel .donation-form-grid .donation-full{grid-column:1/-1;}
+  #donationPanel .donation-list-table{min-width:900px;}
+}
 </style>
 </head>
 <body>
@@ -985,16 +1015,16 @@
       <div class="app-top-row"><div><h2>Donation Entry</h2><p class="app-meta">Access Table: tblDonation · Receipt Book: tblReceiptBookStock</p></div><button class="app-btn" id="donationBackButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button></div>
       <form id="donationForm" class="trust-user-box">
         <input type="hidden" id="donationEditId">
-        <div class="trust-user-grid">
-          <div class="field"><label for="donationDate">ದಿನಾಂಕ *</label><input id="donationDate" type="date" required></div>
+        <div class="trust-user-grid donation-form-grid">
+          <div class="field"><label for="donationDate">ದಿನಾಂಕ *</label><input id="donationDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" required></div>
           <div class="field"><label for="donationBook">ರಶೀದಿ ಪುಸ್ತಕ ಸಂಖ್ಯೆ *</label><select id="donationBook" required><option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option></select></div>
           <div class="field"><label for="donationReceiptNo">ರಶೀದಿ ಸಂಖ್ಯೆ</label><input id="donationReceiptNo" readonly placeholder="ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬರುತ್ತದೆ"></div>
-          <div class="field"><label for="donationDonor">ದಾನಿಯ ಹೆಸರು *</label><input id="donationDonor" required maxlength="255"></div>
+          <div class="field donation-full"><label for="donationDonor">ದಾನಿಯ ಹೆಸರು *</label><input id="donationDonor" required maxlength="255"></div>
           <div class="field"><label for="donationPayMode">ಪಾವತಿ ವಿಧ *</label><select id="donationPayMode"><option value="Cash">Cash</option><option value="Bank">Bank</option></select></div>
-          <div class="field" id="donationBankWrap" hidden><label for="donationBank">Bank Ledger *</label><select id="donationBank"><option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option></select></div>
           <div class="field"><label for="donationAmount">ಮೊತ್ತ (₹) *</label><input id="donationAmount" type="number" min="0.01" step="0.01" required></div>
+          <div class="field" id="donationBankWrap" hidden><label for="donationBank">Bank Ledger *</label><select id="donationBank"><option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option></select></div>
           <div class="field" id="donationUtrWrap" hidden><label for="donationUtr">UTR Number *</label><input id="donationUtr" maxlength="100"></div>
-          <div class="field" style="grid-column:1/-1"><label for="donationNarration">ವಿವರಣೆ</label><textarea id="donationNarration" rows="2"></textarea></div>
+          <div class="field donation-full"><label for="donationNarration">ವಿವರಣೆ</label><textarea id="donationNarration" rows="2"></textarea></div>
         </div>
         <div class="trust-user-actions"><button class="app-btn primary" id="donationSaveButton" type="submit">SAVE</button><button class="app-btn" id="donationNewButton" type="button">NEW</button><button class="app-btn" id="donationRefreshButton" type="button">Refresh List</button></div>
         <div id="donationMessage" class="app-message"></div>
@@ -1496,7 +1526,7 @@
       appShell.style.display = "block";
       document.getElementById("activeGmail").textContent = gmail || sessionStorage.getItem("cashBookGmailId") || "";
       applyRolePermissions();
-      document.getElementById("donationDate").value = new Date().toISOString().slice(0,10);
+      document.getElementById("donationDate").value = donationTodayDDMMYYYY();
       showAppPanel("mainMenuPanel");
       const result = await apiWithSession("getCashBookDashboard");
       if (!result || !result.ok) {
@@ -1619,6 +1649,9 @@ let donationBooksCache=[], donationBanksCache=[], donationItemsCache=[];
 function donationMsg(message,ok){const el=document.getElementById("donationMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
 function donationImportMsg(message,ok){const el=document.getElementById("donationImportMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
 function donationMoney(v){return Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function donationTodayDDMMYYYY(){const d=new Date();return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();}
+function donationDateToISO(value){const m=String(value||"").trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(!m)throw new Error("ದಿನಾಂಕವನ್ನು dd/mm/yyyy ಮಾದರಿಯಲ್ಲಿ ನಮೂದಿಸಿ.");const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);const d=new Date(year,month-1,day);if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)throw new Error("ಸರಿಯಾದ ದಿನಾಂಕವನ್ನು ನಮೂದಿಸಿ.");return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");}
+function donationDateDisplay(value){if(!value)return "";const iso=String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return iso[3]+"/"+iso[2]+"/"+iso[1];const m=String(value).match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);return m?String(m[1]).padStart(2,"0")+"/"+String(m[2]).padStart(2,"0")+"/"+m[3]:String(value);}
 async function loadDonationScreen(){
   donationMsg("ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",true);
   const [books,banks,list]=await Promise.all([apiWithSession("getReceiptBookStock"),apiWithSession("getDonationBanks"),apiWithSession("getDonationList")]);
@@ -1647,7 +1680,7 @@ function renderDonationList(items){
   if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=10;td.textContent="Donation ದಾಖಲೆಗಳಿಲ್ಲ.";tr.appendChild(td);body.appendChild(tr);}
   let total=0;
   items.forEach(x=>{total+=Number(x.Amount||0);const tr=document.createElement("tr");
-    [x.Date,x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(x.Amount),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});
+    [donationDateDisplay(x.Date),x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(x.Amount),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});
     const action=document.createElement("td"),edit=document.createElement("button"),del=document.createElement("button");
     edit.type=del.type="button";edit.className="app-btn";del.className="app-btn danger";edit.textContent="Edit";del.textContent="Delete";edit.style.marginRight="5px";
     edit.addEventListener("click",()=>editDonation(x.ID));del.addEventListener("click",()=>deleteDonationRow(x.ID));action.append(edit,del);tr.appendChild(action);body.appendChild(tr);
@@ -1656,11 +1689,11 @@ function renderDonationList(items){
   const amount=document.createElement("th");amount.textContent="₹ "+donationMoney(total);const rest=document.createElement("th");rest.colSpan=4;rest.textContent="";
   totalRow.append(label,amount,rest);foot.appendChild(totalRow);
 }
-function clearDonationForm(){document.getElementById("donationForm").reset();document.getElementById("donationDate").value=new Date().toISOString().slice(0,10);document.getElementById("donationEditId").value="";document.getElementById("donationSaveButton").textContent="SAVE";document.getElementById("donationBook").disabled=false;updateDonationPayMode();updateDonationReceiptNo();donationMsg("ಹೊಸ Donation ನಮೂದಿಸಲು ಸಿದ್ಧ.",true);}
+function clearDonationForm(){document.getElementById("donationForm").reset();document.getElementById("donationDate").value=donationTodayDDMMYYYY();document.getElementById("donationEditId").value="";document.getElementById("donationSaveButton").textContent="SAVE";document.getElementById("donationBook").disabled=false;updateDonationPayMode();updateDonationReceiptNo();donationMsg("ಹೊಸ Donation ನಮೂದಿಸಲು ಸಿದ್ಧ.",true);}
 function editDonation(id){
   const x=donationItemsCache.find(v=>v.ID===Number(id));if(!x)return;
   const book=donationBooksCache.find(b=>String(b.BookNo)===String(x.ReceiptBookNumber));
-  document.getElementById("donationEditId").value=x.ID;document.getElementById("donationDate").value=x.Date;
+  document.getElementById("donationEditId").value=x.ID;document.getElementById("donationDate").value=donationDateDisplay(x.Date);
   if(book)document.getElementById("donationBook").value=String(book.BookID);
   document.getElementById("donationBook").disabled=true;document.getElementById("donationReceiptNo").value=x.ReceiptNumber;
   document.getElementById("donationDonor").value=x.DonerName;document.getElementById("donationPayMode").value=x.PayMode;
@@ -1675,12 +1708,13 @@ async function deleteDonationRow(id){
   try{const r=await apiWithSession("deleteDonation",{id:Number(id)});if(!r.ok)throw new Error(r.message||"Delete ವಿಫಲವಾಗಿದೆ.");await loadDonationScreen();donationMsg(r.message,true);}
   catch(e){donationMsg(e.message,false);}
 }
+document.getElementById("donationDate").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);e.target.value=v;});
 document.getElementById("donationBook").addEventListener("change",updateDonationReceiptNo);
 document.getElementById("donationPayMode").addEventListener("change",updateDonationPayMode);
 document.getElementById("donationForm").addEventListener("submit",async e=>{
   e.preventDefault();const btn=document.getElementById("donationSaveButton");btn.disabled=true;
   try{
-    const data={ID:Number(document.getElementById("donationEditId").value||0),Date:document.getElementById("donationDate").value,BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:document.getElementById("donationPayMode").value,Amount:Number(document.getElementById("donationAmount").value),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,Narration:document.getElementById("donationNarration").value};
+    const data={ID:Number(document.getElementById("donationEditId").value||0),Date:donationDateToISO(document.getElementById("donationDate").value),BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:document.getElementById("donationPayMode").value,Amount:Number(document.getElementById("donationAmount").value),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,Narration:document.getElementById("donationNarration").value};
     const r=await apiWithSession("saveDonation",{data});if(!r.ok)throw new Error(r.message||"Donation Save ವಿಫಲವಾಗಿದೆ.");
     await loadDonationScreen();clearDonationForm();donationMsg(r.message,true);
   }catch(err){donationMsg(err.message,false);}finally{btn.disabled=false;}
