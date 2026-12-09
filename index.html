@@ -2493,56 +2493,37 @@ async function createMonthlyReceiptPaymentReport() {
   catch(e){ message.textContent=e.message; return false; }
   const {from,to}=period;
   output.innerHTML="";
-  message.textContent="FD Close, FD New/Renewal ಮತ್ತು ನಗದು/ಬ್ಯಾಂಕ್ ಶಿಲ್ಕುಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+  message.textContent="ಜಮಾ-ಖರ್ಚು ಮತ್ತು ಆರಂಭಿಕ/ಅಂತಿಮ ಶಿಲ್ಕುಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
   try{
-    // This API returns each FD account's period transactions and the opening /
-    // closing balances of Cash, Bank and FD accounts for the selected dates.
-    const data=await apiWithSession("getCashFdBankBalanceReport",{fromDate:from,toDate:to});
-    if(!data||!data.ok) throw new Error(data?.message||"FD ಮತ್ತು Bank ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-    const accounts=data.accounts||[];
-    const fdAccounts=accounts.filter(a=>String(a.LedgerType||"").toLowerCase()==="fd");
-    const cashBank=accounts.filter(a=>["cash","bank"].includes(String(a.LedgerType||"").toLowerCase()));
-    const fdRows=[];
-    fdAccounts.forEach(a=>(a.MatchedFDTransactions||[]).forEach(tx=>{
-      fdRows.push({
-        date:donationReportISO(tx.VoucherDate),
-        voucher:String(tx.VoucherNo||""),
-        account:String(a.LedgerName||""),
-        narration:String(tx.Narration||""),
-        side:String(tx.DrCr||"").toUpperCase(),
-        amount:Number(tx.Amount||0)
-      });
-    }));
-    fdRows.sort((a,b)=>a.date.localeCompare(b.date)||a.account.localeCompare(b.account,"kn")||a.voucher.localeCompare(b.voucher,undefined,{numeric:true}));
-    // In the Trust Cash Book FD ledger convention: Dr reduces/closes an FD;
-    // Cr creates/increases an FD (New FD or Renewal).
-    const closeRows=fdRows.filter(x=>x.side==="DR");
-    const openRenewRows=fdRows.filter(x=>x.side==="CR");
+    const data=await apiWithSession("getMonthlyReceiptPaymentReport",{fromDate:from,toDate:to});
+    if(!data||!data.ok) throw new Error(data?.message||"ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
     const money=v=>reportMoney(Number(v||0));
-    const fdTable=(rows,emptyText,totalLabel)=>{
-      const total=rows.reduce((t,x)=>t+x.amount,0);
-      const body=rows.map((x,i)=>`<tr>
+    const renderActivityTable=(rows,emptyText,totalLabel,total)=>{
+      const body=(rows||[]).map((x,i)=>`<tr>
         <td class="dr-center">${i+1}</td>
-        <td>${escapeReportText(x.account)}<div class="mfd-sub">${formatReportDateDDMMYYYY(x.date)} · ${escapeReportText(x.voucher)}${x.narration?" · "+escapeReportText(x.narration):""}</div></td>
-        <td class="dr-money">${money(x.amount)}</td>
+        <td>${escapeReportText(x.LedgerName||"")}</td>
+        <td class="dr-money">${money(x.Amount)}</td>
       </tr>`).join("");
-      return `<table class="don-report-table monthly-fd-table">
+      return `<table class="don-report-table monthly-activity-table">
         <colgroup><col style="width:9%"><col style="width:66%"><col style="width:25%"></colgroup>
-        <thead><tr><th>ಕ್ರ.ಸಂ.</th><th>FD ಖಾತೆಯ ಹೆಸರು / ವ್ಯವಹಾರದ ವಿವರ</th><th>ಮೊತ್ತ (₹)</th></tr></thead>
+        <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th></tr></thead>
         <tbody>${body||`<tr><td colspan="3" class="dr-center">${emptyText}</td></tr>`}</tbody>
         <tfoot><tr><th colspan="2">${totalLabel}</th><th class="dr-money">${money(total)}</th></tr></tfoot>
       </table>`;
     };
-    const balanceTable=(field,label)=>{
-      const rows=cashBank.filter(a=>Math.abs(Number(a[field]||0))>0.000001);
-      const total=rows.reduce((t,a)=>t+Number(a[field]||0),0);
-      const body=rows.map((a,i)=>`<tr><td class="dr-center">${i+1}</td><td>${escapeReportText(a.LedgerName)}</td><td class="dr-money">${money(a[field])}</td></tr>`).join("");
-      return `<div class="monthly-balance-panel"><h4>${label}</h4><table class="don-report-table monthly-balance-table">
-        <colgroup><col style="width:9%"><col style="width:66%"><col style="width:25%"></colgroup>
-        <thead><tr><th>ಕ್ರ.ಸಂ.</th><th>ನಗದು / ಬ್ಯಾಂಕ್ ಖಾತೆಯ ಹೆಸರು</th><th>ಶಿಲ್ಕು (₹)</th></tr></thead>
-        <tbody>${body||'<tr><td colspan="3" class="dr-center">ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
-        <tfoot><tr><th colspan="2">ಒಟ್ಟು ${label}</th><th class="dr-money">${money(total)}</th></tr></tfoot>
-      </table></div>`;
+    const renderBalanceTable=(rows,label,total)=>{
+      const body=(rows||[]).map((x,i)=>`<tr>
+        <td class="dr-center">${i+1}</td>
+        <td>${escapeReportText(x.LedgerName||"")}</td>
+        <td class="dr-money">${money(x.Balance)}</td>
+      </tr>`).join("");
+      return `<section class="monthly-balance-panel"><h4>${label}</h4>
+        <table class="don-report-table monthly-balance-table">
+          <colgroup><col style="width:9%"><col style="width:66%"><col style="width:25%"></colgroup>
+          <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಶಿಲ್ಕು (₹)</th></tr></thead>
+          <tbody>${body||'<tr><td colspan="3" class="dr-center">ಖಾತೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
+          <tfoot><tr><th colspan="2">ಒಟ್ಟು ${label}</th><th class="dr-money">${money(total)}</th></tr></tfoot>
+        </table></section>`;
     };
     const org=escapeReportText(document.getElementById("organizationName")?.value||"Trust Cash Book");
     const address=escapeReportText(document.getElementById("organizationAddress")?.value||"");
@@ -2553,18 +2534,28 @@ async function createMonthlyReceiptPaymentReport() {
         <h3 style="text-align:center!important;margin:8px auto 4px!important">ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</h3>
         <p style="text-align:center!important;margin:3px auto!important">ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
       </header>
-      <div class="monthly-fd-grid">
-        <section><h4>FD Close – ಮುಚ್ಚಿದ FD ಖಾತೆಗಳು</h4>${fdTable(closeRows,"ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ FD Close ವ್ಯವಹಾರಗಳಿಲ್ಲ.","ಒಟ್ಟು FD Close ಮೊತ್ತ")}</section>
-        <section><h4>FD New & Renewal – ಹೊಸ / ನವೀಕರಿಸಿದ FD ಖಾತೆಗಳು</h4>${fdTable(openRenewRows,"ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ FD New / Renewal ವ್ಯವಹಾರಗಳಿಲ್ಲ.","ಒಟ್ಟು FD New / Renewal ಮೊತ್ತ")}</section>
+      <section class="monthly-activity-section">
+        <h4>ಸಾಮಾನ್ಯ ಮತ್ತು FD ಖಾತೆಗಳ ವ್ಯವಹಾರಗಳು</h4>
+        <div class="monthly-activity-grid">
+          <section><h5>ಜಮಾ (Cr)</h5>${renderActivityTable(data.receipts,"ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಜಮಾ ವ್ಯವಹಾರಗಳಿಲ್ಲ.","ಒಟ್ಟು ಜಮಾ",data.receiptTotal)}</section>
+          <section><h5>ಖರ್ಚು (Dr)</h5>${renderActivityTable(data.payments,"ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಖರ್ಚು ವ್ಯವಹಾರಗಳಿಲ್ಲ.","ಒಟ್ಟು ಖರ್ಚು",data.paymentTotal)}</section>
+        </div>
+      </section>
+      <section class="monthly-balance-section">
+        <h4>ಆರಂಭಿಕ ಮತ್ತು ಅಂತಿಮ ಶಿಲ್ಕು</h4>
+        <div class="monthly-balance-grid">
+          ${renderBalanceTable(data.openingAccounts,"ಆರಂಭಿಕ ಶಿಲ್ಕು",data.openingTotal)}
+          ${renderBalanceTable(data.closingAccounts,"ಅಂತಿಮ ಶಿಲ್ಕು",data.closingTotal)}
+        </div>
+      </section>
+      <div class="monthly-equation-box">
+        ಆರಂಭಿಕ ಶಿಲ್ಕು ${money(data.openingTotal)} + ಜಮಾ ${money(data.receiptTotal)}
+        &nbsp; = &nbsp; ಖರ್ಚು ${money(data.paymentTotal)} + ಅಂತಿಮ ಶಿಲ್ಕು ${money(data.closingTotal)}
+        <span class="monthly-equation-status">${Math.abs(Number(data.balanceDifference||0))<0.01?"ಲೆಕ್ಕ ಸರಿಹೊಂದಿದೆ":"ಲೆಕ್ಕದ ವ್ಯತ್ಯಾಸ: "+money(data.balanceDifference)}</span>
       </div>
-      <div class="monthly-balance-grid">
-        ${balanceTable("OpeningBalance","ಆರಂಭಿಕ ಶಿಲ್ಕು")}
-        ${balanceTable("ClosingBalance","ಅಂತಿಮ ಶಿಲ್ಕು")}
-      </div>
-      <div class="monthly-cashbank-note">FD Close ವ್ಯವಹಾರಗಳು Dr ಆಧಾರದಲ್ಲಿ ಮತ್ತು FD New / Renewal ವ್ಯವಹಾರಗಳು Cr ಆಧಾರದಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ.</div>
     </div>`;
     applyDonationReportGrid(output);
-    message.textContent=`ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. FD Close: ${closeRows.length}, FD New / Renewal: ${openRenewRows.length}, ನಗದು/ಬ್ಯಾಂಕ್ ಖಾತೆಗಳು: ${cashBank.length}.`;
+    message.textContent=`ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ಜಮಾ ಖಾತೆಗಳು: ${(data.receipts||[]).length}, ಖರ್ಚು ಖಾತೆಗಳು: ${(data.payments||[]).length}, ನಗದು/ಬ್ಯಾಂಕ್ ಖಾತೆಗಳು: ${(data.openingAccounts||[]).length}.`;
     return true;
   }catch(e){message.textContent="ಮಾಸಿಕ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
 }
@@ -3870,3 +3861,27 @@ document.addEventListener("keydown", function(event) {
 </script>
 </body>
 </html>
+
+<style>
+
+/* Report 9: exactly two sections; ordinary + FD transactions above, cash + bank balances below. */
+#reportResult .monthly-receipt-payment-report .monthly-activity-section,
+#reportResult .monthly-receipt-payment-report .monthly-balance-section { margin:8px 0 12px; }
+#reportResult .monthly-receipt-payment-report .monthly-activity-section>h4,
+#reportResult .monthly-receipt-payment-report .monthly-balance-section>h4 { text-align:center!important;font-size:12px!important;font-weight:700!important;margin:6px 0!important; }
+#reportResult .monthly-activity-grid,
+#reportResult .monthly-balance-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start; }
+#reportResult .monthly-activity-grid>section,
+#reportResult .monthly-balance-panel { min-width:0; }
+#reportResult .monthly-activity-grid h5,
+#reportResult .monthly-balance-panel h4 { text-align:center!important;font-size:10px!important;font-weight:700!important;margin:4px 0 5px!important; }
+#reportResult .monthly-activity-table,
+#reportResult .monthly-balance-table { width:100%!important;font-size:9px!important;table-layout:fixed!important; }
+#reportResult .monthly-activity-table th,#reportResult .monthly-activity-table td,
+#reportResult .monthly-balance-table th,#reportResult .monthly-balance-table td { padding:3px 4px!important;font-size:9px!important;line-height:1.15!important;border:1px solid #000!important; }
+#reportResult .monthly-equation-box { border:1px solid #000!important;padding:7px 8px!important;text-align:center!important;font-size:10px!important;font-weight:700!important;margin-top:8px!important; }
+#reportResult .monthly-equation-status { display:block;font-size:9px!important;font-weight:700!important;margin-top:3px!important; }
+@media(max-width:700px){#reportResult .monthly-activity-grid,#reportResult .monthly-balance-grid{grid-template-columns:1fr;}}
+@media print {#reportResult .monthly-activity-grid,#reportResult .monthly-balance-grid{grid-template-columns:1fr 1fr;gap:6px;} }
+
+</style>
