@@ -2341,27 +2341,36 @@ function applyDonationReportGrid(root){
 function applyDonationRegisterCompactTypography(root) {
   const table = root?.querySelector(".donation-register-table");
   if (!table) return;
-  table.style.setProperty("font-size","9px","important");
-  table.style.setProperty("line-height","1.12","important");
+  // Narrow the short-value columns; give the donor/bank/narration columns
+  // the recovered width so the report fits without oversized blank columns.
+  const widths = ["4%","8%","6%","7%","22%","8%","7%","17%","9%","12%"];
+  const colgroup = table.querySelector("colgroup");
+  if (colgroup) [...colgroup.children].forEach((col,i)=>{
+    if(widths[i]) col.style.setProperty("width",widths[i],"important");
+  });
+  table.style.setProperty("font-size","8.5px","important");
+  table.style.setProperty("line-height","1.08","important");
   table.querySelectorAll("th,td").forEach(cell => {
-    cell.style.setProperty("font-size","9px","important");
-    cell.style.setProperty("line-height","1.12","important");
-    cell.style.setProperty("padding","3px 3px","important");
+    cell.style.setProperty("font-size","8.5px","important");
+    cell.style.setProperty("line-height","1.08","important");
+    cell.style.setProperty("padding","2px 2px","important");
     cell.style.setProperty("overflow-wrap","anywhere","important");
     cell.style.setProperty("word-break","break-word","important");
+    cell.style.setProperty("vertical-align","middle","important");
   });
-  // Bank account, UTR and narration are compact to keep each column aligned.
+  // Long bank name, UTR and narration stay smaller than other fields.
   table.querySelectorAll("tr").forEach(row => {
     [7,8,9].forEach(index => {
       const cell=row.children[index];
       if(cell){
-        cell.style.setProperty("font-size","7.5px","important");
-        cell.style.setProperty("line-height","1.08","important");
-        cell.style.setProperty("padding","2px 2px","important");
+        cell.style.setProperty("font-size","7px","important");
+        cell.style.setProperty("line-height","1.04","important");
+        cell.style.setProperty("padding","1px 2px","important");
       }
     });
   });
 }
+
 async function createBankDonationReport() {
   const message=document.getElementById("reportsMessage"),output=document.getElementById("reportResult");
   try {
@@ -2461,7 +2470,7 @@ async function createDonationRegisterReport() {
     output.innerHTML=`<div class="donation-report donation-register-report">
       ${donationReportHeader("ಧನಸಹಾಯದ ವರದಿ",from,to)}
       <table class="don-report-table donation-register-table" style="border:1.5px solid #000;border-collapse:collapse;width:100%;table-layout:fixed">
-        <colgroup><col style="width:5%"><col style="width:11%"><col style="width:8%"><col style="width:8%"><col style="width:19%"><col style="width:9%"><col style="width:8%"><col style="width:15%"><col style="width:9%"><col style="width:8%"></colgroup>
+        <colgroup><col style="width:4%"><col style="width:8%"><col style="width:6%"><col style="width:7%"><col style="width:22%"><col style="width:8%"><col style="width:7%"><col style="width:17%"><col style="width:9%"><col style="width:12%"></colgroup>
         <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಿನಾಂಕ</th><th>ಪುಸ್ತಕ ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ರಶೀದಿ ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಾನಿಗಳ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th><th>ಪಾವತಿ ವಿಧ</th><th>ಬ್ಯಾಂಕ್ ಖಾತೆಯ ಹೆಸರು</th><th>UTR Number</th><th>ವಿವರಣೆ</th></tr></thead>
         <tbody>${body||'<tr><td colspan="10" class="dr-center">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಧನಸಹಾಯದ ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
         <tfoot>
@@ -2479,53 +2488,83 @@ async function createDonationRegisterReport() {
 async function createMonthlyReceiptPaymentReport() {
   const message=document.getElementById("reportsMessage");
   const output=document.getElementById("reportResult");
-  const from=document.getElementById("reportFromDate").value;
-  const to=document.getElementById("reportToDate").value;
-  if(!from||!to){message.textContent="ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ.";return false;}
-  if(from>to){message.textContent="ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು.";return false;}
-  const fyBounds=getSelectedFinancialYearBounds();
-  if(fyBounds&&(from<fyBounds.start||to>fyBounds.end)){
-    message.textContent="ಆಯ್ಕೆ ಮಾಡಿದ Financial Year ಅವಧಿಯೊಳಗಿನ ದಿನಾಂಕಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.";return false;
-  }
+  let period;
+  try { period=donationReportPeriod(); }
+  catch(e){ message.textContent=e.message; return false; }
+  const {from,to}=period;
   output.innerHTML="";
-  message.textContent="ತಿಂಗಳವಾರು ಜಮಾ-ಖರ್ಚಿನ ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+  message.textContent="FD Close, FD New/Renewal ಮತ್ತು ನಗದು/ಬ್ಯಾಂಕ್ ಶಿಲ್ಕುಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
   try{
-    const months=[];
-    const start=new Date(Number(from.slice(0,4)),Number(from.slice(5,7))-1,1);
-    const end=new Date(Number(to.slice(0,4)),Number(to.slice(5,7))-1,1);
-    for(let d=new Date(start);d<=end;d.setMonth(d.getMonth()+1)){
-      const y=d.getFullYear(),m=d.getMonth();
-      const monthStart=`${y}-${String(m+1).padStart(2,"0")}-01`;
-      const monthEndDate=new Date(y,m+1,0);
-      const monthEnd=`${y}-${String(m+1).padStart(2,"0")}-${String(monthEndDate.getDate()).padStart(2,"0")}`;
-      const periodFrom=monthStart<from?from:monthStart;
-      const periodTo=monthEnd>to?to:monthEnd;
-      const data=await apiWithSession("getCashBankBookReport",{fromDate:periodFrom,toDate:periodTo});
-      if(!data||!data.ok)throw new Error(data?.message||"ಮಾಸಿಕ ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-      const sumRows=arr=>(arr||[]).reduce((t,x)=>t+Number(x.CashAmount||0)+Number(x.BankAmount||0),0);
-      months.push({label:new Intl.DateTimeFormat("kn-IN",{month:"long",year:"numeric"}).format(d),receipts:sumRows(data.receipts),payments:sumRows(data.payments)});
-    }
-    const totalReceipts=months.reduce((t,x)=>t+x.receipts,0);
-    const totalPayments=months.reduce((t,x)=>t+x.payments,0);
+    // This API returns each FD account's period transactions and the opening /
+    // closing balances of Cash, Bank and FD accounts for the selected dates.
+    const data=await apiWithSession("getCashFdBankBalanceReport",{fromDate:from,toDate:to});
+    if(!data||!data.ok) throw new Error(data?.message||"FD ಮತ್ತು Bank ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
+    const accounts=data.accounts||[];
+    const fdAccounts=accounts.filter(a=>String(a.LedgerType||"").toLowerCase()==="fd");
+    const cashBank=accounts.filter(a=>["cash","bank"].includes(String(a.LedgerType||"").toLowerCase()));
+    const fdRows=[];
+    fdAccounts.forEach(a=>(a.MatchedFDTransactions||[]).forEach(tx=>{
+      fdRows.push({
+        date:donationReportISO(tx.VoucherDate),
+        voucher:String(tx.VoucherNo||""),
+        account:String(a.LedgerName||""),
+        narration:String(tx.Narration||""),
+        side:String(tx.DrCr||"").toUpperCase(),
+        amount:Number(tx.Amount||0)
+      });
+    }));
+    fdRows.sort((a,b)=>a.date.localeCompare(b.date)||a.account.localeCompare(b.account,"kn")||a.voucher.localeCompare(b.voucher,undefined,{numeric:true}));
+    // In the Trust Cash Book FD ledger convention: Dr reduces/closes an FD;
+    // Cr creates/increases an FD (New FD or Renewal).
+    const closeRows=fdRows.filter(x=>x.side==="DR");
+    const openRenewRows=fdRows.filter(x=>x.side==="CR");
     const money=v=>reportMoney(Number(v||0));
-    const rows=months.map((x,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${escapeReportText(x.label)}</td><td class="num">${money(x.receipts)}</td><td class="num">${money(x.payments)}</td><td class="num">${money(x.receipts-x.payments)}</td></tr>`).join("");
+    const fdTable=(rows,emptyText,totalLabel)=>{
+      const total=rows.reduce((t,x)=>t+x.amount,0);
+      const body=rows.map((x,i)=>`<tr>
+        <td class="dr-center">${i+1}</td>
+        <td>${escapeReportText(x.account)}<div class="mfd-sub">${formatReportDateDDMMYYYY(x.date)} · ${escapeReportText(x.voucher)}${x.narration?" · "+escapeReportText(x.narration):""}</div></td>
+        <td class="dr-money">${money(x.amount)}</td>
+      </tr>`).join("");
+      return `<table class="don-report-table monthly-fd-table">
+        <colgroup><col style="width:9%"><col style="width:66%"><col style="width:25%"></colgroup>
+        <thead><tr><th>ಕ್ರ.ಸಂ.</th><th>FD ಖಾತೆಯ ಹೆಸರು / ವ್ಯವಹಾರದ ವಿವರ</th><th>ಮೊತ್ತ (₹)</th></tr></thead>
+        <tbody>${body||`<tr><td colspan="3" class="dr-center">${emptyText}</td></tr>`}</tbody>
+        <tfoot><tr><th colspan="2">${totalLabel}</th><th class="dr-money">${money(total)}</th></tr></tfoot>
+      </table>`;
+    };
+    const balanceTable=(field,label)=>{
+      const rows=cashBank.filter(a=>Math.abs(Number(a[field]||0))>0.000001);
+      const total=rows.reduce((t,a)=>t+Number(a[field]||0),0);
+      const body=rows.map((a,i)=>`<tr><td class="dr-center">${i+1}</td><td>${escapeReportText(a.LedgerName)}</td><td class="dr-money">${money(a[field])}</td></tr>`).join("");
+      return `<div class="monthly-balance-panel"><h4>${label}</h4><table class="don-report-table monthly-balance-table">
+        <colgroup><col style="width:9%"><col style="width:66%"><col style="width:25%"></colgroup>
+        <thead><tr><th>ಕ್ರ.ಸಂ.</th><th>ನಗದು / ಬ್ಯಾಂಕ್ ಖಾತೆಯ ಹೆಸರು</th><th>ಶಿಲ್ಕು (₹)</th></tr></thead>
+        <tbody>${body||'<tr><td colspan="3" class="dr-center">ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
+        <tfoot><tr><th colspan="2">ಒಟ್ಟು ${label}</th><th class="dr-money">${money(total)}</th></tr></tfoot>
+      </table></div>`;
+    };
     const org=escapeReportText(document.getElementById("organizationName")?.value||"Trust Cash Book");
     const address=escapeReportText(document.getElementById("organizationAddress")?.value||"");
     output.innerHTML=`<div class="donation-report monthly-receipt-payment-report">
-      <header class="don-report-header" style="display:block;width:100%;text-align:center;margin:0 auto 12px">
-        <h2 style="text-align:center;margin:0 auto 4px">${org}</h2>
-        <p style="text-align:center;margin:3px auto">${address}</p>
-        <h3 style="text-align:center;margin:8px auto 4px">ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</h3>
-        <p style="text-align:center;margin:3px auto">ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
+      <header class="don-report-header" style="display:block!important;width:100%!important;text-align:center!important;margin:0 auto 10px!important">
+        <h2 style="text-align:center!important;margin:0 auto 4px!important">${org}</h2>
+        <p style="text-align:center!important;margin:3px auto!important">${address}</p>
+        <h3 style="text-align:center!important;margin:8px auto 4px!important">ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</h3>
+        <p style="text-align:center!important;margin:3px auto!important">ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
       </header>
-      <table class="don-report-table monthly-rp-table" style="width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid #000">
-        <colgroup><col style="width:10%"><col style="width:34%"><col style="width:19%"><col style="width:19%"><col style="width:18%"></colgroup>
-        <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ತಿಂಗಳು</th><th>ಒಟ್ಟು ಜಮಾ (₹)</th><th>ಒಟ್ಟು ಖರ್ಚು (₹)</th><th>ಉಳಿಕೆ (₹)</th></tr></thead>
-        <tbody>${rows||'<tr><td colspan="5">ಆಯ್ಕೆ ಮಾಡಿದ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.</td></tr>'}</tbody>
-        <tfoot><tr><th colspan="2">ಒಟ್ಟು</th><th class="num">${money(totalReceipts)}</th><th class="num">${money(totalPayments)}</th><th class="num">${money(totalReceipts-totalPayments)}</th></tr></tfoot>
-      </table></div>`;
+      <div class="monthly-fd-grid">
+        <section><h4>FD Close – ಮುಚ್ಚಿದ FD ಖಾತೆಗಳು</h4>${fdTable(closeRows,"ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ FD Close ವ್ಯವಹಾರಗಳಿಲ್ಲ.","ಒಟ್ಟು FD Close ಮೊತ್ತ")}</section>
+        <section><h4>FD New & Renewal – ಹೊಸ / ನವೀಕರಿಸಿದ FD ಖಾತೆಗಳು</h4>${fdTable(openRenewRows,"ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ FD New / Renewal ವ್ಯವಹಾರಗಳಿಲ್ಲ.","ಒಟ್ಟು FD New / Renewal ಮೊತ್ತ")}</section>
+      </div>
+      <div class="monthly-balance-grid">
+        ${balanceTable("OpeningBalance","ಆರಂಭಿಕ ಶಿಲ್ಕು")}
+        ${balanceTable("ClosingBalance","ಅಂತಿಮ ಶಿಲ್ಕು")}
+      </div>
+      <div class="monthly-cashbank-note">FD Close ವ್ಯವಹಾರಗಳು Dr ಆಧಾರದಲ್ಲಿ ಮತ್ತು FD New / Renewal ವ್ಯವಹಾರಗಳು Cr ಆಧಾರದಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ.</div>
+    </div>`;
     applyDonationReportGrid(output);
-    message.textContent=`ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ${months.length} ತಿಂಗಳುಗಳು.`;
+    message.textContent=`ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. FD Close: ${closeRows.length}, FD New / Renewal: ${openRenewRows.length}, ನಗದು/ಬ್ಯಾಂಕ್ ಖಾತೆಗಳು: ${cashBank.length}.`;
     return true;
   }catch(e){message.textContent="ಮಾಸಿಕ ವರದಿ ದೋಷ: "+(e.message||e);return false;}
 }
@@ -2584,7 +2623,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   try {
     const options = {
       margin: [5, 5, 5, 5],
-      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : selectedReportType === "general-ledgers" ? "General_Ledger_Report" : selectedReportType === "bank-ledgers" ? "Bank_Ledger_Report" : selectedReportType === "bank-donation" ? "Bank_Donation_Report" : selectedReportType === "donation-desc" ? "Donation_Descending_Report" : selectedReportType === "donation" ? "Donation_Register_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
+      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : selectedReportType === "general-ledgers" ? "General_Ledger_Report" : selectedReportType === "bank-ledgers" ? "Bank_Ledger_Report" : selectedReportType === "bank-donation" ? "Bank_Donation_Report" : selectedReportType === "donation-desc" ? "Donation_Descending_Report" : selectedReportType === "donation" ? "Donation_Register_Report" : selectedReportType === "monthly-receipt-payment" ? "Monthly_Receipt_Payment_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: {
         scale: 2,
@@ -2856,6 +2895,25 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
 #reportResult .donation-register-table td:nth-child(9),
 #reportResult .donation-register-table th:nth-child(10),
 #reportResult .donation-register-table td:nth-child(10) { font-size:7.5px!important; line-height:1.08!important; padding:2px!important; }
+
+/* v14: compact Donation Register columns and FD movement summary in Report 9. */
+#reportResult .donation-register-table { table-layout:fixed!important; }
+#reportResult .donation-register-table th,
+#reportResult .donation-register-table td { white-space:normal!important; }
+#reportResult .monthly-fd-grid,
+#reportResult .monthly-balance-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin:8px 0 12px; }
+#reportResult .monthly-fd-grid section,
+#reportResult .monthly-balance-panel { min-width:0; }
+#reportResult .monthly-fd-grid h4,
+#reportResult .monthly-balance-panel h4 { text-align:center!important;font-size:11px!important;margin:4px 0 5px!important;font-weight:700!important; }
+#reportResult .monthly-fd-table,
+#reportResult .monthly-balance-table { font-size:9px!important; }
+#reportResult .monthly-fd-table th,#reportResult .monthly-fd-table td,
+#reportResult .monthly-balance-table th,#reportResult .monthly-balance-table td { padding:3px 3px!important;font-size:9px!important;line-height:1.12!important; }
+#reportResult .mfd-sub { font-size:7px;line-height:1.05;margin-top:2px;color:#444;overflow-wrap:anywhere; }
+#reportResult .monthly-cashbank-note { text-align:center;font-size:8px;margin-top:4px;color:#444; }
+@media(max-width:700px){#reportResult .monthly-fd-grid,#reportResult .monthly-balance-grid{grid-template-columns:1fr;}}
+@media print {#reportResult .monthly-fd-grid,#reportResult .monthly-balance-grid{grid-template-columns:1fr 1fr;gap:6px;} }
 </style></head><body>
     <h2>${escapeReportText(org)}</h2><p>${escapeReportText(address)}</p>
     <h3>Cash / FD / Bank Balance ವರದಿ</h3>
