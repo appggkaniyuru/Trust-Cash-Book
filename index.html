@@ -1678,16 +1678,16 @@ function renderDonationList(items){
   const body=document.getElementById("donationListBody"),foot=document.getElementById("donationListFoot");body.replaceChildren();foot.replaceChildren();
   const count=document.getElementById("donationRecordCount");count.textContent=(items.length||0)+" Records";
   if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=10;td.textContent="Donation ದಾಖಲೆಗಳಿಲ್ಲ.";tr.appendChild(td);body.appendChild(tr);}
-  let total=0;
-  items.forEach(x=>{total+=Number(x.Amount||0);const tr=document.createElement("tr");
-    [donationDateDisplay(x.Date),x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(x.Amount),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});
+  let total=0,cashTotal=0,bankTotal=0;
+  items.forEach(x=>{const amountValue=Number(x.Amount||0);total+=amountValue;if(String(x.PayMode||"").toLowerCase()==="bank")bankTotal+=amountValue;else cashTotal+=amountValue;const tr=document.createElement("tr");
+    [donationDateDisplay(x.Date),x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(amountValue),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});
     const action=document.createElement("td"),edit=document.createElement("button"),del=document.createElement("button");
     edit.type=del.type="button";edit.className="app-btn";del.className="app-btn danger";edit.textContent="Edit";del.textContent="Delete";edit.style.marginRight="5px";
     edit.addEventListener("click",()=>editDonation(x.ID));del.addEventListener("click",()=>deleteDonationRow(x.ID));action.append(edit,del);tr.appendChild(action);body.appendChild(tr);
   });
-  const totalRow=document.createElement("tr");const label=document.createElement("th");label.colSpan=5;label.textContent="ಒಟ್ಟು Donation ಮೊತ್ತ";label.style.textAlign="right";
-  const amount=document.createElement("th");amount.textContent="₹ "+donationMoney(total);const rest=document.createElement("th");rest.colSpan=4;rest.textContent="";
-  totalRow.append(label,amount,rest);foot.appendChild(totalRow);
+  const totalRow=document.createElement("tr"),summary=document.createElement("th");summary.colSpan=10;summary.style.textAlign="center";summary.style.fontWeight="700";summary.style.padding="9px 6px";
+  summary.textContent="ನಗದು ರೂಪದಲ್ಲಿ ಧನ ಸಹಾಯ - ₹ "+donationMoney(cashTotal)+"  +  ಬ್ಯಾಂಕ್ ಖಾತೆಗಳಿಗೆ ಧನ ಸಹಾಯ ಜಮೆ - ₹ "+donationMoney(bankTotal)+"  =  ಒಟ್ಟು ಧನ ಸಹಾಯ ₹ "+donationMoney(total);
+  totalRow.appendChild(summary);foot.appendChild(totalRow);
 }
 function clearDonationForm(){document.getElementById("donationForm").reset();document.getElementById("donationDate").value=donationTodayDDMMYYYY();document.getElementById("donationEditId").value="";document.getElementById("donationSaveButton").textContent="SAVE";document.getElementById("donationBook").disabled=false;updateDonationPayMode();updateDonationReceiptNo();donationMsg("ಹೊಸ Donation ನಮೂದಿಸಲು ಸಿದ್ಧ.",true);}
 function editDonation(id){
