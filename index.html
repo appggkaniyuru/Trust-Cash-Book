@@ -1992,6 +1992,7 @@ async function createLedgerActivityReport(reportKind) {
     const data = await apiWithSession("getLedgerActivityReports", { fromDate: from, toDate: to });
     if (!data || !data.ok) throw new Error(data?.message || "ಖಾತೆಗಳ ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
     const accounts = reportKind === "bank" ? (data.bankAccounts || []) : (data.generalAccounts || []);
+    const fdAccounts = reportKind === "bank" ? (data.fdAccounts || []) : [];
     const title = reportKind === "bank" ? "ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ" : "ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ";
     const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
     const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
@@ -2023,6 +2024,34 @@ async function createLedgerActivityReport(reportKind) {
         </section>`;
     }).join("");
 
+    const fdAccountHtml = fdAccounts.length ? `
+      <h3 class="lar-section-heading">FD ಖಾತೆಗಳ ವರದಿ</h3>
+      ${fdAccounts.map(account => {
+        const rows = (account.transactions || []).map(tx => `
+          <tr>
+            <td class="lar-date">${formatReportDateDDMMYYYY(tx.VoucherDate)}</td>
+            <td>${escapeReportText(tx.Narration || tx.LedgerName || "")}
+              ${tx.VoucherNo ? `<div style="font-size:8px;color:#555">${escapeReportText(tx.VoucherNo)}</div>` : ""}
+            </td>
+            <td class="lar-money">${tx.DrCr === "DR" ? fmt(tx.Amount) : ""}</td>
+            <td class="lar-money">${tx.DrCr === "CR" ? fmt(tx.Amount) : ""}</td>
+          </tr>`).join("");
+        return `
+          <section class="lar-account">
+            <h4>${escapeReportText(account.LedgerName)}</h4>
+            <table>
+              <colgroup><col style="width:16%"><col style="width:46%"><col style="width:19%"><col style="width:19%"></colgroup>
+              <thead><tr><th>ದಿನಾಂಕ</th><th>ವಿವರ</th><th>ಜಮಾ ಮೊತ್ತ</th><th>ಖರ್ಚು ಮೊತ್ತ</th></tr></thead>
+              <tbody>${rows}</tbody>
+              <tfoot><tr>
+                <th colspan="2">ಒಟ್ಟು ${escapeReportText(account.LedgerName)}</th>
+                <td class="lar-money">${fmt(account.receiptTotal)}</td>
+                <td class="lar-money">${fmt(account.paymentTotal)}</td>
+              </tr></tfoot>
+            </table>
+          </section>`;
+      }).join("")}` : "";
+    const hasAnyAccounts = accounts.length + fdAccounts.length > 0;
     output.innerHTML = `
       <div class="report-result ledger-activity-report">
         <header class="lar-heading">
@@ -2030,10 +2059,13 @@ async function createLedgerActivityReport(reportKind) {
           <h3>${title}</h3>
           <p>ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
         </header>
-        ${accountHtml || `<div class="lar-empty">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ವ್ಯವಹಾರ ಇರುವ ಖಾತೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</div>`}
+        ${reportKind === "bank" && fdAccounts.length ? `<h3 class="lar-section-heading">ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವಿವರ</h3>` : ""}
+        ${accountHtml}
+        ${fdAccountHtml}
+        ${hasAnyAccounts ? "" : `<div class="lar-empty">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ವ್ಯವಹಾರ ಇರುವ ಖಾತೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</div>`}
       </div>`;
-    message.textContent = accounts.length
-      ? `${title} ಸಿದ್ಧವಾಗಿದೆ. ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ವ್ಯವಹಾರ ಇರುವ ${accounts.length} ಖಾತೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.`
+    message.textContent = hasAnyAccounts
+      ? `${title} ಸಿದ್ಧವಾಗಿದೆ. ಬ್ಯಾಂಕ್ ಖಾತೆಗಳು ${accounts.length}, FD ಖಾತೆಗಳು ${fdAccounts.length} — ವ್ಯವಹಾರ ಇರುವ ಖಾತೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.`
       : `${title}: ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಯಾವುದೇ ಖಾತೆ ವ್ಯವಹಾರಗಳಿಲ್ಲ.`;
     return true;
   } catch (error) {
