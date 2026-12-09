@@ -2589,21 +2589,23 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
 
 
 /* Donation reports 6 and 7 */
-.donation-report{background:#fff;color:#111;padding:12px;font-family:Arial,"Nirmala UI",sans-serif}
-.don-report-header{text-align:center;margin:0 0 12px}
+.donation-report{display:block;width:100%;box-sizing:border-box;background:#fff!important;color:#111!important;padding:12px;font-family:Arial,"Nirmala UI",sans-serif}
+.donation-report .don-report-header{display:block;width:100%;text-align:center!important;margin:0 auto 12px!important;padding:0 0 6px;box-sizing:border-box}
+.donation-report .don-report-header h2{display:block;width:100%;text-align:center!important;font-size:18px;font-weight:800;margin:0 0 4px!important;color:#111!important}
+.donation-report .don-report-header p,.donation-report .don-report-header h3{text-align:center!important;color:#111!important}
 .don-report-header h2{font-size:18px;margin:0 0 4px}
 .don-report-header h3{font-size:14px;margin:8px 0 4px}
 .don-report-header p{font-size:11px;margin:3px 0}
-.don-report-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px}
-.don-report-table th,.don-report-table td{border:1px solid #222;padding:6px 5px;background:#fff;vertical-align:middle;overflow-wrap:anywhere}
-.don-report-table thead th{font-weight:700;text-align:center;background:#f1f3f5}
+.donation-report table.don-report-table{display:table;width:100%!important;border:1.5px solid #000!important;border-collapse:collapse!important;border-spacing:0!important;table-layout:fixed;font-size:10px;background:#fff!important}
+.donation-report .don-report-table th,.donation-report .don-report-table td{border:1px solid #000!important;outline:0!important;padding:6px 5px;background:#fff!important;vertical-align:middle;overflow-wrap:anywhere;box-sizing:border-box}
+.donation-report .don-report-table thead th{font-weight:700;text-align:center!important;background:#e9edf2!important;border:1px solid #000!important}
 .don-report-table .dr-center{text-align:center}
 .don-report-table .dr-money{text-align:right;white-space:nowrap}
 .don-report-table .dr-total-label{text-align:right}
-.don-report-table tfoot th{font-weight:800;background:#f5f5f5}
+.donation-report .don-report-table tfoot th{font-weight:800;background:#f1f3f5!important;border:1px solid #000!important}
 .donation-desc-table{font-size:12px}
 .donation-desc-table th,.donation-desc-table td{padding:8px}
-@media print{.donation-report{padding:0}.don-report-table{break-inside:auto}.don-report-table tr{break-inside:avoid}}
+@media print{.donation-report{padding:0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.donation-report .don-report-header,.donation-report .don-report-header h2,.donation-report .don-report-header p,.donation-report .don-report-header h3{text-align:center!important}.donation-report table.don-report-table{width:100%!important;border:1.5px solid #000!important;border-collapse:collapse!important}.donation-report .don-report-table th,.donation-report .don-report-table td{border:1px solid #000!important}.don-report-table{break-inside:auto}.don-report-table tr{break-inside:avoid}}
 
 </style></head><body>
     <h2>${escapeReportText(org)}</h2><p>${escapeReportText(address)}</p>
