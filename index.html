@@ -16,7 +16,6 @@
       --success: #067647;
     }
     * { box-sizing: border-box; }
-    [hidden] { display:none !important; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -291,122 +290,6 @@
 #voucherPanel #vFDOptionArea select { width:100%; }
 
   
-
-/* Report 2: Two-sided Cash-Bank Book matching the supplied PDF */
-.cash-bank-book-report{background:#fff;color:#111;padding:10px;font-family:Arial,"Nirmala UI",sans-serif}
-.cash-bank-book-report .cb-book-heading{text-align:center;margin:0 0 12px}
-.cash-bank-book-report .cb-book-heading h2{font-size:16px;margin:0 0 3px}
-.cash-bank-book-report .cb-book-heading p{font-size:10px;margin:2px 0}
-.cash-bank-book-report .cb-book-heading h3{font-size:14px;margin:8px 0 3px}
-.cash-bank-book-report .cb-book-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
-.cash-bank-book-report .cb-book-side{min-width:0}
-.cash-bank-book-report .cb-book-side h4{text-align:center;border:1px solid #111;margin:0;padding:4px;font-size:11px}
-.cash-bank-book-report table{width:100%;border-collapse:collapse;table-layout:fixed}
-.cash-bank-book-report th,.cash-bank-book-report td{border:1px solid #111;padding:4px 3px;font-size:8px;line-height:1.25;vertical-align:middle;overflow-wrap:anywhere}
-.cash-bank-book-report th{text-align:center;font-weight:700}
-.cash-bank-book-report td.money{text-align:right;white-space:nowrap}
-.cash-bank-book-report td.date{white-space:nowrap}
-.cash-bank-book-report .cb-alignment-blank td{height:19px;line-height:19px;padding-top:0;padding-bottom:0}
-.cash-bank-book-report .cb-date-spacer td{
-  height:8px!important;
-  min-height:8px;
-  padding:0!important;
-  line-height:8px!important;
-  background:#fff;
-}
-.cash-bank-book-report .cb-balance-total-row th,
-.cash-bank-book-report .cb-balance-total-row td{
-  font-weight:800!important;
-}
-
-.cash-bank-book-report thead th:nth-child(3){overflow-wrap:anywhere;line-height:1.15}
-
-.cash-bank-book-report tfoot th,.cash-bank-book-report tfoot td{font-weight:700}
-
-.cash-bank-book-report tfoot tr{height:20px!important}
-.cash-bank-book-report tfoot th,
-.cash-bank-book-report tfoot td{height:20px!important;box-sizing:border-box}
-.cash-bank-book-report tfoot td.money,
-.cash-bank-book-report tfoot th.money{text-align:right!important;white-space:nowrap;padding-right:5px!important}
-.cash-bank-book-report .cb-grand-total-row th,
-.cash-bank-book-report .cb-grand-total-row td{font-weight:800!important}
-.cash-bank-book-report .cb-book-side table th,
-.cash-bank-book-report .cb-book-side table td,
-.cash-bank-book-report .cb-book-side table tr{background:#fff!important;background-color:#fff!important;background-image:none!important}
-@media print{
-  .cash-bank-book-report .cb-book-side table th,
-  .cash-bank-book-report .cb-book-side table td,
-  .cash-bank-book-report .cb-book-side table tr{background:#fff!important;background-color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .cash-bank-book-report tfoot tr,
-  .cash-bank-book-report tfoot th,
-  .cash-bank-book-report tfoot td{height:20px!important}
-}
-
-.cash-bank-book-report .cb-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px;text-align:center}
-.cash-bank-book-report .cb-signatures div{padding-top:22px;border-top:1px solid transparent;font-size:11px;font-weight:600}
-
-
-/* Report 3: paired receipt-payment statement */
-.receipt-payment-report{background:#fff!important;color:#111;padding:10px;font-family:Arial,"Nirmala UI",sans-serif;box-sizing:border-box}
-.receipt-payment-report .rp-heading{text-align:center;margin:0 0 12px}
-.receipt-payment-report .rp-heading h2{font-size:16px;margin:0 0 3px}
-.receipt-payment-report .rp-heading p{font-size:10px;margin:2px 0}
-.receipt-payment-report .rp-heading h3{font-size:14px;margin:8px 0 3px}
-.receipt-payment-report table{width:100%;border-collapse:collapse;border-spacing:0;table-layout:fixed;box-sizing:border-box}
-.receipt-payment-report th,.receipt-payment-report td{border:1px solid #222!important;padding:4px 3px;font-size:8px;line-height:1.25;vertical-align:middle;overflow-wrap:anywhere;background:#fff!important;background-color:#fff!important;background-image:none!important;box-sizing:border-box}
-.receipt-payment-report th{text-align:center;font-weight:700}
-.receipt-payment-report td.rp-money{text-align:right;white-space:nowrap}
-.receipt-payment-report td.rp-date{white-space:nowrap}
-.receipt-payment-report .rp-main-table{margin-top:8px}
-.receipt-payment-report .rp-main-table .rp-side-heading th{font-size:10px}
-.receipt-payment-report .rp-balance-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:12px;align-items:start}
-.receipt-payment-report .rp-balance-side{min-width:0;width:100%;}
-.receipt-payment-report .rp-balance-side h4{margin:0 0 5px;text-align:center;font-size:10px;font-weight:700;background:transparent!important}
-.receipt-payment-report .rp-balance-table,.receipt-payment-report .rp-balance-summary{margin:0;width:100%;border-collapse:collapse;table-layout:fixed}
-.receipt-payment-report .rp-balance-summary{margin-top:7px}
-.receipt-payment-report .rp-balance-table th,.receipt-payment-report .rp-balance-table td,.receipt-payment-report .rp-balance-summary th,.receipt-payment-report .rp-balance-summary td{border:1px solid #222!important;padding:4px 3px;font-size:8px;line-height:1.25;background:#fff!important}
-.receipt-payment-report .rp-total-row th,.receipt-payment-report .rp-total-row td,.receipt-payment-report .rp-balance-summary th,.receipt-payment-report .rp-balance-summary td{font-weight:800}
-.receipt-payment-report .rp-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px;text-align:center}
-.receipt-payment-report .rp-signatures div{padding-top:22px;font-size:11px;font-weight:600}
-@media print{
- @page{size:A4 landscape;margin:8mm}
- .receipt-payment-report{padding:0!important}
- .receipt-payment-report th,.receipt-payment-report td{font-size:7.5pt!important;padding:3px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .receipt-payment-report .rp-balance-pair{gap:0}
- .receipt-payment-report .rp-signatures{margin-top:24px}
-}
-@media(max-width:700px){.cash-bank-book-report .cb-book-columns{grid-template-columns:1fr}}
-@media print{
-  @page{size:A4 landscape;margin:8mm}
-  .cash-bank-book-report{padding:0!important}
-  .cash-bank-book-report .cb-book-columns{grid-template-columns:1fr 1fr!important;gap:7px!important}
-  .cash-bank-book-report th,.cash-bank-book-report td{font-size:7.5pt!important;padding:3px!important}
-  .cash-bank-book-report .cb-signatures{margin-top:28px}
-}
-
-
-/* Reports 4 & 5: account-wise activity statements */
-.ledger-activity-report{background:#fff;color:#111;padding:10px;font-family:Arial,"Nirmala UI",sans-serif}
-.ledger-activity-report .lar-heading{text-align:center;margin:0 0 12px}
-.ledger-activity-report .lar-heading h2{font-size:16px;margin:0 0 3px}
-.ledger-activity-report .lar-heading p{font-size:10px;margin:2px 0}
-.ledger-activity-report .lar-heading h3{font-size:14px;margin:8px 0 3px}
-.ledger-activity-report .lar-account{margin:0 0 14px;break-inside:avoid;page-break-inside:avoid}
-.ledger-activity-report .lar-account h4{text-align:center;font-size:11px;margin:8px 0 5px;color:#244a64}
-.ledger-activity-report table{width:100%;border-collapse:collapse;table-layout:fixed}
-.ledger-activity-report th,.ledger-activity-report td{border:1px solid #222;padding:5px 4px;font-size:9px;line-height:1.3;vertical-align:middle;overflow-wrap:anywhere;background:#fff!important}
-.ledger-activity-report th{text-align:center;font-weight:700}
-.ledger-activity-report td.lar-date{text-align:center;white-space:nowrap}
-.ledger-activity-report td.lar-money{text-align:right;white-space:nowrap}
-.ledger-activity-report tfoot th,.ledger-activity-report tfoot td{font-weight:800}
-.ledger-activity-report .lar-empty{text-align:center;padding:14px}
-@media print{
- @page{size:A4 portrait;margin:9mm}
- .ledger-activity-report{padding:0!important}
- .ledger-activity-report .lar-account{break-inside:avoid;page-break-inside:avoid}
- .ledger-activity-report th,.ledger-activity-report td{font-size:8pt!important;padding:4px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
-
 /* Cash FD Bank balance paired report */
 .cfb-report-heading{text-align:center;margin-bottom:12px}
 .cfb-report-heading h2{font-size:19px;margin:0 0 4px}
@@ -483,50 +366,7 @@
   }
 }
 
-  
-    /* Admin-only Cash Book user management */
-    .trust-user-box { border:1px solid #d4e0ec; border-radius:12px; padding:16px; margin:18px 0 22px; background:#fbfdff; }
-    .trust-user-box h3 { margin:0 0 8px; color:#17456e; font-size:17px; }
-    .trust-user-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:760px; }
-    .trust-user-grid .field { margin:8px 0; }
-    .trust-user-grid input { height:42px; }
-    .trust-user-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
-    .trust-user-list { display:grid; gap:8px; max-width:760px; margin-top:14px; }
-    .trust-user-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fff; }
-    .trust-user-row button { padding:6px 10px; }
-    @media(max-width:600px){ .trust-user-grid { grid-template-columns:1fr; } }
-
-
-/* Donation form: compact four-row layout matching the requested form. */
-#donationPanel .donation-form-grid{
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:8px 12px; max-width:100%; align-items:start;
-}
-#donationPanel .donation-form-grid .field{
-  margin:0; max-width:none; min-width:0; width:100%;
-}
-#donationPanel .donation-form-grid label{margin-bottom:5px;}
-#donationPanel .donation-form-grid input,
-#donationPanel .donation-form-grid select,
-#donationPanel .donation-form-grid textarea{width:100%; max-width:100%; box-sizing:border-box;}
-#donationPanel .donation-form-grid input,
-#donationPanel .donation-form-grid select{height:40px;}
-#donationPanel .donation-form-grid textarea{min-height:68px;}
-#donationPanel .donation-form-grid .donation-full{grid-column:1/-1;}
-#donationPanel .donation-list-table{width:100%; min-width:0; table-layout:fixed; border-collapse:collapse;}\n#donationPanel .donation-list-table th,#donationPanel .donation-list-table td{border:1px solid #222 !important;}
-#donationPanel .donation-list-table th,
-#donationPanel .donation-list-table td{padding:6px 4px; overflow-wrap:anywhere; vertical-align:middle;}
-#donationPanel .donation-list-table th{white-space:normal;}
-#donationPanel .donation-list-table td:nth-child(1){white-space:nowrap;}
-#donationPanel .donation-list-table td:nth-child(6){white-space:nowrap;}
-#donationPanel .donation-list-table td:nth-child(10){white-space:nowrap;}
-#donationPanel .donation-list-table td:nth-child(10) .app-btn{display:inline-flex!important;margin:2px 1px!important;padding:5px 6px!important;}
-@media(max-width:700px){
-  #donationPanel .donation-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-  #donationPanel .donation-form-grid .donation-full{grid-column:1/-1;}
-  #donationPanel .donation-list-table{min-width:900px;}
-}
-</style>
+  </style>
 </head>
 <body>
   <main class="login-card">
@@ -548,7 +388,7 @@
         <label for="cashBookUserRole">Cash Book Users</label>
         <select id="cashBookUserRole" name="cashBookUserRole" required
           style="width:100%;height:48px;padding:0 13px;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:15px;background:#fff;color:var(--text)">
-          <option value="ADMIN" selected>Admin</option>
+          <option value="">ಮೊದಲು Gmail ID ನಮೂದಿಸಿ</option>
         </select>
       </div>
 
@@ -571,7 +411,7 @@
       ನೋಂದಾಯಿತ Gmail ID ಮತ್ತು Cash Book Password ಪರಿಶೀಲನೆಯಾದ ನಂತರ ಮಾತ್ರ ಪ್ರವೇಶ.
       <br>Gmail ಖಾತೆಯ Password ಕೇಳಲಾಗುವುದಿಲ್ಲ.
     </p>
-    <p style="text-align:center;margin:16px 0 0">
+    <p style="text-align:center;margin:16px 0 0" hidden>
       <button type="button" id="showCreate" style="border:0;background:none;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
         ಮೊದಲ ಬಾರಿ Password ರಚಿಸಿ
       </button>
@@ -610,7 +450,7 @@
       <div class="app-top-row">
         <div>
           <h1>Trust Cash Book</h1>
-          <div class="app-meta">Login: <strong id="activeGmail"></strong> · Role: <strong id="activeRoleLabel">User</strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
+          <div class="app-meta">Login: <strong id="activeGmail"></strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
         </div>
         <button class="app-btn" id="logoutAppButton" type="button">Logout</button>
       </div>
@@ -622,8 +462,8 @@
         <button class="menu-card" data-open-panel="dataManagementPanel" type="button"><strong>1. Data Management</strong><span>ಸಂಸ್ಥೆಯ ವಿವರಗಳು ಮತ್ತು Financial Year Cash Book ನಿರ್ವಹಣೆ</span></button>
         <button class="menu-card" data-module="Ledger Entry" type="button"><strong>2. Ledger Entry</strong><span>Ledger ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
         <button class="menu-card" data-module="Voucher Entry" type="button"><strong>3. Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು Voucher History</span></button>
-        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>Cash / Bank ಮೂಲಕ ದೇಣಿಗೆ ಸ್ವೀಕೃತಿ ಮತ್ತು ರಶೀದಿ</span></button>
-        <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಿತ ವರದಿ: Cash / FD / Bank Balance</span></button>
+        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>Donation Receipt ಮತ್ತು ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>Cash Book ಮತ್ತು ಇತರೆ Reports – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
       </div>
       <div id="menuMessage" class="app-message"></div>
     </section>
@@ -641,60 +481,34 @@
       <button class="app-btn primary" id="saveOrganizationButton" type="button">ಸಂಸ್ಥೆಯ ವಿವರ Save ಮಾಡಿ</button>
       <div id="organizationMessage" class="app-message"></div>
 
-      <!-- ADMIN ONLY: Cash Book Users -->
-      <section id="trustUserManagement" class="trust-user-box">
-        <h3>Cash Book Users – User Management</h3>
-        <p class="app-meta">Admin ಮಾತ್ರ User ID ರಚಿಸಬಹುದು ಮತ್ತು Password ರಚಿಸಬಹುದು / ಬದಲಾಯಿಸಬಹುದು. Userಗಳಿಗೆ Reports ವೀಕ್ಷಣೆ ಮತ್ತು PDF Download ಮಾತ್ರ.</p>
-        <div class="trust-user-grid">
-          <div class="field">
-            <label for="trustUserId">User ID</label>
-            <input id="trustUserId" type="text" maxlength="60" autocomplete="off" placeholder="ಉದಾ: REPORTUSER01">
-          </div>
-          <div class="field">
-            <label for="trustUserPassword">Password</label>
-            <input id="trustUserPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="ಹೊಸ Password ನಮೂದಿಸಿ">
-          </div>
-          <div class="field">
-            <label for="trustUserConfirmPassword">Confirm Password</label>
-            <input id="trustUserConfirmPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="Password ಮತ್ತೆ ನಮೂದಿಸಿ">
-          </div>
+      <section id="adminUserManagement" style="margin-top:26px;padding:18px;border:1px solid #d8e0ec;border-radius:12px;background:#f8fbff">
+        <h2 style="font-size:19px;margin:0 0 8px">Cash Book Users – Password ರಚನೆ</h2>
+        <p class="app-meta" style="margin:0 0 14px">Admin ಮಾತ್ರ ಹೊಸ User ರಚಿಸಬಹುದು ಅಥವಾ ಈಗಿರುವ User Password ಬದಲಾಯಿಸಬಹುದು.</p>
+        <div class="field">
+          <label for="newUserId">User ID</label>
+          <input id="newUserId" type="text" maxlength="80" autocomplete="off" placeholder="ಉದಾ: ACCOUNTANT01">
         </div>
-        <div class="trust-user-actions">
-          <button class="app-btn primary" id="createTrustUserButton" type="button">Create User / Update Password</button>
-          <button class="app-btn" id="clearTrustUserFormButton" type="button">Clear</button>
-          <button class="app-btn" id="refreshTrustUsersButton" type="button">Refresh Users</button>
+        <input type="hidden" id="newUserRole" value="USER">
+        <div class="field">
+          <label for="newUserPassword">ಹೊಸ Cash Book Password</label>
+          <input id="newUserPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು">
         </div>
-        <div id="trustUserMessage" class="app-message"></div>
-        <div id="trustUserList" class="trust-user-list">
-          <div class="app-meta">User ಪಟ್ಟಿ ಲೋಡ್ ಮಾಡಲು Refresh Users ಒತ್ತಿರಿ.</div>
+        <div class="field">
+          <label for="confirmUserPassword">Confirm Password</label>
+          <input id="confirmUserPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="Password ಮತ್ತೆ ನಮೂದಿಸಿ">
         </div>
+        <button class="app-btn primary" id="createCashBookUserButton" type="button">User Password ರಚಿಸಿ / Update ಮಾಡಿ</button>
+        <div id="userManagementMessage" class="app-message"></div>
+        <p class="app-meta" style="margin:10px 0 0">Password ಅನ್ನು Google Sheetsನಲ್ಲಿ ಓದಬಹುದಾದ ರೂಪದಲ್ಲಿ ಉಳಿಸುವುದಿಲ್ಲ; ಸುರಕ್ಷಿತ Hash ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ. ರಚಿಸಿದ Password ಅನ್ನು ಸಂಬಂಧಿಸಿದ Userಗೆ ಸುರಕ್ಷಿತವಾಗಿ ನೀಡಿ.</p>
       </section>
-      <!-- END ADMIN ONLY: Cash Book Users -->
 
-      <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
-      <section id="receiptStockAdminBox" class="trust-user-box">
-        <h3>Receipt Book Stock – ರಶೀದಿ ಪುಸ್ತಕ ನಿರ್ವಹಣೆ</h3>
-        <p class="app-meta">Current Receipt No ಎಂದರೆ ಮುಂದಿನದಾಗಿ ನೀಡಬೇಕಾದ ರಶೀದಿ ಸಂಖ್ಯೆ. Donation Save ಯಶಸ್ವಿಯಾದ ನಂತರ ಮಾತ್ರ ಮುಂದಿನ ಸಂಖ್ಯೆಗೆ ಹೆಚ್ಚುತ್ತದೆ.</p>
-        <div class="trust-user-grid">
-          <div class="field"><label for="rbBookNo">Book No</label><input id="rbBookNo" maxlength="30" placeholder="001"></div>
-          <div class="field"><label for="rbFrom">From Receipt No</label><input id="rbFrom" type="number" min="1"></div>
-          <div class="field"><label for="rbTo">To Receipt No</label><input id="rbTo" type="number" min="1"></div>
-          <div class="field"><label for="rbCurrent">Current Receipt No (ಮುಂದಿನ ಸಂಖ್ಯೆ)</label><input id="rbCurrent" type="number" min="1"></div>
-          <div class="field"><label><input id="rbActive" type="checkbox" checked> Active</label></div>
-        </div>
-        <input type="hidden" id="rbBookID">
-        <div class="trust-user-actions"><button class="app-btn primary" id="rbSaveButton" type="button">Save Receipt Book</button><button class="app-btn" id="rbClearButton" type="button">New / Clear</button><button class="app-btn" id="rbRefreshButton" type="button">Refresh List</button></div>
-        <div id="rbMessage" class="app-message"></div><div id="rbList" class="trust-user-list"></div>
-      </section>
       <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
       <h2>Create New Cash Book</h2>
       <div class="field">
-        <label for="financialYearInput">Financial Year ನಮೂದಿಸಿ (ಉದಾ: 2026-2027)</label>
-        <input id="financialYearInput" type="text" inputmode="numeric" maxlength="9"
-          placeholder="2026-2027" autocomplete="off" pattern="\d{4}-\d{4}"
-          style="width:100%;height:48px;padding:0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff">
-        <div id="financialYearPeriod" class="app-meta" style="margin-top:8px">ಅವಧಿ: ವರ್ಷ ನಮೂದಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.</div>
-        <small class="app-meta">Cash Bookಗೆ 01-04-YYYY ರಿಂದ ಮುಂದಿನ ವರ್ಷದ 31-03-YYYY ವರೆಗೆ ಮಾತ್ರ ವ್ಯವಹಾರ ದಿನಾಂಕ ಮಾನ್ಯ.</small>
+        <label for="financialYear">Financial Year ಆಯ್ಕೆಮಾಡಿ</label>
+        <select id="financialYear" style="width:100%;height:48px;padding:0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff">
+          <option value="">Financial Year ಆಯ್ಕೆಮಾಡಿ</option>
+        </select>
       </div>
       <button class="app-btn primary" id="createYearButton" type="button">Create New Cash Book</button>
       <div id="yearMessage" class="app-message"></div>
@@ -919,7 +733,7 @@
       </div>
       <div id="vStatus" class="status">Voucher Entry Form ಸಿದ್ಧವಾಗಿದೆ.</div>
       <div id="voucherApiNotice" class="app-message ok" style="display:block">
-        Voucher Save, History ಮತ್ತು Balance Google Sheets API ಮೂಲಕ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ.
+        Voucher Save, Edit, Balance ಮತ್ತು Transaction History ಅನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ Google Sheets APIಗೆ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ.
       </div>
     </div>
 
@@ -956,18 +770,6 @@
   </div>
 
   
-<div class="tile" id="voucherBulkUploadBox" style="margin-top:14px">
-  <div class="ledger-list-heading"><h3>Voucher Bulk Upload / Download</h3><span>CSV File Import / Export</span></div>
-  <p class="app-meta">CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ Import ಮಾಡಿ. ಸಾಮಾನ್ಯ Dr / Cr Voucher ದಾಖಲೆಗಳು ಮಾತ್ರ; Contra ಮತ್ತು FD Renewal ಅನ್ನು Voucher Form ಮೂಲಕ ದಾಖಲಿಸಿ.</p>
-  <div class="ledger-actions">
-    <input type="file" id="voucherCsvFile" accept=".csv,text/csv" style="max-width:320px;font-size:12px">
-    <button type="button" class="app-btn primary" id="importVoucherButton">Import Vouchers</button>
-    <button type="button" class="app-btn" id="downloadVoucherTemplate">Download CSV Template</button>
-    <button type="button" class="app-btn" id="exportVoucherCsvButton">Download Voucher CSV</button>
-  </div>
-  <div id="voucherImportMessage" class="app-message">CSV File ಆಯ್ಕೆಮಾಡಿ Import Vouchers ಕ್ಲಿಕ್ ಮಾಡಿ.</div>
-</div>
-
 <div class="tile" style="margin-top:16px">
 
   <div class="row list-heading">
@@ -1010,52 +812,6 @@
 </div>
 
 </section>
-
-    <section id="donationPanel" class="app-panel">
-      <div class="app-top-row"><div><h2>Donation Entry</h2><p class="app-meta">Access Table: tblDonation · Receipt Book: tblReceiptBookStock</p></div><button class="app-btn" id="donationBackButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button></div>
-      <form id="donationForm" class="trust-user-box">
-        <input type="hidden" id="donationEditId">
-        <div class="trust-user-grid donation-form-grid">
-          <div class="field"><label for="donationDate">ದಿನಾಂಕ *</label><input id="donationDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" required></div>
-          <div class="field"><label for="donationBook">ರಶೀದಿ ಪುಸ್ತಕ ಸಂಖ್ಯೆ *</label><select id="donationBook" required><option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option></select></div>
-          <div class="field"><label for="donationReceiptNo">ರಶೀದಿ ಸಂಖ್ಯೆ</label><input id="donationReceiptNo" readonly placeholder="ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬರುತ್ತದೆ"></div>
-          <div class="field donation-full"><label for="donationDonor">ದಾನಿಯ ಹೆಸರು *</label><input id="donationDonor" required maxlength="255"></div>
-          <div class="field"><label for="donationPayMode">ಪಾವತಿ ವಿಧ *</label><select id="donationPayMode"><option value="Cash">Cash</option><option value="Bank">Bank</option></select></div>
-          <div class="field"><label for="donationAmount">ಮೊತ್ತ (₹) *</label><input id="donationAmount" type="number" min="0.01" step="0.01" required></div>
-          <div class="field" id="donationBankWrap" hidden><label for="donationBank">Bank Ledger *</label><select id="donationBank"><option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option></select></div>
-          <div class="field" id="donationUtrWrap" hidden><label for="donationUtr">UTR Number *</label><input id="donationUtr" maxlength="100"></div>
-          <div class="field donation-full"><label for="donationNarration">ವಿವರಣೆ</label><textarea id="donationNarration" rows="2"></textarea></div>
-        </div>
-        <div class="trust-user-actions"><button class="app-btn primary" id="donationSaveButton" type="submit">SAVE</button><button class="app-btn" id="donationNewButton" type="button">NEW</button><button class="app-btn" id="donationRefreshButton" type="button">Refresh List</button></div>
-        <div id="donationMessage" class="app-message"></div>
-      </form>
-      <section class="trust-user-box">
-        <div class="app-top-row"><h3>Donation List</h3><strong id="donationRecordCount">0 Records</strong></div>
-        <div class="ledger-list-box" id="donationBulkUploadBox">
-          <div class="ledger-list-heading"><h3>Donation Bulk Upload / Download</h3><span>CSV File Import / Export</span></div>
-          <p class="app-meta">CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ Import ಮಾಡಿ. Receipt Book No ಮತ್ತು Receipt No ಕಡ್ಡಾಯ. ಗರಿಷ್ಠ 1000 ದಾಖಲೆಗಳು.</p>
-          <div class="ledger-actions">
-            <input type="file" id="donationCsvFile" accept=".csv,text/csv" style="max-width:320px;font-size:12px">
-            <button type="button" class="app-btn primary" id="importDonationButton">Import Donations</button>
-            <button type="button" class="app-btn" id="downloadDonationTemplate">Download CSV Template</button>
-            <button type="button" class="app-btn" id="exportDonationCsvButton">Download Donation CSV</button>
-          </div>
-          <div id="donationImportMessage" class="app-message">CSV File ಆಯ್ಕೆಮಾಡಿ Import Donations ಕ್ಲಿಕ್ ಮಾಡಿ.</div>
-        </div>
-        <div class="table-wrap donation-table-wrap">
-          <table class="donation-list-table">
-            <colgroup>
-              <col style="width:9%"><col style="width:7%"><col style="width:7%">
-              <col style="width:15%"><col style="width:8%"><col style="width:9%">
-              <col style="width:15%"><col style="width:11%"><col style="width:10%"><col style="width:9%">
-            </colgroup>
-            <thead><tr><th>ದಿನಾಂಕ</th><th>Receipt Book</th><th>Receipt No</th><th>ದಾನಿಯ ಹೆಸರು</th><th>ಪಾವತಿ ವಿಧ</th><th>ಮೊತ್ತ (₹)</th><th>Bank Ledger</th><th>UTR</th><th>ವಿವರಣೆ</th><th>Action</th></tr></thead>
-            <tbody id="donationListBody"><tr><td colspan="10" class="donation-empty">Donation ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr></tbody>
-            <tfoot id="donationListFoot"></tfoot>
-          </table>
-        </div>
-      </section>
-    </section>
 
     <section id="reportsPanel" class="app-panel">
       <div class="app-top-row" style="margin-bottom:14px">
@@ -1102,7 +858,7 @@
           </label>
           <label class="reports-option">
             <input type="radio" name="reportType" value="cash-donation">
-            <span>7. ನಗದು ಧನಸಹಾಯದ ವರದಿ</span>
+            <span>7. ಧನ ಸಹಾಯದ ಮೊತ್ತದ ಇಳಿಕೆ ಕ್ರಮದ ವರದಿ</span>
           </label>
           <label class="reports-option">
             <input type="radio" name="reportType" value="donation">
@@ -1176,76 +932,6 @@
       messageBox.textContent = text;
       messageBox.className = "message " + type;
     }
-
-    let lastTrustUserListGmail = "";
-    let trustUserListRequest = 0;
-
-    async function loadTrustUsersForLogin(force = false) {
-      const gmail = String(gmailInput.value || "").trim().toLowerCase();
-      const select = document.getElementById("cashBookUserRole");
-      if (!gmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail)) return;
-
-      // Do not reload repeatedly for the same Trust Gmail ID.
-      if (!force && gmail === lastTrustUserListGmail) return;
-
-      const previousSelection = select.value || "ADMIN";
-      const requestNo = ++trustUserListRequest;
-      lastTrustUserListGmail = gmail;
-      select.disabled = true;
-      select.title = "Trust Users ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...";
-
-      try {
-        const result = await callCashBookApi("getTrustCashBookUsers", { gmailId: gmail });
-        if (requestNo !== trustUserListRequest) return;
-        if (!result || !result.ok) {
-          throw new Error(result?.message || "User ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-        }
-
-        const users = Array.isArray(result.users) ? result.users : [];
-        const options = [new Option("Admin", "ADMIN")];
-        const seen = new Set(["ADMIN"]);
-
-        users
-          .filter(user => String(user.role || "USER").toUpperCase() === "USER")
-          .forEach(user => {
-            const id = String(user.userId || user.UserID || "").trim();
-            const value = "USER:" + id;
-            if (id && !seen.has(value)) {
-              options.push(new Option(id, value));
-              seen.add(value);
-            }
-          });
-
-        // Replace options only after the API response, then retain the user's
-        // current selection if it still belongs to this Trust.
-        select.replaceChildren(...options);
-        const selectionStillExists = Array.from(select.options)
-          .some(option => option.value === previousSelection);
-        select.value = selectionStillExists ? previousSelection : "ADMIN";
-
-        select.title = users.length
-          ? "Admin ಮತ್ತು ಈ Trustಗೆ ಸೇರಿದ Users"
-          : "ಈ Trustಗೆ ಇನ್ನೂ Reports Users ರಚಿಸಲಾಗಿಲ್ಲ.";
-      } catch (err) {
-        if (requestNo !== trustUserListRequest) return;
-        select.title = "Report User ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ: " + (err.message || "API ದೋಷ");
-        // Keep the existing Admin/Users options visible on a refresh error.
-      } finally {
-        if (requestNo === trustUserListRequest) select.disabled = false;
-      }
-    }
-
-    // Load the list when the Trust Gmail ID is first entered or changed.
-    // Do not reload on User dropdown focus/click or Gmail blur: doing so can
-    // reset the selected User while the user is entering the password.
-    gmailInput.addEventListener("input", () => {
-      const gmail = String(gmailInput.value || "").trim().toLowerCase();
-      if (gmail && gmail !== lastTrustUserListGmail) loadTrustUsersForLogin(true);
-    });
-    gmailInput.addEventListener("change", () => loadTrustUsersForLogin(true));
-    window.addEventListener("load", () => loadTrustUsersForLogin(true));
-    window.addEventListener("pageshow", () => loadTrustUsersForLogin(false));
-    if (gmailInput.value.trim()) loadTrustUsersForLogin(true);
 
     const createPanel = document.getElementById("createPanel");
     const createMessage = document.getElementById("createMessage");
@@ -1321,55 +1007,76 @@
       });
     });
 
+    // Trust Gmail ಆಧಾರವಾಗಿ ಆ Trustನ Users ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡುವುದು.
+    const userSelect = document.getElementById("cashBookUserRole");
+    let userListRequest = 0;
+    async function loadTrustUsers() {
+      const gmail = gmailInput.value.trim().toLowerCase();
+      const requestId = ++userListRequest;
+      userSelect.innerHTML = '<option value="">Users ಲೋಡ್ ಆಗುತ್ತಿದ್ದಾರೆ...</option>';
+      userSelect.disabled = true;
+      if (!gmail) {
+        userSelect.innerHTML = '<option value="">ಮೊದಲು Gmail ID ನಮೂದಿಸಿ</option>';
+        userSelect.disabled = false;
+        return;
+      }
+      try {
+        const result = await callCashBookApi("getTrustCashBookUsers", { gmailId: gmail });
+        if (requestId !== userListRequest) return;
+        userSelect.innerHTML = '<option value="">Cash Book User ಆಯ್ಕೆಮಾಡಿ</option>';
+        if (result && result.ok && Array.isArray(result.users)) {
+          result.users.forEach(user => {
+            const option = document.createElement("option");
+            option.value = user.userId;
+            option.textContent = user.userName ? `${user.userName} (${user.userId})` : user.userId;
+            userSelect.appendChild(option);
+          });
+          if (!result.users.length) userSelect.innerHTML = '<option value="">ಈ Trustಗೆ Users ಇನ್ನೂ ರಚಿಸಿಲ್ಲ</option>';
+        } else {
+          userSelect.innerHTML = '<option value="">Users ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ</option>';
+        }
+      } catch (err) {
+        if (requestId === userListRequest) userSelect.innerHTML = '<option value="">Server ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ</option>';
+      } finally {
+        if (requestId === userListRequest) userSelect.disabled = false;
+      }
+    }
+    gmailInput.addEventListener("change", loadTrustUsers);
+    gmailInput.addEventListener("blur", () => {
+      if (gmailInput.value.trim()) loadTrustUsers();
+    });
+
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       messageBox.className = "message";
       const gmail = gmailInput.value.trim().toLowerCase();
       const password = passwordInput.value;
-      const selectedUser = document.getElementById("cashBookUserRole").value;
-
-      if (!gmail || !password) {
-        showMessage("Gmail ID ಮತ್ತು Cash Book Password ನಮೂದಿಸಿ.", "error");
+      const userId = userSelect.value;
+      if (!gmail || !userId || !password) {
+        showMessage("Trust Gmail ID, Cash Book User ಮತ್ತು Password ನಮೂದಿಸಿ.", "error");
         return;
       }
-      if (!selectedUser) {
-        showMessage("Cash Book User ಆಯ್ಕೆಮಾಡಿ.", "error");
-        return;
-      }
-
       loginButton.disabled = true;
       loginButton.textContent = "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...";
-      const loginRequest = selectedUser === "ADMIN"
-        ? callCashBookApi("loginCashBook", { gmailId: gmail, password: password })
-        : callCashBookApi("loginTrustCashBookUser", {
-            gmailId: gmail,
-            userId: selectedUser.substring(5),
-            password: password
-          });
-
-      loginRequest.then(async result => {
-        if (!result || !result.ok) {
-          showMessage(result && result.message ? result.message : "Login ವಿಫಲವಾಗಿದೆ.", "error");
-          return;
-        }
-        const expectedRole = selectedUser === "ADMIN" ? "ADMIN" : "USER";
-        const authenticatedRole = String(result.role || "USER").toUpperCase();
-        if (authenticatedRole !== expectedRole) {
-          showMessage("ಆಯ್ಕೆ ಮಾಡಿದ User Roleಗೆ Login ಅನುಮತಿ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.", "error");
-          return;
-        }
-        sessionStorage.setItem("cashBookSessionToken", result.token);
-        sessionStorage.setItem("cashBookGmailId", result.gmailId || gmail);
-        sessionStorage.setItem("cashBookRole", authenticatedRole);
-        sessionStorage.setItem("cashBookUserId", result.userId || (selectedUser === "ADMIN" ? "ADMIN" : selectedUser.substring(5)));
-        passwordInput.value = "";
-        await openCashBookApp(result.gmailId || gmail);
-      })
-      .catch(error => showMessage(error.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", "error"))
-      .finally(() => {
-        loginButton.disabled = false;
-        loginButton.textContent = "Login";
-      });
+      callCashBookApi("loginTrustCashBookUser", { gmailId: gmail, userId, password })
+        .then(async result => {
+          if (!result || !result.ok) {
+            showMessage(result && result.message ? result.message : "Login ವಿಫಲವಾಗಿದೆ.", "error");
+            return;
+          }
+          sessionStorage.setItem("cashBookSessionToken", result.token);
+          sessionStorage.setItem("cashBookGmailId", result.gmailId);
+          sessionStorage.setItem("cashBookUserId", result.userId || userId);
+          sessionStorage.setItem("cashBookUserName", result.userName || userId);
+          sessionStorage.setItem("cashBookRole", result.role || "USER");
+          passwordInput.value = "";
+          await openCashBookApp(result.gmailId);
+        })
+        .catch(error => showMessage(error.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", "error"))
+        .finally(() => {
+          loginButton.disabled = false;
+          loginButton.textContent = "Login";
+        });
     });
 
     // Main Menu + Data Management (Google Sheets via Apps Script API)
@@ -1378,31 +1085,28 @@
     const mainMenuPanel = document.getElementById("mainMenuPanel");
     const dataManagementPanel = document.getElementById("dataManagementPanel");
     const appToken = () => sessionStorage.getItem("cashBookSessionToken") || "";
-    const activeRole = () => String(sessionStorage.getItem("cashBookRole") || "USER").toUpperCase();
-    const isAdmin = () => activeRole() === "ADMIN";
 
-    function applyRolePermissions() {
-      const admin = isAdmin();
-      document.querySelectorAll('#mainMenuPanel [data-open-panel], #mainMenuPanel [data-module="Ledger Entry"], #mainMenuPanel [data-module="Voucher Entry"]').forEach(el => {
-        el.hidden = !admin;
-      });
-      document.getElementById("dataManagementPanel").hidden = !admin;
-      document.getElementById("ledgerPanel").hidden = !admin;
-      document.getElementById("voucherPanel").hidden = !admin;
-      document.getElementById("donationPanel").hidden = false;
-      document.getElementById("receiptStockAdminBox").hidden = !admin;
-      const excelButton = document.getElementById("reportExcelButton");
-      if (excelButton) excelButton.hidden = !admin;
-      document.getElementById("activeRoleLabel").textContent = admin ? "Admin" : "User (Donation Entry + Reports)";
+    function currentCashBookRole() {
+      return String(sessionStorage.getItem("cashBookRole") || "USER").toUpperCase();
     }
-
+    function applyRoleAccess() {
+      const isAdmin = currentCashBookRole() === "ADMIN";
+      document.querySelectorAll("#mainMenuPanel [data-open-panel], #mainMenuPanel [data-module]").forEach(button => {
+        const isReports = button.dataset.module === "Reports";
+        button.hidden = !isAdmin && !isReports;
+      });
+      const userAdminPanel = document.getElementById("adminUserManagement");
+      if (userAdminPanel) userAdminPanel.hidden = !isAdmin;
+    }
     function showAppPanel(panelId) {
-      if (!isAdmin() && panelId !== "mainMenuPanel" && panelId !== "reportsPanel" && panelId !== "donationPanel") {
-        showAppPanel("reportsPanel");
+      const isAdmin = currentCashBookRole() === "ADMIN";
+      if (!isAdmin && panelId !== "mainMenuPanel" && panelId !== "reportsPanel") {
+        showAppPanel("mainMenuPanel");
         return;
       }
       document.querySelectorAll("#appShell .app-panel").forEach(p => p.classList.remove("active"));
-      document.getElementById(panelId).classList.add("active");
+      const target = document.getElementById(panelId);
+      if (target) target.classList.add("active");
     }
     function setAppMessage(id, text, ok) {
       const el = document.getElementById(id);
@@ -1416,117 +1120,12 @@
     async function apiWithSession(action, extra = {}) {
       return callCashBookApi(action, { token: appToken(), ...extra });
     }
-
-    function setTrustUserMessage(message, ok) {
-      const el = document.getElementById("trustUserMessage");
-      if (!el) return;
-      el.textContent = message || "";
-      el.className = "app-message " + (ok ? "ok" : "error");
-    }
-
-    function clearTrustUserForm() {
-      document.getElementById("trustUserId").value = "";
-      document.getElementById("trustUserPassword").value = "";
-      document.getElementById("trustUserConfirmPassword").value = "";
-      setTrustUserMessage("", false);
-    }
-
-    async function refreshTrustUserList() {
-      if (!isAdmin()) return;
-      const host = document.getElementById("trustUserList");
-      host.textContent = "User ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...";
-      try {
-        const result = await apiWithSession("adminListCashBookUsers");
-        if (!result || !result.ok) throw new Error(result?.message || "User ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-        const users = Array.isArray(result.users) ? result.users : [];
-        host.innerHTML = "";
-        if (!users.length) {
-          host.textContent = "ಇನ್ನೂ ಯಾವುದೇ User ರಚಿಸಲಾಗಿಲ್ಲ.";
-          return;
-        }
-        users.forEach(user => {
-          const row = document.createElement("div");
-          row.className = "trust-user-row";
-          const label = document.createElement("strong");
-          label.textContent = String(user.userId || user.UserID || "");
-          const role = document.createElement("span");
-          role.className = "app-meta";
-          role.textContent = "Reports ಮಾತ್ರ";
-          const choose = document.createElement("button");
-          choose.type = "button";
-          choose.className = "app-btn";
-          choose.textContent = "Password ಬದಲಾಯಿಸಿ";
-          choose.addEventListener("click", () => {
-            document.getElementById("trustUserId").value = String(user.userId || user.UserID || "");
-            document.getElementById("trustUserPassword").focus();
-            setTrustUserMessage("ಆಯ್ಕೆ ಮಾಡಿದ Userಗೆ ಹೊಸ Password ನಮೂದಿಸಿ.", true);
-          });
-          row.append(label, role, choose);
-          host.appendChild(row);
-        });
-      } catch (err) {
-        host.textContent = "User ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ: " + (err.message || "Server API ದೋಷ.");
-      }
-    }
-
-    document.getElementById("createTrustUserButton").addEventListener("click", async () => {
-      if (!isAdmin()) {
-        setTrustUserMessage("ಈ ಕಾರ್ಯ Adminಗೆ ಮಾತ್ರ ಅನುಮತಿ ಇದೆ.", false);
-        return;
-      }
-      const userId = document.getElementById("trustUserId").value.trim();
-      // Ignore accidental leading/trailing spaces from keyboard or paste.
-      // The same normalized value is compared and sent to Apps Script.
-      const password = document.getElementById("trustUserPassword").value.trim();
-      const confirmPassword = document.getElementById("trustUserConfirmPassword").value.trim();
-      if (!userId || !password || !confirmPassword) {
-        setTrustUserMessage("User ID, Password ಮತ್ತು Confirm Password ನಮೂದಿಸಿ.", false);
-        return;
-      }
-      if (!/^[A-Za-z0-9._-]{3,60}$/.test(userId)) {
-        setTrustUserMessage("User ID 3–60 ಅಕ್ಷರಗಳಿರಲಿ; English ಅಕ್ಷರ, ಸಂಖ್ಯೆ, dot, underscore ಅಥವಾ hyphen ಮಾತ್ರ ಬಳಸಿ.", false);
-        return;
-      }
-      if (password.length < 8) {
-        setTrustUserMessage("Password ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳಿರಬೇಕು.", false);
-        return;
-      }
-      if (password !== confirmPassword) {
-        setTrustUserMessage("Password ಮತ್ತು Confirm Password ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.", false);
-        return;
-      }
-      const button = document.getElementById("createTrustUserButton");
-      button.disabled = true;
-      button.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
-      try {
-        const result = await apiWithSession("adminCreateOrUpdateCashBookUser", {
-          userId,
-          password,
-          confirmPassword
-        });
-        if (!result || !result.ok) throw new Error(result?.message || "User ರಚನೆ / Password Update ವಿಫಲವಾಗಿದೆ.");
-        document.getElementById("trustUserId").value = "";
-        document.getElementById("trustUserPassword").value = "";
-        document.getElementById("trustUserConfirmPassword").value = "";
-        setTrustUserMessage(result.message || "User ವಿವರಗಳು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.", true);
-        await refreshTrustUserList();
-      } catch (err) {
-        setTrustUserMessage(err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", false);
-      } finally {
-        button.disabled = false;
-        button.textContent = "Create User / Update Password";
-      }
-    });
-
-    document.getElementById("clearTrustUserFormButton").addEventListener("click", clearTrustUserForm);
-    document.getElementById("refreshTrustUsersButton").addEventListener("click", refreshTrustUserList);
     async function openCashBookApp(gmail) {
       document.body.classList.add("cashbook-authenticated");
       loginCard.style.display = "none";
       appShell.style.display = "block";
       document.getElementById("activeGmail").textContent = gmail || sessionStorage.getItem("cashBookGmailId") || "";
-      applyRolePermissions();
-      document.getElementById("donationDate").value = donationTodayDDMMYYYY();
+      applyRoleAccess();
       showAppPanel("mainMenuPanel");
       const result = await apiWithSession("getCashBookDashboard");
       if (!result || !result.ok) {
@@ -1541,49 +1140,24 @@
       document.getElementById("organizationName").value = org.name || "";
       document.getElementById("organizationAddress").value = org.address || "";
       renderYearList(result.cashBooks || []);
-      updateFinancialYearPeriod();
+      populateFinancialYears();
       if (result.selectedFinancialYear) {
         document.getElementById("activeYear").textContent = result.selectedFinancialYear;
       }
-      if (isAdmin()) { await refreshTrustUserList(); await refreshReceiptStock().catch(e=>receiptStockMsg(e.message,false)); }
     }
-    function normalizeFinancialYearInput(raw) {
-      const value = String(raw || "").trim().replace(/[\s–—]/g, "-");
-      const match = value.match(/^(\d{4})-(\d{2}|\d{4})$/);
-      if (!match) throw new Error("Financial Year ಅನ್ನು 2026-2027 ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.");
-      const startYear = Number(match[1]);
-      const endYear = Number(match[2].length === 2 ? String(startYear + 1).slice(-2) : match[2]);
-      const expected = startYear + 1;
-      if (!Number.isInteger(startYear) || startYear < 1900 || startYear > 9998 ||
-          (match[2].length === 2 ? Number(match[2]) !== expected % 100 : endYear !== expected)) {
-        throw new Error("Financial Year ಸರಿಯಾಗಿಲ್ಲ. ಉದಾ: 2026-2027.");
+    function populateFinancialYears() {
+      const select = document.getElementById("financialYear");
+      if (select.options.length > 1) return;
+      const now = new Date();
+      const start = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+      for (let y = start - 10; y <= start + 2; y++) {
+        const fy = y + "-" + String((y + 1) % 100).padStart(2, "0");
+        const option = document.createElement("option");
+        option.value = fy; option.textContent = fy;
+        select.appendChild(option);
       }
-      return { startYear, endYear: expected, apiValue: startYear + "-" + String(expected % 100).padStart(2, "0") };
+      select.value = start + "-" + String((start + 1) % 100).padStart(2, "0");
     }
-    function fyPeriodText(fy) {
-      return "ಅವಧಿ: 01-04-" + fy.startYear + " ರಿಂದ 31-03-" + fy.endYear;
-    }
-    function updateFinancialYearPeriod() {
-      const input = document.getElementById("financialYearInput");
-      const label = document.getElementById("financialYearPeriod");
-      try {
-        const fy = normalizeFinancialYearInput(input.value);
-        label.textContent = fyPeriodText(fy);
-        label.className = "app-meta";
-        input.setCustomValidity("");
-      } catch (e) {
-        label.textContent = "ಅವಧಿ: ವರ್ಷ ನಮೂದಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.";
-        input.setCustomValidity(input.value.trim() ? e.message : "");
-      }
-    }
-    document.getElementById("financialYearInput").addEventListener("input", updateFinancialYearPeriod);
-    document.getElementById("financialYearInput").addEventListener("blur", function() {
-      const value = this.value.trim();
-      const match = value.match(/^(\d{4})-(\d{2})$/);
-      if (match) this.value = match[1] + "-" + (Number(match[1]) + 1);
-      updateFinancialYearPeriod();
-    });
-
     function renderYearList(items) {
       const host = document.getElementById("yearList");
       host.innerHTML = "";
@@ -1628,11 +1202,6 @@ document.querySelectorAll("[data-module]").forEach(button => {
       showAppPanel("reportsPanel");
       return;
     }
-    if (button.dataset.module === "Donation Entry") {
-      showAppPanel("donationPanel");
-      loadDonationScreen();
-      return;
-    }
 
     setAppMessage(
       "menuMessage",
@@ -1642,91 +1211,6 @@ document.querySelectorAll("[data-module]").forEach(button => {
     );
   });
 });
-
-
-// Donation Entry: available to Admin and User; receipt stock maintenance is Admin-only.
-let donationBooksCache=[], donationBanksCache=[], donationItemsCache=[];
-function donationMsg(message,ok){const el=document.getElementById("donationMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
-function donationImportMsg(message,ok){const el=document.getElementById("donationImportMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
-function donationMoney(v){return Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
-function donationTodayDDMMYYYY(){const d=new Date();return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();}
-function donationDateToISO(value){const m=String(value||"").trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(!m)throw new Error("ದಿನಾಂಕವನ್ನು dd/mm/yyyy ಮಾದರಿಯಲ್ಲಿ ನಮೂದಿಸಿ.");const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);const d=new Date(year,month-1,day);if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)throw new Error("ಸರಿಯಾದ ದಿನಾಂಕವನ್ನು ನಮೂದಿಸಿ.");return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");}
-function donationDateDisplay(value){if(!value)return "";const iso=String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return iso[3]+"/"+iso[2]+"/"+iso[1];const m=String(value).match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);return m?String(m[1]).padStart(2,"0")+"/"+String(m[2]).padStart(2,"0")+"/"+m[3]:String(value);}
-async function loadDonationScreen(){
-  donationMsg("ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",true);
-  const [books,banks,list]=await Promise.all([apiWithSession("getReceiptBookStock"),apiWithSession("getDonationBanks"),apiWithSession("getDonationList")]);
-  if(!books.ok)throw new Error(books.message||"Receipt Book ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.");
-  if(!banks.ok)throw new Error(banks.message||"Bank ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.");
-  if(!list.ok)throw new Error(list.message||"Donation ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.");
-  donationBooksCache=books.items||[];donationBanksCache=banks.items||[];donationItemsCache=list.items||[];
-  const bsel=document.getElementById("donationBook"),oldBook=bsel.value;bsel.innerHTML='<option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option>';
-  donationBooksCache.filter(x=>x.IsActive).forEach(x=>{const o=document.createElement("option");o.value=x.BookID;o.textContent=x.BookNo;bsel.appendChild(o);});
-  if([...bsel.options].some(o=>o.value===oldBook))bsel.value=oldBook;
-  const bankSel=document.getElementById("donationBank"),oldBank=bankSel.value;bankSel.innerHTML='<option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option>';
-  donationBanksCache.forEach(x=>{const o=document.createElement("option");o.value=x.LedgerID;o.textContent=x.LedgerName+(x.BankAccountNo?" – "+x.BankAccountNo:"");bankSel.appendChild(o);});
-  if([...bankSel.options].some(o=>o.value===oldBank))bankSel.value=oldBank;
-  renderDonationList(donationItemsCache);updateDonationReceiptNo();updateDonationPayMode();donationMsg("Receipt Book ಮತ್ತು Bank ಪಟ್ಟಿ ಸಿದ್ಧವಾಗಿದೆ.",true);
-}
-function updateDonationReceiptNo(){
-  const select=document.getElementById("donationBook"),b=donationBooksCache.find(x=>String(x.BookID)===select.value);
-  const field=document.getElementById("donationReceiptNo"),editId=Number(document.getElementById("donationEditId").value||0);
-  if(editId){const item=donationItemsCache.find(x=>x.ID===editId);field.value=item?String(item.ReceiptNumber):"";field.placeholder="ಈಗಿರುವ Receipt No";return;}
-  field.value=b?String(b.CurrentReceiptNo):"";field.placeholder=b?"ಮುಂದಿನ ರಶೀದಿ ಸಂಖ್ಯೆ":"ಮೊದಲು Receipt Book ಆಯ್ಕೆಮಾಡಿ";
-}
-function updateDonationPayMode(){const bank=document.getElementById("donationPayMode").value==="Bank";document.getElementById("donationBankWrap").hidden=!bank;document.getElementById("donationUtrWrap").hidden=!bank;document.getElementById("donationBank").required=bank;document.getElementById("donationUtr").required=bank;if(!bank){document.getElementById("donationBank").value="";document.getElementById("donationUtr").value="";}}
-function renderDonationList(items){
-  const body=document.getElementById("donationListBody"),foot=document.getElementById("donationListFoot");body.replaceChildren();foot.replaceChildren();
-  const count=document.getElementById("donationRecordCount");count.textContent=(items.length||0)+" Records";
-  if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=10;td.textContent="Donation ದಾಖಲೆಗಳಿಲ್ಲ.";tr.appendChild(td);body.appendChild(tr);}
-  let total=0,cashTotal=0,bankTotal=0;
-  items.forEach(x=>{const amountValue=Number(x.Amount||0);total+=amountValue;if(String(x.PayMode||"").toLowerCase()==="bank")bankTotal+=amountValue;else cashTotal+=amountValue;const tr=document.createElement("tr");
-    [donationDateDisplay(x.Date),x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(amountValue),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});
-    const action=document.createElement("td"),edit=document.createElement("button"),del=document.createElement("button");
-    edit.type=del.type="button";edit.className="app-btn";del.className="app-btn danger";edit.textContent="Edit";del.textContent="Delete";edit.style.marginRight="5px";
-    edit.addEventListener("click",()=>editDonation(x.ID));del.addEventListener("click",()=>deleteDonationRow(x.ID));action.append(edit,del);tr.appendChild(action);body.appendChild(tr);
-  });
-  const totalRow=document.createElement("tr"),summary=document.createElement("th");summary.colSpan=10;summary.style.textAlign="center";summary.style.fontWeight="700";summary.style.padding="9px 6px";
-  summary.textContent="ನಗದು ರೂಪದಲ್ಲಿ ಧನ ಸಹಾಯ - ₹ "+donationMoney(cashTotal)+"  +  ಬ್ಯಾಂಕ್ ಖಾತೆಗಳಿಗೆ ಧನ ಸಹಾಯ ಜಮೆ - ₹ "+donationMoney(bankTotal)+"  =  ಒಟ್ಟು ಧನ ಸಹಾಯ ₹ "+donationMoney(total);
-  totalRow.appendChild(summary);foot.appendChild(totalRow);
-}
-function clearDonationForm(){document.getElementById("donationForm").reset();document.getElementById("donationDate").value=donationTodayDDMMYYYY();document.getElementById("donationEditId").value="";document.getElementById("donationSaveButton").textContent="SAVE";document.getElementById("donationBook").disabled=false;updateDonationPayMode();updateDonationReceiptNo();donationMsg("ಹೊಸ Donation ನಮೂದಿಸಲು ಸಿದ್ಧ.",true);}
-function editDonation(id){
-  const x=donationItemsCache.find(v=>v.ID===Number(id));if(!x)return;
-  const book=donationBooksCache.find(b=>String(b.BookNo)===String(x.ReceiptBookNumber));
-  document.getElementById("donationEditId").value=x.ID;document.getElementById("donationDate").value=donationDateDisplay(x.Date);
-  if(book)document.getElementById("donationBook").value=String(book.BookID);
-  document.getElementById("donationBook").disabled=true;document.getElementById("donationReceiptNo").value=x.ReceiptNumber;
-  document.getElementById("donationDonor").value=x.DonerName;document.getElementById("donationPayMode").value=x.PayMode;
-  updateDonationPayMode();document.getElementById("donationBank").value=x.BankLedgerID||"";
-  document.getElementById("donationAmount").value=x.Amount;document.getElementById("donationUtr").value=x.UTRNumber||"";
-  document.getElementById("donationNarration").value=x.Narration||"";document.getElementById("donationSaveButton").textContent="UPDATE";
-  document.getElementById("donationForm").scrollIntoView({behavior:"smooth",block:"start"});donationMsg("Donation Edit ಮಾಡಲು ವಿವರಗಳನ್ನು ಬದಲಾಯಿಸಿ UPDATE ಒತ್ತಿ.",true);
-}
-async function deleteDonationRow(id){
-  const x=donationItemsCache.find(v=>v.ID===Number(id));if(!x)return;
-  if(!confirm("Receipt Book "+x.ReceiptBookNumber+" / "+x.ReceiptNumber+" Donation ದಾಖಲೆಯನ್ನು Delete ಮಾಡಬೇಕೇ? Receipt No ಮರುಬಳಕೆಯಾಗುವುದಿಲ್ಲ."))return;
-  try{const r=await apiWithSession("deleteDonation",{id:Number(id)});if(!r.ok)throw new Error(r.message||"Delete ವಿಫಲವಾಗಿದೆ.");await loadDonationScreen();donationMsg(r.message,true);}
-  catch(e){donationMsg(e.message,false);}
-}
-document.getElementById("donationDate").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);e.target.value=v;});
-document.getElementById("donationBook").addEventListener("change",updateDonationReceiptNo);
-document.getElementById("donationPayMode").addEventListener("change",updateDonationPayMode);
-document.getElementById("donationForm").addEventListener("submit",async e=>{
-  e.preventDefault();const btn=document.getElementById("donationSaveButton");btn.disabled=true;
-  try{
-    const data={ID:Number(document.getElementById("donationEditId").value||0),Date:donationDateToISO(document.getElementById("donationDate").value),BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:document.getElementById("donationPayMode").value,Amount:Number(document.getElementById("donationAmount").value),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,Narration:document.getElementById("donationNarration").value};
-    const r=await apiWithSession("saveDonation",{data});if(!r.ok)throw new Error(r.message||"Donation Save ವಿಫಲವಾಗಿದೆ.");
-    await loadDonationScreen();clearDonationForm();donationMsg(r.message,true);
-  }catch(err){donationMsg(err.message,false);}finally{btn.disabled=false;}
-});
-document.getElementById("donationNewButton").addEventListener("click",clearDonationForm);
-document.getElementById("donationRefreshButton").addEventListener("click",()=>loadDonationScreen().catch(e=>donationMsg(e.message,false)));
-document.getElementById("donationBackButton").addEventListener("click",()=>showAppPanel("mainMenuPanel"));
-function clearReceiptStockForm(){["rbBookID","rbBookNo","rbFrom","rbTo","rbCurrent"].forEach(id=>document.getElementById(id).value="");document.getElementById("rbActive").checked=true;receiptStockMsg("ಹೊಸ Receipt Book ಸೇರಿಸಲು ಸಿದ್ಧ.",true);}
-async function refreshReceiptStock(){if(!isAdmin())return;const r=await apiWithSession("getReceiptBookStock");if(!r.ok)throw new Error(r.message);const host=document.getElementById("rbList");host.replaceChildren();(r.items||[]).forEach(x=>{const row=document.createElement("div");row.className="year-item";const label=document.createElement("strong");label.textContent=`Book ${x.BookNo} | ${x.FromReceiptNo}-${x.ToReceiptNo} | Next: ${x.CurrentReceiptNo} | ${x.IsActive?"Active":"Inactive"}`;const b=document.createElement("button");b.className="app-btn";b.type="button";b.textContent="Edit";b.addEventListener("click",()=>{document.getElementById("rbBookID").value=x.BookID;document.getElementById("rbBookNo").value=x.BookNo;document.getElementById("rbFrom").value=x.FromReceiptNo;document.getElementById("rbTo").value=x.ToReceiptNo;document.getElementById("rbCurrent").value=x.CurrentReceiptNo;document.getElementById("rbActive").checked=x.IsActive;});row.append(label,b);host.appendChild(row);});if(!(r.items||[]).length)host.textContent="Receipt Book ದಾಖಲೆಗಳಿಲ್ಲ.";}
-document.getElementById("rbSaveButton").addEventListener("click",async()=>{try{const data={BookID:Number(document.getElementById("rbBookID").value||0),BookNo:document.getElementById("rbBookNo").value,FromReceiptNo:Number(document.getElementById("rbFrom").value),ToReceiptNo:Number(document.getElementById("rbTo").value),CurrentReceiptNo:Number(document.getElementById("rbCurrent").value),IsActive:document.getElementById("rbActive").checked};const r=await apiWithSession("saveReceiptBookStock",{data});if(!r.ok)throw new Error(r.message);receiptStockMsg(r.message,true);clearReceiptStockForm();await refreshReceiptStock();}catch(e){receiptStockMsg(e.message,false);}});
-document.getElementById("rbClearButton").addEventListener("click",clearReceiptStockForm);
-document.getElementById("rbRefreshButton").addEventListener("click",()=>refreshReceiptStock().catch(e=>receiptStockMsg(e.message,false)));
 
 // Return from Ledger Entry to Main Menu.
 document.getElementById("ledgerBackToMenuButton").addEventListener("click", () => {
@@ -1777,14 +1261,6 @@ function formatReportDateDDMMYYYY(value) {
   return text;
 }
 
-function getSelectedFinancialYearBounds() {
-  const fy = String(document.getElementById("activeYear")?.textContent || "").trim();
-  const m = fy.match(/^(\d{4})-(\d{2})$/);
-  if (!m) return null;
-  const y = Number(m[1]);
-  return { start: `${m[1]}-04-01`, end: `${y + 1}-03-31`, label: fy };
-}
-
 async function createCashFdBankBalanceReport() {
   const from = document.getElementById("reportFromDate").value;
   const to = document.getElementById("reportToDate").value;
@@ -1792,11 +1268,6 @@ async function createCashFdBankBalanceReport() {
   const output = document.getElementById("reportResult");
   if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
   if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " + formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " + formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
-    return false;
-  }
   const selected = document.querySelector('input[name="reportType"]:checked');
   if (!selected || selected.value !== "cash-fd-bank") {
     message.textContent = "ಪ್ರಸ್ತುತ 1. Cash / FD / Bank Balance ವರದಿಯನ್ನು ಮಾತ್ರ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ.";
@@ -1887,417 +1358,16 @@ async function createCashFdBankBalanceReport() {
   }
 }
 
-
-async function createCashBankBookReport() {
-  const from = document.getElementById("reportFromDate").value;
-  const to = document.getElementById("reportToDate").value;
-  const message = document.getElementById("reportsMessage");
-  const output = document.getElementById("reportResult");
-  if (!from || !to) {
-    message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ.";
-    return false;
-  }
-  if (from > to) {
-    message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು.";
-    return false;
-  }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
-      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
-      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
-    return false;
-  }
-
-  message.textContent = "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವಹಿವಾಟುಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
-  output.innerHTML = "";
-  try {
-    const data = await apiWithSession("getCashBankBookReport", { fromDate: from, toDate: to });
-    if (!data || !data.ok) throw new Error(data?.message || "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-
-    const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
-    const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
-    const dateText = `${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)}`;
-    const fmt = value => reportMoney(Number(value || 0));
-
-    // Group both sides by the same transaction date so a payment appears
-    // horizontally opposite the receipt for that date.
-    const dateKey = value => formatReportDateDDMMYYYY(value);
-    const parseDateKey = key => {
-      const parts = String(key).split("-");
-      return parts.length === 3
-        ? new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])).getTime()
-        : 0;
-    };
-    const receiptRows = data.receipts || [];
-    const paymentRows = data.payments || [];
-    const grouped = new Map();
-
-    const addToDateGroup = (item, side) => {
-      const key = dateKey(item.VoucherDate);
-      if (!grouped.has(key)) grouped.set(key, { receipts: [], payments: [] });
-      grouped.get(key)[side].push(item);
-    };
-    receiptRows.forEach(item => addToDateGroup(item, "receipts"));
-    paymentRows.forEach(item => addToDateGroup(item, "payments"));
-
-    const orderedDates = Array.from(grouped.keys()).sort((a, b) => parseDateKey(a) - parseDateKey(b));
-
-    const renderTransactionRow = (item, displayDate) => item ? `
-      <tr class="cb-transaction-row">
-        <td class="date">${displayDate}</td>
-        <td>${escapeReportText(item.LedgerName || "")}</td>
-        <td>${escapeReportText(item.VoucherNo || "")}</td>
-        <td>${escapeReportText(item.Narration || "")}</td>
-        <td class="money">${Number(item.CashAmount || 0) ? fmt(item.CashAmount) : ""}</td>
-        <td class="money">${Number(item.BankAmount || 0) ? fmt(item.BankAmount) : ""}</td>
-      </tr>` : `
-      <tr class="cb-transaction-row cb-empty-counterpart">
-        <td class="date"></td><td></td><td></td><td></td><td></td><td></td>
-      </tr>`;
-
-    const renderSideBody = side => {
-      if (!orderedDates.length) {
-        return '<tr><td colspan="6" style="text-align:center">ಈ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.</td></tr>';
-      }
-      return orderedDates.map(key => {
-        const group = grouped.get(key);
-        const sideRows = group[side];
-        const pairCount = Math.max(group.receipts.length, group.payments.length);
-        let rowsHtml = "";
-        for (let i = 0; i < pairCount; i++) {
-          rowsHtml += renderTransactionRow(sideRows[i], key);
-        }
-        // One full blank ruled line after every date, on both sides.
-        rowsHtml += '<tr class="cb-date-spacer"><td colspan="6">&nbsp;</td></tr>';
-        return rowsHtml;
-      }).join("");
-    };
-
-    const makeSide = (heading, side, cashTotal, bankTotal, balanceLabel, cashBalance, bankBalance, grandTotalLabel) => `
-      <section class="cb-book-side">
-        <h4>${heading}</h4>
-        <table>
-          <colgroup>
-            <col style="width:15%"><col style="width:18%"><col style="width:12%">
-            <col style="width:27%"><col style="width:14%"><col style="width:14%">
-          </colgroup>
-          <thead><tr>
-            <th>ದಿನಾಂಕ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>${side === "receipts" ? "ಜಮಾ ರಶೀದಿ ಸಂಖ್ಯೆ" : "ಪಾವತಿ ರಶೀದಿ ಸಂಖ್ಯೆ"}</th>
-            <th>ವಿವರ</th><th>ನಗದು (₹)</th><th>ಬ್ಯಾಂಕ್ (₹)</th>
-          </tr></thead>
-          <tbody>
-            ${renderSideBody(side)}
-          </tbody>
-          <tfoot>
-            <tr><th colspan="4">ಅವಧಿಯ ಮೊತ್ತ</th><td class="money">${fmt(cashTotal)}</td><td class="money">${fmt(bankTotal)}</td></tr>
-            <tr class="cb-balance-total-row"><th colspan="4">${balanceLabel}</th><td class="money">${fmt(cashBalance)}</td><td class="money">${fmt(bankBalance)}</td></tr>
-            <tr class="cb-grand-total-row"><th colspan="4">${grandTotalLabel}</th><td class="money">${fmt(Number(cashTotal || 0) + Number(cashBalance || 0))}</td><td class="money">${fmt(Number(bankTotal || 0) + Number(bankBalance || 0))}</td></tr>
-          </tfoot>
-        </table>
-      </section>`;
-
-    const syncPairedTableRows = () => {
-      const tables = output.querySelectorAll(".cb-book-side table");
-      if (tables.length !== 2) return;
-
-      // Date groups are rendered in matching pairs on both sides.
-      // Synchronize only the row height (not individual cell heights),
-      // so borders and numeric columns remain on the same baseline.
-      ["thead", "tbody", "tfoot"].forEach(sectionName => {
-        const leftRows = tables[0].querySelectorAll(`${sectionName} tr`);
-        const rightRows = tables[1].querySelectorAll(`${sectionName} tr`);
-        const count = Math.min(leftRows.length, rightRows.length);
-
-        for (let i = 0; i < count; i++) {
-          leftRows[i].style.height = "auto";
-          rightRows[i].style.height = "auto";
-          const rowHeight = Math.max(
-            leftRows[i].getBoundingClientRect().height,
-            rightRows[i].getBoundingClientRect().height
-          );
-          leftRows[i].style.height = `${rowHeight}px`;
-          rightRows[i].style.height = `${rowHeight}px`;
-        }
-      });
-    };
-
-    output.innerHTML = `
-      <div class="report-result cash-bank-book-report">
-        <header class="cb-book-heading">
-          <h2>${org}</h2>
-          <p>${address}</p>
-          <h3>${dateText} ನಗದು ಪುಸ್ತಕ</h3>
-        </header>
-        <div class="cb-book-columns">
-          ${makeSide("ಜಮಾ ವಿವರ", "receipts", data.receiptCash, data.receiptBank,
-            "ಆರಂಭಿಕ ಶಿಲ್ಕು", data.openingCash, data.openingBank, "ಒಟ್ಟು")}
-          ${makeSide("ಖರ್ಚಿನ ವಿವರ", "payments", data.paymentCash, data.paymentBank,
-            "ಅಂತಿಮ ಶಿಲ್ಕು", data.closingCash, data.closingBank, "ಒಟ್ಟು")}
-        </div>
-        <footer class="cb-signatures">
-          <div>ಅಧ್ಯಕ್ಷರು</div>
-          <div>ಕಾರ್ಯದರ್ಶಿ</div>
-          <div>ಕೋಶಾಧಿಕಾರಿ</div>
-        </footer>
-      </div>`;
-
-    // Align matching dates and all three total rows across both tables.
-    syncPairedTableRows();
-    requestAnimationFrame(() => syncPairedTableRows());
-
-    message.textContent = "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
-    return true;
-  } catch (error) {
-    message.textContent = "ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ ದೋಷ: " + (error.message || error);
-    return false;
-  }
-}
-
-async function createReceiptPaymentReport() {
-  const from = document.getElementById("reportFromDate").value;
-  const to = document.getElementById("reportToDate").value;
-  const message = document.getElementById("reportsMessage");
-  const output = document.getElementById("reportResult");
-  if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
-  if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
-      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
-      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
-    return false;
-  }
-
-  message.textContent = "ಜಮಾ-ಖರ್ಚು ವರದಿ Google Sheetsನಿಂದ ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
-  output.innerHTML = "";
-  try {
-    const data = await apiWithSession("getReceiptPaymentReport", { fromDate: from, toDate: to });
-    if (!data || !data.ok) throw new Error(data?.message || "ಜಮಾ-ಖರ್ಚು ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-
-    const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
-    const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
-    const fmt = value => reportMoney(Number(value || 0));
-    const receipts = data.receipts || [];
-    const payments = data.payments || [];
-    const opening = data.openingAccounts || [];
-    const closing = data.closingAccounts || [];
-    const rowCount = Math.max(receipts.length, payments.length, 1);
-    let rows = "";
-
-    const transactionCells = (item, index) => item ? `
-      <td class="rp-number">${index + 1}</td>
-      <td>${escapeReportText(item.LedgerName || "")}</td>
-      <td class="rp-money">${fmt(item.Amount)}</td>` :
-      '<td></td><td></td><td></td>';
-
-    for (let i = 0; i < rowCount; i++) {
-      rows += `<tr>${transactionCells(receipts[i], i)}${transactionCells(payments[i], i)}</tr>`;
-    }
-
-    const balanceRows = (items) => (items || []).map(item => `
-      <tr><td>${escapeReportText(item.LedgerName || "")}</td>
-      <td class="rp-money">${fmt(item.Balance)}</td></tr>`).join("");
-
-    const leftCheck = Number(data.openingTotal || 0) + Number(data.receiptTotal || 0);
-    const rightCheck = Number(data.paymentTotal || 0) + Number(data.closingTotal || 0);
-    const difference = leftCheck - rightCheck;
-
-    output.innerHTML = `
-      <div class="report-result receipt-payment-report">
-        <header class="rp-heading">
-          <h2>${org}</h2><p>${address}</p>
-          <h3>ಜಮಾ-ಖರ್ಚು ವರದಿ</h3>
-          <p>ದಿನಾಂಕದಿಂದ: ${formatReportDateDDMMYYYY(from)} &nbsp;&nbsp; ದಿನಾಂಕದವರೆಗೆ: ${formatReportDateDDMMYYYY(to)}</p>
-        </header>
-        <table class="rp-main-table">
-          <colgroup>
-            <col style="width:7%"><col style="width:33%"><col style="width:10%">
-            <col style="width:7%"><col style="width:33%"><col style="width:10%">
-          </colgroup>
-          <thead>
-            <tr class="rp-side-heading"><th colspan="3">ಜಮಾ ವಿವರ</th><th colspan="3">ಖರ್ಚಿನ ವಿವರ</th></tr>
-            <tr>
-              <th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th>
-              <th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-          <tfoot><tr class="rp-total-row">
-            <th colspan="2">ಒಟ್ಟು ಜಮಾ</th><td class="rp-money">${fmt(data.receiptTotal)}</td>
-            <th colspan="2">ಒಟ್ಟು ಖರ್ಚು</th><td class="rp-money">${fmt(data.paymentTotal)}</td>
-          </tr></tfoot>
-        </table>
-
-        <div class="rp-balance-pair">
-          <section class="rp-balance-side">
-            <h4>ಆರಂಭಿಕ ಶಿಲ್ಕು</h4>
-            <table class="rp-balance-table">
-              <colgroup><col style="width:80%"><col style="width:20%"></colgroup>
-              <tbody>${balanceRows(opening)}</tbody>
-              <tfoot><tr class="rp-total-row"><th>ಒಟ್ಟು ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.openingTotal)}</td></tr></tfoot>
-            </table>
-            <table class="rp-balance-summary"><colgroup><col style="width:80%"><col style="width:20%"></colgroup>
-              <tbody><tr><th>ಒಟ್ಟು ಜಮಾ + ಆರಂಭಿಕ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(leftCheck)}</td></tr></tbody>
-            </table>
-          </section>
-          <section class="rp-balance-side">
-            <h4>ಅಂತಿಮ ಶಿಲ್ಕು</h4>
-            <table class="rp-balance-table">
-              <colgroup><col style="width:80%"><col style="width:20%"></colgroup>
-              <tbody>${balanceRows(closing)}</tbody>
-              <tfoot><tr class="rp-total-row"><th>ಒಟ್ಟು ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(data.closingTotal)}</td></tr></tfoot>
-            </table>
-            <table class="rp-balance-summary"><colgroup><col style="width:80%"><col style="width:20%"></colgroup>
-              <tbody><tr><th>ಒಟ್ಟು ಖರ್ಚು + ಅಂತಿಮ ಶಿಲ್ಕು</th><td class="rp-money">${fmt(rightCheck)}</td></tr></tbody>
-            </table>
-          </section>
-        </div>
-        <footer class="rp-signatures"><div>ಅಧ್ಯಕ್ಷರು</div><div>ಕಾರ್ಯದರ್ಶಿ</div><div>ಕೋಶಾಧಿಕಾರಿ</div></footer>
-      </div>`;
-
-    message.textContent = "ಜಮಾ-ಖರ್ಚು ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. Print Preview ಅಥವಾ Export PDF ಆಯ್ಕೆಮಾಡಿ.";
-    return true;
-  } catch (error) {
-    message.textContent = "ಜಮಾ-ಖರ್ಚು ವರದಿ ದೋಷ: " + (error.message || error);
-    return false;
-  }
-}
-
-
-
-async function createLedgerActivityReport(reportKind) {
-  const from = document.getElementById("reportFromDate").value;
-  const to = document.getElementById("reportToDate").value;
-  const message = document.getElementById("reportsMessage");
-  const output = document.getElementById("reportResult");
-  if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
-  if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
-      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
-      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
-    return false;
-  }
-
-  message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳ ಖಾತೆ ವ್ಯವಹಾರಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
-  output.innerHTML = "";
-  try {
-    const data = await apiWithSession("getLedgerActivityReports", { fromDate: from, toDate: to });
-    if (!data || !data.ok) throw new Error(data?.message || "ಖಾತೆಗಳ ವರದಿ ಮಾಹಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
-    const accounts = reportKind === "bank" ? (data.bankAccounts || []) : (data.generalAccounts || []);
-    const fdAccounts = reportKind === "bank" ? (data.fdAccounts || []) : [];
-    const title = reportKind === "bank" ? "ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ" : "ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ";
-    const org = escapeReportText(document.getElementById("organizationName")?.value || "Trust Cash Book");
-    const address = escapeReportText(document.getElementById("organizationAddress")?.value || "");
-    const fmt = value => reportMoney(Number(value || 0));
-
-    const accountHtml = accounts.map(account => {
-      const rows = (account.transactions || []).map(tx => `
-        <tr>
-          <td class="lar-date">${formatReportDateDDMMYYYY(tx.VoucherDate)}</td>
-          <td>${escapeReportText(tx.Narration || tx.LedgerName || "")}
-            ${tx.VoucherNo ? `<div style="font-size:8px;color:#555">${escapeReportText(tx.VoucherNo)}</div>` : ""}
-          </td>
-          <td class="lar-money">${tx.DrCr === "DR" ? fmt(tx.Amount) : ""}</td>
-          <td class="lar-money">${tx.DrCr === "CR" ? fmt(tx.Amount) : ""}</td>
-        </tr>`).join("");
-      return `
-        <section class="lar-account">
-          <h4>${escapeReportText(account.LedgerName)}</h4>
-          <table>
-            <colgroup><col style="width:16%"><col style="width:46%"><col style="width:19%"><col style="width:19%"></colgroup>
-            <thead><tr><th>ದಿನಾಂಕ</th><th>ವಿವರ</th><th>ಜಮಾ ಮೊತ್ತ</th><th>ಖರ್ಚು ಮೊತ್ತ</th></tr></thead>
-            <tbody>${rows}</tbody>
-            <tfoot><tr>
-              <th colspan="2">ಒಟ್ಟು ${escapeReportText(account.LedgerName)}</th>
-              <td class="lar-money">${fmt(account.receiptTotal)}</td>
-              <td class="lar-money">${fmt(account.paymentTotal)}</td>
-            </tr></tfoot>
-          </table>
-        </section>`;
-    }).join("");
-
-    const fdAccountHtml = fdAccounts.length ? `
-      <h3 class="lar-section-heading">FD ಖಾತೆಗಳ ವರದಿ</h3>
-      ${fdAccounts.map(account => {
-        const rows = (account.transactions || []).map(tx => `
-          <tr>
-            <td class="lar-date">${formatReportDateDDMMYYYY(tx.VoucherDate)}</td>
-            <td>${escapeReportText(tx.Narration || tx.LedgerName || "")}
-              ${tx.VoucherNo ? `<div style="font-size:8px;color:#555">${escapeReportText(tx.VoucherNo)}</div>` : ""}
-            </td>
-            <td class="lar-money">${tx.DrCr === "DR" ? fmt(tx.Amount) : ""}</td>
-            <td class="lar-money">${tx.DrCr === "CR" ? fmt(tx.Amount) : ""}</td>
-          </tr>`).join("");
-        return `
-          <section class="lar-account">
-            <h4>${escapeReportText(account.LedgerName)}</h4>
-            <table>
-              <colgroup><col style="width:16%"><col style="width:46%"><col style="width:19%"><col style="width:19%"></colgroup>
-              <thead><tr><th>ದಿನಾಂಕ</th><th>ವಿವರ</th><th>ಜಮಾ ಮೊತ್ತ</th><th>ಖರ್ಚು ಮೊತ್ತ</th></tr></thead>
-              <tbody>${rows}</tbody>
-              <tfoot><tr>
-                <th colspan="2">ಒಟ್ಟು ${escapeReportText(account.LedgerName)}</th>
-                <td class="lar-money">${fmt(account.receiptTotal)}</td>
-                <td class="lar-money">${fmt(account.paymentTotal)}</td>
-              </tr></tfoot>
-            </table>
-          </section>`;
-      }).join("")}` : "";
-    const hasAnyAccounts = accounts.length + fdAccounts.length > 0;
-    output.innerHTML = `
-      <div class="report-result ledger-activity-report">
-        <header class="lar-heading">
-          <h2>${org}</h2><p>${address}</p>
-          <h3>${title}</h3>
-          <p>ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
-        </header>
-        ${reportKind === "bank" && fdAccounts.length ? `<h3 class="lar-section-heading">ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವಿವರ</h3>` : ""}
-        ${accountHtml}
-        ${fdAccountHtml}
-        ${hasAnyAccounts ? "" : `<div class="lar-empty">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ವ್ಯವಹಾರ ಇರುವ ಖಾತೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.</div>`}
-      </div>`;
-    message.textContent = hasAnyAccounts
-      ? `${title} ಸಿದ್ಧವಾಗಿದೆ. ಬ್ಯಾಂಕ್ ಖಾತೆಗಳು ${accounts.length}, FD ಖಾತೆಗಳು ${fdAccounts.length} — ವ್ಯವಹಾರ ಇರುವ ಖಾತೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.`
-      : `${title}: ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಯಾವುದೇ ಖಾತೆ ವ್ಯವಹಾರಗಳಿಲ್ಲ.`;
-    return true;
-  } catch (error) {
-    message.textContent = title + " ದೋಷ: " + (error.message || error);
-    return false;
-  }
-}
-
-async function createSelectedCashBookReport() {
-  const selected = document.querySelector('input[name="reportType"]:checked');
-  if (selected?.value === "cash-bank-book") return createCashBankBookReport();
-  if (selected?.value === "cash-fd-bank") return createCashFdBankBalanceReport();
-  if (selected?.value === "receipt-payment") return createReceiptPaymentReport();
-  if (selected?.value === "general-ledgers") return createLedgerActivityReport("general");
-  if (selected?.value === "bank-ledgers") return createLedgerActivityReport("bank");
-  document.getElementById("reportsMessage").textContent =
-    "ಆಯ್ಕೆ ಮಾಡಿದ ವರದಿ ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.";
-  return false;
-}
-
 document.getElementById("reportPreviewButton").addEventListener("click", async () => {
-  if (await createSelectedCashBookReport()) {
+  if (await createCashFdBankBalanceReport()) {
     const output = document.getElementById("reportResult");
     output.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 });
 
 document.getElementById("reportPdfButton").addEventListener("click", async () => {
-  if (!(await createSelectedCashBookReport())) return;
-  const selectedReportType = document.querySelector('input[name="reportType"]:checked')?.value || "";
-  const report = selectedReportType === "cash-bank-book"
-    ? document.querySelector("#reportResult .cash-bank-book-report")
-    : selectedReportType === "receipt-payment"
-      ? document.querySelector("#reportResult .receipt-payment-report")
-      : (selectedReportType === "general-ledgers" || selectedReportType === "bank-ledgers")
-        ? document.querySelector("#reportResult .ledger-activity-report")
-        : document.querySelector("#reportResult .cfb-print-report");
+  if (!(await createCashFdBankBalanceReport())) return;
+  const report = document.querySelector("#reportResult .cfb-print-report");
   const button = document.getElementById("reportPdfButton");
   const message = document.getElementById("reportsMessage");
   if (!report) return;
@@ -2317,7 +1387,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   try {
     const options = {
       margin: [5, 5, 5, 5],
-      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : selectedReportType === "general-ledgers" ? "General_Ledger_Report" : selectedReportType === "bank-ledgers" ? "Bank_Ledger_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
+      filename: `Cash_FD_Bank_Balance_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: {
         scale: 2,
@@ -2326,7 +1396,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
         scrollX: 0,
         scrollY: 0
       },
-      jsPDF: { unit: "mm", format: "a4", orientation: (selectedReportType === "general-ledgers" || selectedReportType === "bank-ledgers") ? "portrait" : "landscape" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
       pagebreak: { mode: ["avoid-all", "css", "legacy"] }
     };
 
@@ -2342,55 +1412,6 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
 });
 
 document.getElementById("reportExcelButton").addEventListener("click", async () => {
-  const selectedType = document.querySelector('input[name="reportType"]:checked')?.value || "";
-  if (selectedType === "general-ledgers" || selectedType === "bank-ledgers") {
-    const kind = selectedType === "bank-ledgers" ? "bank" : "general";
-    if (!(await createLedgerActivityReport(kind))) return;
-    const report = document.querySelector("#reportResult .ledger-activity-report");
-    if (!report) return;
-    const from = formatReportDateDDMMYYYY(document.getElementById("reportFromDate").value);
-    const to = formatReportDateDDMMYYYY(document.getElementById("reportToDate").value);
-    const filename = kind === "bank" ? "Bank_Ledger_Report" : "General_Ledger_Report";
-    const excelHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
-      body{font-family:Arial,"Nirmala UI",sans-serif;color:#111}
-      table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0}
-      th,td{border:1px solid #222;padding:5px;font-size:10px;background:#fff!important}
-      .lar-date{text-align:center}.lar-money{text-align:right;white-space:nowrap}
-      h2,h3,p{text-align:center}.lar-account{margin-bottom:14px}
-    </style></head><body>${report.innerHTML}</body></html>`;
-    const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a"); link.href = url;
-    link.download = `${filename}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.xls`;
-    document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    document.getElementById("reportsMessage").textContent = `${filename} Excel ಫೈಲ್ Download ಆಗಿದೆ.`;
-    return;
-  }
-  if (selectedType === "receipt-payment") {
-    if (!(await createReceiptPaymentReport())) return;
-    const report = document.querySelector("#reportResult .receipt-payment-report");
-    if (!report) return;
-    const from = formatReportDateDDMMYYYY(document.getElementById("reportFromDate").value);
-    const to = formatReportDateDDMMYYYY(document.getElementById("reportToDate").value);
-    const excelHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
-      body{font-family:Arial,"Nirmala UI",sans-serif} table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0}
-      th,td{border:1px solid #222;padding:5px;font-size:10px;background:#fff!important}.rp-money{text-align:right}.rp-check{border:1px solid #222;padding:8px;text-align:center;font-weight:700;margin-top:8px;background:#fff}
-      h2,h3,p{text-align:center}
-    </style></head><body>${report.innerHTML}</body></html>`;
-    const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a"); link.href = url;
-    link.download = `Receipt_Payment_Report_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.xls`;
-    document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    document.getElementById("reportsMessage").textContent = "ಜಮಾ-ಖರ್ಚು Excel ಫೈಲ್ Download ಆಗಿದೆ.";
-    return;
-  }
-  if (selectedType === "cash-bank-book") {
-    document.getElementById("reportsMessage").textContent = "ಈ 2ನೇ ವರದಿಗೆ ಪ್ರಸ್ತುತ Print Preview ಮತ್ತು PDF Download ಮಾತ್ರ ಲಭ್ಯವಿದೆ.";
-    return;
-  }
   if (!(await createCashFdBankBalanceReport())) return;
   const report = document.querySelector("#reportResult .cfb-print-report");
   if (!report) return;
@@ -2408,59 +1429,7 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
       th{background:#eee}
       .num{text-align:right}
       .cfb-two-columns{width:100%}
-    
-/* Donation List: compact, aligned columns and inline actions */
-#donationPanel .donation-table-wrap{
-  width:100%; overflow-x:auto; margin-top:10px;
-}
-#donationPanel .donation-list-table{
-  width:100%; min-width:940px; table-layout:fixed;
-  border-collapse:collapse; font-size:11px; background:#fff;
-}
-#donationPanel .donation-list-table{
-  width:100%; min-width:940px; table-layout:fixed;
-  border-collapse:collapse; border:1px solid #222 !important;
-  font-size:11px; background:#fff;
-}
-#donationPanel .donation-list-table th,
-#donationPanel .donation-list-table td{
-  border:1px solid #222 !important;
-  padding:6px 5px;
-  vertical-align:middle; line-height:1.3;
-  overflow-wrap:anywhere;
-}
-#donationPanel .donation-list-table th{
-  background:#eef3f8; color:#173d5b; text-align:center;
-  white-space:normal; font-weight:700;
-}
-#donationPanel .donation-list-table td:nth-child(1),
-#donationPanel .donation-list-table td:nth-child(2),
-#donationPanel .donation-list-table td:nth-child(3),
-#donationPanel .donation-list-table td:nth-child(5),
-#donationPanel .donation-list-table td:nth-child(6),
-#donationPanel .donation-list-table td:nth-child(8),
-#donationPanel .donation-list-table td:nth-child(10){
-  text-align:center;
-}
-#donationPanel .donation-list-table td:nth-child(6){white-space:nowrap}
-#donationPanel .donation-list-table td:nth-child(10){white-space:nowrap}
-#donationPanel .donation-list-table td:nth-child(10) .app-btn{
-  display:inline-flex!important; width:auto!important; min-width:0!important;
-  margin:2px 2px!important; padding:5px 8px!important;
-  font-size:10px!important; line-height:1.15!important;
-  vertical-align:middle;
-}
-#donationPanel .donation-list-table tfoot th{
-  background:#f4f7fb; font-weight:800; padding:8px 6px;
-}
-#donationPanel .donation-list-table .donation-empty{
-  text-align:center; color:#64748b; padding:12px;
-}
-@media(max-width:700px){
-  #donationPanel .donation-list-table{min-width:940px}
-}
-
-</style></head><body>
+    </style></head><body>
     <h2>${escapeReportText(org)}</h2><p>${escapeReportText(address)}</p>
     <h3>Cash / FD / Bank Balance ವರದಿ</h3>
     <p>ದಿನಾಂಕದಿಂದ: ${from} &nbsp;&nbsp; ದಿನಾಂಕದವರೆಗೆ: ${to}</p>
@@ -2511,13 +1480,8 @@ if (backToMenuButton) {
       finally { btn.disabled = false; }
     });
     document.getElementById("createYearButton").addEventListener("click", async () => {
-      let financialYear;
-      try {
-        financialYear = normalizeFinancialYearInput(document.getElementById("financialYearInput").value).apiValue;
-      } catch (err) {
-        setAppMessage("yearMessage", err.message, false);
-        return;
-      }
+      const financialYear = document.getElementById("financialYear").value;
+      if (!financialYear) { setAppMessage("yearMessage", "Financial Year ಆಯ್ಕೆಮಾಡಿ.", false); return; }
       const btn = document.getElementById("createYearButton"); btn.disabled = true; btn.textContent = "ರಚಿಸಲಾಗುತ್ತಿದೆ...";
       try {
         const result = await apiWithSession("createCashBook", { financialYear });
@@ -2530,6 +1494,48 @@ if (backToMenuButton) {
       } catch (err) { setAppMessage("yearMessage", err.message, false); }
       finally { btn.disabled = false; btn.textContent = "Create New Cash Book"; }
     });
+    const createCashBookUserButton = document.getElementById("createCashBookUserButton");
+    if (createCashBookUserButton) {
+      createCashBookUserButton.addEventListener("click", async () => {
+        const userId = document.getElementById("newUserId").value.trim();
+        const password = document.getElementById("newUserPassword").value;
+        const confirm = document.getElementById("confirmUserPassword").value;
+        if (!userId || !password || !confirm) {
+          setAppMessage("userManagementMessage", "User ID ಮತ್ತು ಎರಡೂ Password ನಮೂದಿಸಿ.", false);
+          return;
+        }
+        if (password.length < 10) {
+          setAppMessage("userManagementMessage", "Password ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳಿರಬೇಕು.", false);
+          return;
+        }
+        if (password !== confirm) {
+          setAppMessage("userManagementMessage", "ಎರಡು Passwordಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.", false);
+          return;
+        }
+        const btn = createCashBookUserButton;
+        btn.disabled = true;
+        btn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
+        try {
+          const result = await apiWithSession("adminCreateTrustCashBookUser", {
+            userId, userName: userId, role: "USER", newPassword: password
+          });
+          setAppMessage("userManagementMessage",
+            result && result.message ? result.message : "ಬಳಕೆದಾರ ರಚನೆ ವಿಫಲವಾಗಿದೆ.",
+            !!(result && result.ok));
+          if (result && result.ok) {
+            document.getElementById("newUserId").value = "";
+            document.getElementById("newUserPassword").value = "";
+            document.getElementById("confirmUserPassword").value = "";
+          }
+        } catch (err) {
+          setAppMessage("userManagementMessage", err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.", false);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "User Password ರಚಿಸಿ / Update ಮಾಡಿ";
+        }
+      });
+    }
+
     async function logoutApp() {
       const token = appToken();
       try { if (token) await callCashBookApi("logoutCashBook", { token }); } catch (_) {}
@@ -2855,53 +1861,6 @@ function parseLedgerCSV(csvText) {
 }
 
 
-
-function parseCsvMatrix(csvText){
-  const rows=[];let row=[],field="",quoted=false;
-  for(let i=0;i<csvText.length;i++){const ch=csvText[i];
-    if(ch==='"'){if(quoted&&csvText[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}
-    else if(ch===","&&!quoted){row.push(field.trim());field="";}
-    else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&csvText[i+1]==="\n")i++;row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);row=[];field="";}
-    else field+=ch;
-  }
-  row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);
-  if(quoted)throw new Error("CSVಯಲ್ಲಿ ಮುಚ್ಚದ quotation mark ಇದೆ.");
-  if(rows.length<2)throw new Error("CSV ಫೈಲ್‌ನಲ್ಲಿ ದಾಖಲೆಗಳಿಲ್ಲ.");
-  const headers=rows[0].map(v=>v.replace(/^\uFEFF/,"").trim().toLowerCase());
-  return rows.slice(1).map((values,i)=>{const o={};headers.forEach((k,j)=>o[k]=values[j]||"");o.__row=i+2;return o;});
-}
-function downloadCsvFile(filename,headers,items){
-  const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const csv="\uFEFF"+[headers.join(","),...items.map(item=>headers.map(h=>cell(item[h])).join(","))].join("\r\n");
-  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-document.getElementById("downloadDonationTemplate").addEventListener("click",()=>downloadCsvFile("Donation_Import_Template.csv",
-  ["ReceiptBookNumber","ReceiptNumber","Date","DonerName","Amount","PayMode","BankLedgerID","UTRNumber","Narration"],[
-  {ReceiptBookNumber:"001",ReceiptNumber:"1",Date:"2025-04-01",DonerName:"ದಾನಿಯ ಹೆಸರು",Amount:"500.00",PayMode:"Cash",BankLedgerID:"",UTRNumber:"",Narration:""}]));
-document.getElementById("exportDonationCsvButton").addEventListener("click",async()=>{
-  try{const r=await apiWithSession("getDonationList");if(!r.ok)throw new Error(r.message);
-    if(!(r.items||[]).length)throw new Error("Download ಮಾಡಲು Donation ದಾಖಲೆಗಳಿಲ್ಲ.");
-    const items=r.items.map(x=>({ID:x.ID,ReceiptBookNumber:x.ReceiptBookNumber,ReceiptNumber:x.ReceiptNumber,Date:x.Date,DonerName:x.DonerName,Amount:Number(x.Amount||0).toFixed(2),PayMode:x.PayMode,BankLedgerID:x.BankLedgerID||"",BankLedger:x.BankLedger||"",UTRNumber:x.UTRNumber||"",Narration:x.Narration||""}));
-    downloadCsvFile("Donation_Export.csv",["ID","ReceiptBookNumber","ReceiptNumber","Date","DonerName","Amount","PayMode","BankLedgerID","BankLedger","UTRNumber","Narration"],items);
-    donationImportMsg(items.length+" Donation ದಾಖಲೆಗಳ CSV Download ಪ್ರಾರಂಭವಾಗಿದೆ.",true);
-  }catch(e){donationImportMsg(e.message,false);}
-});
-document.getElementById("importDonationButton").addEventListener("click",async()=>{
-  const input=document.getElementById("donationCsvFile"),btn=document.getElementById("importDonationButton");
-  if(!input.files||!input.files.length){donationImportMsg("ಮೊದಲು CSV File ಆಯ್ಕೆಮಾಡಿ.",false);return;}
-  btn.disabled=true;
-  try{
-    const rows=parseCsvMatrix(await input.files[0].text());
-    if(rows.length>1000)throw new Error("ಒಂದು ಬಾರಿ ಗರಿಷ್ಠ 1000 Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬಹುದು.");
-    const items=rows.map((r)=>({BookNo:r.receiptbooknumber,ReceiptNumber:Number(r.receiptnumber),Date:r.date,DonerName:r.donername,Amount:Number(String(r.amount).replace(/,/g,"")),PayMode:r.paymode,BankLedgerID:Number(r.bankledgerid||0),UTRNumber:r.utrnumber,Narration:r.narration}));
-    if(items.some(x=>!x.BookNo||!x.ReceiptNumber||!x.Date||!x.DonerName||!x.Amount))throw new Error("CSVಯಲ್ಲಿ Book No, Receipt No, Date, Doner Name ಮತ್ತು Amount ಕಡ್ಡಾಯ.");
-    if(!confirm(items.length+" Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬೇಕೇ? ಈಗಿರುವ ದಾಖಲೆಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ."))return;
-    const r=await apiWithSession("importDonations",{items});if(!r.ok)throw new Error(r.message||"Import ವಿಫಲವಾಗಿದೆ.");
-    input.value="";donationImportMsg(r.message,true);await loadDonationScreen();
-  }catch(e){donationImportMsg("Import ದೋಷ: "+e.message,false);}finally{btn.disabled=false;}
-});
-
 // Download a blank CSV template with the required column headings.
 document.getElementById("downloadLedgerTemplate").addEventListener("click", function() {
   const csv = [
@@ -3052,35 +2011,7 @@ document.getElementById("importLedgerButton").addEventListener("click", async fu
 
   
 // ===== VOUCHER ENTRY: Google Sheets API integration =====
-
 const voucherState = { ledgers: [], items: [], loaded: false };
-function voucherImportMsg(message,ok){const el=document.getElementById("voucherImportMessage");el.textContent=message||"";el.className="app-message "+(ok?"ok":"error");}
-document.getElementById("downloadVoucherTemplate").addEventListener("click",()=>downloadCsvFile("Voucher_Import_Template.csv",
- ["VoucherDate","LedgerID","BankLedgerID","DrCr","Amount","PayMode","Narration"],[
- {VoucherDate:"2025-04-01",LedgerID:"5",BankLedgerID:"",DrCr:"Dr",Amount:"500.00",PayMode:"Cash",Narration:"ವಿವರಣೆ"}]));
-document.getElementById("exportVoucherCsvButton").addEventListener("click",async()=>{
- try{const r=await apiWithSession("getVouchers",{limit:5000});if(!r.ok)throw new Error(r.message);
-  if(!(r.items||[]).length)throw new Error("Download ಮಾಡಲು Voucher ದಾಖಲೆಗಳಿಲ್ಲ.");
-  const items=r.items.map(x=>({VoucherID:x.VoucherID,VoucherDate:x.VoucherDate, VoucherNo:x.VoucherNo,LedgerID:x.LedgerID,BankLedgerID:x.BankLedgerID||"",DrCr:x.DrCr,Amount:Number(x.Amount||0).toFixed(2),PayMode:x.PayMode,Narration:x.Narration||""}));
-  downloadCsvFile("Voucher_Export.csv",["VoucherID","VoucherDate","VoucherNo","LedgerID","BankLedgerID","DrCr","Amount","PayMode","Narration"],items);
-  voucherImportMsg(items.length+" Voucher ದಾಖಲೆಗಳ CSV Download ಪ್ರಾರಂಭವಾಗಿದೆ.",true);
- }catch(e){voucherImportMsg(e.message,false);}
-});
-document.getElementById("importVoucherButton").addEventListener("click",async()=>{
- const input=document.getElementById("voucherCsvFile"),btn=document.getElementById("importVoucherButton");
- if(!input.files||!input.files.length){voucherImportMsg("ಮೊದಲು CSV File ಆಯ್ಕೆಮಾಡಿ.",false);return;}
- btn.disabled=true;
- try{
-  const rows=parseCsvMatrix(await input.files[0].text());
-  if(rows.length>1000)throw new Error("ಒಂದು ಬಾರಿ ಗರಿಷ್ಠ 1000 Voucher ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬಹುದು.");
-  const items=rows.map(r=>({VoucherDate:r.voucherdate,LedgerID:Number(r.ledgerid),BankLedgerID:Number(r.bankledgerid||0),DrCr:r.drcr,Amount:Number(String(r.amount).replace(/,/g,"")),PayMode:r.paymode,Narration:r.narration}));
-  if(items.some(x=>!x.VoucherDate||!x.LedgerID||!x.Amount))throw new Error("CSVಯಲ್ಲಿ VoucherDate, LedgerID ಮತ್ತು Amount ಕಡ್ಡಾಯ.");
-  if(!confirm(items.length+" Voucher ದಾಖಲೆಗಳನ್ನು ಪ್ರಸ್ತುತ Financial Yearಗೆ Import ಮಾಡಬೇಕೇ?"))return;
-  const r=await apiWithSession("importVouchers",{items});if(!r.ok)throw new Error(r.message||"Voucher Import ವಿಫಲವಾಗಿದೆ.");
-  input.value="";voucherImportMsg(r.message,true);await Promise.all([loadVoucherHistory(),loadVoucherBalances()]);
- }catch(e){voucherImportMsg("Import ದೋಷ: "+e.message,false);}finally{btn.disabled=false;}
-});
-
 
 function moneyText(value) {
   return "₹ " + Number(value || 0).toLocaleString("en-IN", {
@@ -3186,7 +2117,6 @@ async function loadVoucherBalances() {
 }
 async function refreshVoucherScreen() {
   try {
-    document.getElementById("voucherBulkUploadBox").style.display = isAdmin() ? "block" : "none";
     await loadVoucherSetup();
     await Promise.all([loadVoucherHistory(), loadVoucherBalances()]);
     voucherState.loaded = true;
@@ -3198,12 +2128,7 @@ async function refreshVoucherScreen() {
 }
 function resetVoucherForm() {
   document.getElementById("vVoucherID").value = "";
-  const fyBounds = getSelectedFinancialYearBounds();
-  const voucherDate = document.getElementById("vDate");
-  voucherDate.min = fyBounds ? fyBounds.start : "";
-  voucherDate.max = fyBounds ? fyBounds.end : "";
-  const today = new Date().toLocaleDateString("en-CA");
-  voucherDate.value = fyBounds ? (today >= fyBounds.start && today <= fyBounds.end ? today : fyBounds.start) : today;
+  document.getElementById("vDate").value = new Date().toLocaleDateString("en-CA");
   document.getElementById("vContra").checked = false;
   document.getElementById("vFDEnabled").checked = false;
   document.getElementById("vFDOption").value = "";
@@ -3314,16 +2239,6 @@ document.getElementById("vSaveBtn").addEventListener("click", async () => {
     Amount: document.getElementById("vAmount").value,
     Narration: document.getElementById("vNarration").value.trim()
   };
-  const selectedFY = String(document.getElementById("activeYear").textContent || "").trim();
-  const fyMatch = selectedFY.match(/^(\d{4})-(\d{2})$/);
-  if (fyMatch && data.VoucherDate) {
-    const start = fyMatch[1] + "-04-01";
-    const end = String(Number(fyMatch[1]) + 1) + "-03-31";
-    if (data.VoucherDate < start || data.VoucherDate > end) {
-      setVoucherStatus("ಆಯ್ಕೆ ಮಾಡಿದ FY " + selectedFY + "ಗೆ ದಿನಾಂಕ 01-04-" + fyMatch[1] + " ರಿಂದ 31-03-" + (Number(fyMatch[1]) + 1) + " ಒಳಗೆ ಇರಬೇಕು.", false);
-      return;
-    }
-  }
   if (!data.VoucherDate || !data.LedgerID || !data.Amount || Number(data.Amount) <= 0) {
     setVoucherStatus("ದಿನಾಂಕ, Ledger ಮತ್ತು ಮೊತ್ತವನ್ನು ಸರಿಯಾಗಿ ನಮೂದಿಸಿ.", false); return;
   }
