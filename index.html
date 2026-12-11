@@ -991,6 +991,125 @@ body.cashbook-authenticated {
   #dataManagementPanel .trust-user-grid .field { grid-template-columns:112px minmax(0,1fr) !important; }
 }
 
+
+/* Main page: colourful raised module heading buttons and centered Cash Book masthead. */
+.app-top { position:relative !important; }
+.app-top > .app-top-row {
+  position:relative !important;
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  min-height:64px !important;
+  padding:2px 112px !important;
+}
+.app-top > .app-top-row > div:first-child {
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  text-align:center !important;
+}
+.app-top > .app-top-row h1 {
+  display:inline-block !important;
+  margin:0 auto 7px !important;
+  padding:8px 30px 9px !important;
+  border:1px solid #7c9fc7 !important;
+  border-radius:12px !important;
+  color:#123b68 !important;
+  font-size:25px !important;
+  font-weight:800 !important;
+  letter-spacing:.5px !important;
+  line-height:1.2 !important;
+  background:linear-gradient(180deg,#ffffff 0%,#e3efff 48%,#c3d9f4 100%) !important;
+  box-shadow:0 4px 0 #7899bd,0 8px 17px rgba(28,65,112,.19),inset 0 2px 0 #fff !important;
+  text-shadow:0 1px 0 #fff !important;
+}
+.app-top > .app-top-row .app-meta {
+  margin:0 !important;
+  text-align:center !important;
+  font-size:12px !important;
+}
+#logoutAppButton {
+  position:absolute !important;
+  right:0 !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  min-width:86px !important;
+  min-height:42px !important;
+  padding:9px 15px !important;
+  border:1px solid #b98c8c !important;
+  border-radius:9px !important;
+  color:#7b2525 !important;
+  font-size:13px !important;
+  font-weight:700 !important;
+  background:linear-gradient(180deg,#fff7f5 0%,#f5d8d5 100%) !important;
+  box-shadow:0 3px 0 #c28c87,0 6px 12px rgba(111,43,43,.15),inset 0 1px 0 #fff !important;
+}
+#logoutAppButton:hover { transform:translateY(calc(-50% - 1px)) !important; filter:brightness(1.025); }
+#logoutAppButton:active { transform:translateY(calc(-50% + 2px)) !important; box-shadow:0 1px 0 #c28c87,0 2px 5px rgba(111,43,43,.12) !important; }
+#mainMenuPanel > h2 {
+  display:inline-flex !important;
+  align-items:center !important;
+  min-height:36px !important;
+  padding:7px 15px !important;
+  margin:0 0 4px !important;
+  border:1px solid #9aabc1 !important;
+  border-radius:8px !important;
+  color:#203e60 !important;
+  font-size:17px !important;
+  background:linear-gradient(180deg,#fff 0%,#e7edf6 100%) !important;
+  box-shadow:0 3px 0 #a9b8ca,0 6px 12px rgba(38,61,91,.12),inset 0 1px 0 #fff !important;
+}
+#mainMenuPanel .menu-card {
+  padding:18px 20px !important;
+  min-height:112px !important;
+  background:linear-gradient(160deg,#fff 0%,#fbfdff 100%) !important;
+}
+#mainMenuPanel .menu-card strong {
+  display:inline-flex !important;
+  align-items:center !important;
+  width:max-content !important;
+  max-width:100% !important;
+  min-height:36px !important;
+  padding:7px 14px !important;
+  margin:0 0 9px !important;
+  border:1px solid #8aa9c8 !important;
+  border-radius:8px !important;
+  color:#173d5b !important;
+  font-size:15px !important;
+  line-height:1.25 !important;
+  background:linear-gradient(180deg,#eaf4ff 0%,#c9e0f7 100%) !important;
+  box-shadow:0 3px 0 #8eacc8,0 6px 11px rgba(35,68,100,.14),inset 0 1px 0 rgba(255,255,255,.95) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.8) !important;
+}
+#mainMenuPanel .menu-card:nth-child(1) strong {
+  background:linear-gradient(180deg,#eaf4ff 0%,#c8def8 100%) !important;
+  border-color:#8baed5 !important; box-shadow:0 3px 0 #8baed5,0 6px 11px rgba(35,68,100,.14),inset 0 1px 0 #fff !important;
+}
+#mainMenuPanel .menu-card:nth-child(2) strong {
+  background:linear-gradient(180deg,#e9f8f1 0%,#c7eadb 100%) !important;
+  border-color:#83b8a2 !important; box-shadow:0 3px 0 #83b8a2,0 6px 11px rgba(31,88,73,.13),inset 0 1px 0 #fff !important;
+}
+#mainMenuPanel .menu-card:nth-child(3) strong {
+  background:linear-gradient(180deg,#fff2e4 0%,#f7d4ad 100%) !important;
+  border-color:#d6a36b !important; box-shadow:0 3px 0 #d6a36b,0 6px 11px rgba(112,73,28,.13),inset 0 1px 0 #fff !important;
+}
+#mainMenuPanel .menu-card:nth-child(4) strong {
+  background:linear-gradient(180deg,#f3edff 0%,#d9cef4 100%) !important;
+  border-color:#a99acb !important; box-shadow:0 3px 0 #a99acb,0 6px 11px rgba(76,58,117,.13),inset 0 1px 0 #fff !important;
+}
+#mainMenuPanel .menu-card:nth-child(5) strong {
+  background:linear-gradient(180deg,#eef4fa 0%,#d8e3ef 100%) !important;
+  border-color:#9aafc6 !important; box-shadow:0 3px 0 #9aafc6,0 6px 11px rgba(55,76,102,.12),inset 0 1px 0 #fff !important;
+}
+#mainMenuPanel .menu-card span { display:block !important; font-size:12px !important; line-height:1.45 !important; }
+@media(max-width:650px) {
+  .app-top > .app-top-row { min-height:76px !important; padding:4px 76px 4px 4px !important; }
+  .app-top > .app-top-row h1 { font-size:20px !important; padding:7px 16px !important; }
+  .app-top > .app-top-row .app-meta { font-size:10px !important; line-height:1.4 !important; }
+  #logoutAppButton { min-width:68px !important; min-height:36px !important; padding:7px 9px !important; font-size:11px !important; }
+  #mainMenuPanel .menu-card { padding:14px !important; min-height:96px !important; }
+  #mainMenuPanel .menu-card strong { min-height:32px !important; padding:6px 11px !important; font-size:13px !important; }
+}
+
 </style>
 </head>
 <body>
@@ -1074,7 +1193,7 @@ body.cashbook-authenticated {
     <section class="app-top">
       <div class="app-top-row">
         <div>
-          <h1>Trust Cash Book</h1>
+          <h1>Cash Book</h1>
           <div class="app-meta">Login: <strong id="activeGmail"></strong> · Role: <strong id="activeRoleLabel">User</strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
         </div>
         <button class="app-btn" id="logoutAppButton" type="button">Logout</button>
