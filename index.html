@@ -1110,7 +1110,64 @@ body.cashbook-authenticated {
   #mainMenuPanel .menu-card strong { min-height:32px !important; padding:6px 11px !important; font-size:13px !important; }
 }
 
-</style>
+
+    /* 3D Main Menu return buttons across all five application sections */
+    #backToMenuButton,
+    #ledgerBackToMenuButton,
+    #voucherBackToMenuButton,
+    #donationBackButton,
+    #reportsBackToMenuButton {
+      min-height: 40px;
+      padding: 9px 18px;
+      border: 1px solid #8aa9d2 !important;
+      border-radius: 11px !important;
+      color: #123f78 !important;
+      font-weight: 700 !important;
+      letter-spacing: .1px;
+      background: linear-gradient(180deg, #ffffff 0%, #e8f1ff 48%, #c9dcf7 100%) !important;
+      box-shadow:
+        0 4px 0 #8ca9cc,
+        0 7px 13px rgba(31, 69, 119, .18),
+        inset 0 1px 0 rgba(255,255,255,.95) !important;
+      text-shadow: 0 1px 0 rgba(255,255,255,.85);
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+    #backToMenuButton:hover,
+    #ledgerBackToMenuButton:hover,
+    #voucherBackToMenuButton:hover,
+    #donationBackButton:hover,
+    #reportsBackToMenuButton:hover {
+      filter: saturate(1.08);
+      transform: translateY(-2px);
+      box-shadow:
+        0 6px 0 #8ca9cc,
+        0 10px 17px rgba(31, 69, 119, .22),
+        inset 0 1px 0 rgba(255,255,255,.98) !important;
+    }
+    #backToMenuButton:active,
+    #ledgerBackToMenuButton:active,
+    #voucherBackToMenuButton:active,
+    #donationBackButton:active,
+    #reportsBackToMenuButton:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #8ca9cc,
+        0 3px 7px rgba(31, 69, 119, .16),
+        inset 0 2px 4px rgba(31, 69, 119, .10) !important;
+    }
+    @media (max-width: 650px) {
+      #backToMenuButton,
+      #ledgerBackToMenuButton,
+      #voucherBackToMenuButton,
+      #donationBackButton,
+      #reportsBackToMenuButton {
+        min-height: 38px;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+    }
+
+  </style>
 </head>
 <body>
   <main class="login-card">
@@ -1203,11 +1260,11 @@ body.cashbook-authenticated {
     <section id="mainMenuPanel" class="app-panel active">
       <h2>Main Menu</h2>
       <div class="menu-grid">
-        <button class="menu-card" data-open-panel="dataManagementPanel" type="button"><strong>1. Data Management</strong><span>ಸಂಸ್ಥೆಯ ವಿವರಗಳು ಮತ್ತು Financial Year Cash Book ನಿರ್ವಹಣೆ</span></button>
-        <button class="menu-card" data-module="Ledger Entry" type="button"><strong>2. Ledger Entry</strong><span>Ledger ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
-        <button class="menu-card" data-module="Voucher Entry" type="button"><strong>3. Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು Voucher History</span></button>
-        <button class="menu-card" data-module="Donation Entry" type="button"><strong>4. Donation Entry</strong><span>Cash / Bank ಮೂಲಕ ದೇಣಿಗೆ ಸ್ವೀಕೃತಿ ಮತ್ತು ರಶೀದಿ</span></button>
-        <button class="menu-card" data-module="Reports" type="button"><strong>5. Reports</strong><span>ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಿತ ವರದಿ: Cash / FD / Bank Balance</span></button>
+        <button class="menu-card" data-open-panel="dataManagementPanel" type="button"><strong>Data Management</strong><span>ಸಂಸ್ಥೆಯ ವಿವರಗಳು ಮತ್ತು Financial Year Cash Book ನಿರ್ವಹಣೆ</span></button>
+        <button class="menu-card" data-module="Ledger Entry" type="button"><strong>Ledger Entry</strong><span>Ledger ದಾಖಲೆಗಳು – ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ</span></button>
+        <button class="menu-card" data-module="Voucher Entry" type="button"><strong>Voucher Entry</strong><span>Receipt, Payment, Contra ಮತ್ತು Voucher History</span></button>
+        <button class="menu-card" data-module="Donation Entry" type="button"><strong>Donation Entry</strong><span>Cash / Bank ಮೂಲಕ ದೇಣಿಗೆ ಸ್ವೀಕೃತಿ ಮತ್ತು ರಶೀದಿ</span></button>
+        <button class="menu-card" data-module="Reports" type="button"><strong>Reports</strong><span>ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಿತ ವರದಿ: Cash / FD / Bank Balance</span></button>
       </div>
       <div id="menuMessage" class="app-message"></div>
     </section>
