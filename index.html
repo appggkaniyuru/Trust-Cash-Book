@@ -1333,16 +1333,16 @@ body.cashbook-authenticated {
     </p>
 
     <section id="createPanel" hidden style="margin-top:18px;border-top:1px solid #e5eaf2;padding-top:18px">
-      <h2 style="font-size:18px;text-align:center;margin:0 0 16px">Create Cash Book Password</h2>
+      <h2 style="font-size:18px;text-align:center;margin:0 0 16px">Trust Account ರಚಿಸಿ – Admin Password</h2>
       <div class="field">
         <label for="createGmail">Gmail ID</label>
         <input id="createGmail" type="email" placeholder="example@gmail.com" maxlength="254">
       </div>
       <div class="field">
-        <label for="activationCode">Activation Code</label>
-        <input id="activationCode" type="text" placeholder="Email ಮೂಲಕ ಬಂದ Code ನಮೂದಿಸಿ" maxlength="32" autocomplete="one-time-code">
+        <label for="activationCode">OTP</label>
+        <input id="activationCode" type="text" placeholder="Admin Email ಮೂಲಕ ಬಂದ OTP ನಮೂದಿಸಿ" maxlength="32" autocomplete="one-time-code">
         <button type="button" id="sendActivationButton" style="margin-top:8px;width:100%;padding:10px;border:1px solid #174ea6;border-radius:8px;background:#fff;color:#174ea6;font:inherit;font-weight:700;cursor:pointer">
-          ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ
+          ನನ್ನ Admin Email‌ಗೆ OTP ಕಳುಹಿಸಿ
         </button>
       </div>
       <div class="field">
@@ -2039,7 +2039,7 @@ body.cashbook-authenticated {
         })
         .finally(() => {
           sendBtn.disabled = false;
-          sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ Activation Code ಕಳುಹಿಸಿ";
+          sendBtn.textContent = "ನನ್ನ Admin Email‌ಗೆ OTP ಕಳುಹಿಸಿ";
         });
     });
 
@@ -2300,6 +2300,13 @@ body.cashbook-authenticated {
       document.getElementById("organizationName").value = org.name || "";
       document.getElementById("organizationAddress").value = org.address || "";
       renderYearList(result.cashBooks || []);
+      const hasCashBooks = Array.isArray(result.cashBooks) && result.cashBooks.length > 0;
+      document.querySelectorAll('#mainMenuPanel [data-module]').forEach(card => {
+        card.style.display = hasCashBooks ? '' : 'none';
+      });
+      document.querySelectorAll('#mainMenuPanel [data-open-panel="dataManagementPanel"]').forEach(card => {
+        card.style.display = '';
+      });
       updateFinancialYearPeriod();
       if (result.selectedFinancialYear) {
         document.getElementById("activeYear").textContent = result.selectedFinancialYear;
@@ -3771,7 +3778,10 @@ if (backToMenuButton) {
         if (result.ok) {
           document.getElementById("activeYear").textContent = financialYear;
           const dash = await apiWithSession("getCashBookDashboard");
-          if (dash && dash.ok) renderYearList(dash.cashBooks || []);
+          if (dash && dash.ok) {
+            renderYearList(dash.cashBooks || []);
+            document.querySelectorAll('#mainMenuPanel [data-module]').forEach(card => { card.style.display = ''; });
+          }
         }
       } catch (err) { setAppMessage("yearMessage", err.message, false); }
       finally { btn.disabled = false; btn.textContent = "Create New Cash Book"; }
