@@ -182,6 +182,54 @@
       background:#f4f8fc; border-color:#c9d8e7; box-shadow:0 2px 4px rgba(0,0,0,.08);
     }
     .reports-actions .app-btn.primary { background:#286b89; border-color:#286b89; color:#fff; }
+    /* Raised gradient 3D treatment for Print Preview, PDF and Excel actions. */
+    #reportsPanel .reports-actions .app-btn {
+      min-height:46px !important;
+      padding:10px 19px !important;
+      border:1px solid #9bb5d0 !important;
+      border-radius:10px !important;
+      background:linear-gradient(180deg,#ffffff 0%,#e8f1fb 48%,#cbdcf0 100%) !important;
+      color:#173d5b !important;
+      font-weight:800 !important;
+      box-shadow:0 4px 0 #9aafc6,0 7px 13px rgba(34,59,88,.18),inset 0 1px 0 rgba(255,255,255,.95) !important;
+      transform:translateY(0);
+      transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+    }
+    #reportsPanel .reports-actions .app-btn.primary {
+      background:linear-gradient(180deg,#62a8c5 0%,#347f9e 52%,#23627f 100%) !important;
+      border-color:#23627f !important;
+      color:#fff !important;
+      box-shadow:0 4px 0 #174d68,0 7px 13px rgba(25,70,95,.22),inset 0 1px 0 rgba(255,255,255,.35) !important;
+    }
+    #reportsPanel .reports-actions .app-btn:hover:not(:disabled) {
+      transform:translateY(-2px);
+      filter:brightness(1.04);
+      box-shadow:0 6px 0 #9aafc6,0 11px 17px rgba(34,59,88,.2),inset 0 1px 0 rgba(255,255,255,.95) !important;
+    }
+    #reportsPanel .reports-actions .app-btn.primary:hover:not(:disabled) {
+      box-shadow:0 6px 0 #174d68,0 11px 17px rgba(25,70,95,.25),inset 0 1px 0 rgba(255,255,255,.4) !important;
+    }
+    #reportsPanel .reports-actions .app-btn:active:not(:disabled) {
+      transform:translateY(3px);
+      box-shadow:0 1px 0 #9aafc6,0 2px 5px rgba(34,59,88,.14),inset 0 2px 4px rgba(20,45,70,.12) !important;
+    }
+    #reportsPanel .reports-actions .app-btn.primary:active:not(:disabled) {
+      box-shadow:0 1px 0 #174d68,0 2px 5px rgba(25,70,95,.18),inset 0 2px 4px rgba(0,0,0,.14) !important;
+    }
+    #reportResult .monthly-receipt-payment-report .monthly-activity-table td.dr-money,
+    #reportResult .monthly-receipt-payment-report .monthly-activity-table tfoot th.dr-money,
+    #reportResult .monthly-receipt-payment-report .monthly-balance-table td.dr-money,
+    #reportResult .monthly-receipt-payment-report .monthly-balance-table tfoot th.dr-money,
+    #reportResult .monthly-receipt-payment-report .monthly-equation-table td {
+      text-align:right !important;
+      white-space:nowrap !important;
+      padding-right:7px !important;
+    }
+    #reportResult .monthly-receipt-payment-report .monthly-activity-table td:nth-child(3),
+    #reportResult .monthly-receipt-payment-report .monthly-balance-table td:nth-child(3) {
+      text-align:right !important;
+      white-space:nowrap !important;
+    }
     .reports-note { text-align:center; color:#64748b; font-size:12px; margin:12px 0 0; }
     @media(max-width:760px) {
       .reports-date-row { grid-template-columns:1fr; gap:7px; }
@@ -3164,27 +3212,27 @@ async function createMonthlyReceiptPaymentReport() {
       const body=(rows||[]).map((x,i)=>`<tr>
         <td class="dr-center">${i+1}</td>
         <td>${escapeReportText(x.LedgerName||"")}</td>
-        <td class="dr-money">${money(x.Amount)}</td>
+        <td class="dr-money" style="text-align:right!important;white-space:nowrap!important">${money(x.Amount)}</td>
       </tr>`).join("");
       return `<table class="don-report-table monthly-activity-table">
         <colgroup><col style="width:9%"><col style="width:66%"><col style="width:25%"></colgroup>
         <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th></tr></thead>
         <tbody>${body||`<tr><td colspan="3" class="dr-center">${emptyText}</td></tr>`}</tbody>
-        <tfoot><tr><th colspan="2">${totalLabel}</th><th class="dr-money">${money(total)}</th></tr></tfoot>
+        <tfoot><tr><th colspan="2">${totalLabel}</th><th class="dr-money" style="text-align:right!important;white-space:nowrap!important">${money(total)}</th></tr></tfoot>
       </table>`;
     };
     const renderBalanceTable=(rows,label,total)=>{
       const body=(rows||[]).map((x,i)=>`<tr>
         <td class="dr-center">${i+1}</td>
         <td>${escapeReportText(x.LedgerName||"")}</td>
-        <td class="dr-money">${money(x.Balance)}</td>
+        <td class="dr-money" style="text-align:right!important;white-space:nowrap!important">${money(x.Balance)}</td>
       </tr>`).join("");
       return `<section class="monthly-balance-panel"><h4>${label}</h4>
         <table class="don-report-table monthly-balance-table">
           <colgroup><col style="width:9%"><col style="width:66%"><col style="width:25%"></colgroup>
           <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ಖಾತೆಯ ಹೆಸರು</th><th>ಶಿಲ್ಕು (₹)</th></tr></thead>
           <tbody>${body||'<tr><td colspan="3" class="dr-center">ಖಾತೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
-          <tfoot><tr><th colspan="2">ಒಟ್ಟು ${label}</th><th class="dr-money">${money(total)}</th></tr></tfoot>
+          <tfoot><tr><th colspan="2">ಒಟ್ಟು ${label}</th><th class="dr-money" style="text-align:right!important;white-space:nowrap!important">${money(total)}</th></tr></tfoot>
         </table></section>`;
     };
     const org=escapeReportText(document.getElementById("organizationName")?.value||"Trust Cash Book");
@@ -3197,7 +3245,6 @@ async function createMonthlyReceiptPaymentReport() {
         <p style="text-align:center!important;margin:3px auto!important">ದಿನಾಂಕ: ${formatReportDateDDMMYYYY(from)} ರಿಂದ ${formatReportDateDDMMYYYY(to)} ರವರೆಗೆ</p>
       </header>
       <section class="monthly-activity-section">
-        <h4>ಸಾಮಾನ್ಯ ಮತ್ತು FD ಖಾತೆಗಳ ವ್ಯವಹಾರಗಳು</h4>
         <div class="monthly-activity-grid">
           <section><h5>ಜಮಾ (Cr)</h5>${renderActivityTable(data.receipts,"ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಜಮಾ ವ್ಯವಹಾರಗಳಿಲ್ಲ.","ಒಟ್ಟು ಜಮಾ",data.receiptTotal)}</section>
           <section><h5>ಖರ್ಚು (Dr)</h5>${renderActivityTable(data.payments,"ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಖರ್ಚು ವ್ಯವಹಾರಗಳಿಲ್ಲ.","ಒಟ್ಟು ಖರ್ಚು",data.paymentTotal)}</section>
