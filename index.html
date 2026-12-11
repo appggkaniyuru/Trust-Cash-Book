@@ -1236,7 +1236,52 @@ body.cashbook-authenticated {
       }
     }
 
-  </style>
+  
+
+/* FINAL REPORT FORMATTING: all nine reports use white cells, right-aligned
+   amounts, and bold totals. Keep the report structure and calculations intact. */
+#reportResult .report-result table th,
+#reportResult .report-result table td,
+#reportResult .donation-report table th,
+#reportResult .donation-report table td {
+  background:#fff !important;
+  background-color:#fff !important;
+  background-image:none !important;
+  color:#111 !important;
+}
+#reportResult .report-result table th,
+#reportResult .donation-report table th {
+  font-weight:700 !important;
+}
+#reportResult .num,
+#reportResult .money,
+#reportResult .rp-money,
+#reportResult .lar-money,
+#reportResult .dr-money,
+#reportResult .mfd-amount,
+#reportResult .amount,
+#reportResult td[class*="money"],
+#reportResult td[class*="amount"] {
+  text-align:right !important;
+  white-space:nowrap !important;
+  padding-right:6px !important;
+}
+#reportResult .report-result table tfoot th,
+#reportResult .report-result table tfoot td,
+#reportResult .donation-report table tfoot th,
+#reportResult .donation-report table tfoot td,
+#reportResult .cb-balance-total-row th,
+#reportResult .cb-balance-total-row td,
+#reportResult .cb-grand-total-row th,
+#reportResult .cb-grand-total-row td,
+#reportResult .rp-total-row th,
+#reportResult .rp-total-row td,
+#reportResult .monthly-equation-table th,
+#reportResult .monthly-equation-table td {
+  font-weight:800 !important;
+}
+
+</style>
 </head>
 <body>
   <main class="login-card">
@@ -3043,7 +3088,7 @@ function applyDonationReportGrid(root){
       cell.style.setProperty("border-style","solid","important");
       cell.style.setProperty("border-color","#000","important");
       cell.style.setProperty("box-shadow","inset 0 0 0 1px #000","important");
-      cell.style.setProperty("background-color",cell.tagName==="TH"?(cell.closest("tfoot")?"#f1f3f5":"#e9edf2"):"#fff","important");
+      cell.style.setProperty("background-color","#fff","important");
       cell.style.setProperty("color","#111","important");
     });
   });
