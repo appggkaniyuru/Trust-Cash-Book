@@ -3045,23 +3045,6 @@ document.getElementById("reportExcelButton").addEventListener("click", async () 
 }
 </style>
 
-<script>
-/* Reports date keyboard navigation:
-   Tab naturally moves from From Date to To Date.
-   Enter explicitly moves focus to To Date. */
-(function () {
-  const fromDate = document.getElementById("reportFromDate");
-  const toDate = document.getElementById("reportToDate");
-  if (!fromDate || !toDate) return;
-
-  fromDate.addEventListener("keydown", function (event) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      toDate.focus();
-    }
-  });
-})();
-</script>
 
 </body></html>`;
     const blob = new Blob(["\\ufeff", excelHtml], {type:"application/vnd.ms-excel;charset=utf-8"});
@@ -4238,6 +4221,23 @@ document.addEventListener("keydown", function(event) {
   const submit = scope.querySelector('button[type="submit"],input[type="submit"]');
   if (submit && !submit.disabled) submit.click();
 });
+</script>
+
+<script>
+/* Reports date keyboard navigation: Enter moves from start date to end date. */
+(function () {
+  document.addEventListener("DOMContentLoaded", function () {
+    const fromDate = document.getElementById("reportFromDate");
+    const toDate = document.getElementById("reportToDate");
+    if (!fromDate || !toDate) return;
+    fromDate.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        toDate.focus();
+      }
+    });
+  });
+})();
 </script>
 </body>
 </html>
