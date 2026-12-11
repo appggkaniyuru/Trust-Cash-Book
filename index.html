@@ -484,16 +484,6 @@
 }
 
   
-    /* Data Management: reduce excessive vertical gaps between sections */
-    #dataManagementPanel > .field { margin:8px 0 10px; }
-    #dataManagementPanel > .field label { margin-bottom:5px; }
-    #dataManagementPanel > hr { margin:12px 0 !important; }
-    #dataManagementPanel .trust-user-box { margin:10px 0 12px; padding:12px; }
-    #dataManagementPanel .trust-user-grid { gap:7px 12px; }
-    #dataManagementPanel .trust-user-grid .field { margin:4px 0; }
-    #dataManagementPanel .trust-user-actions { margin-top:7px; }
-    #dataManagementPanel h2 { margin-top:14px; margin-bottom:9px; }
-
     /* Admin-only Cash Book user management */
     .trust-user-box { border:1px solid #d4e0ec; border-radius:12px; padding:16px; margin:18px 0 22px; background:#fbfdff; }
     .trust-user-box h3 { margin:0 0 8px; color:#17456e; font-size:17px; }
@@ -536,6 +526,38 @@
   #donationPanel .donation-form-grid .donation-full{grid-column:1/-1;}
   #donationPanel .donation-list-table{min-width:900px;}
 }
+
+/* Receipt Book Stock: compact controls and compact list rows */
+#receiptStockAdminBox .trust-user-grid { gap: 6px 12px; }
+#receiptStockAdminBox .trust-user-grid .field { margin: 2px 0; }
+#receiptStockAdminBox .trust-user-grid .field:has(#rbActive) {
+  display:flex; align-items:center; min-height:38px; padding-top:0;
+}
+#receiptStockAdminBox label:has(#rbActive) {
+  display:inline-flex; align-items:center; gap:9px;
+  margin:0; padding:0; white-space:nowrap;
+}
+#receiptStockAdminBox #rbActive {
+  width:18px !important; height:18px !important;
+  margin:0; padding:0; flex:0 0 auto;
+}
+#receiptStockAdminBox .trust-user-actions { margin-top:7px; }
+#receiptStockAdminBox #rbList { gap:5px; margin-top:8px; }
+#receiptStockAdminBox #rbList .year-item {
+  min-height:40px; padding:5px 10px; gap:8px;
+  flex-wrap:nowrap; align-items:center;
+}
+#receiptStockAdminBox #rbList .year-item strong {
+  display:block; margin:0; line-height:1.3;
+}
+#receiptStockAdminBox #rbList .year-item .app-btn {
+  flex:0 0 auto; padding:5px 10px;
+}
+@media(max-width:600px) {
+  #receiptStockAdminBox #rbList .year-item { padding:5px 8px; gap:5px; }
+  #receiptStockAdminBox #rbList .year-item strong { font-size:12px; }
+}
+
 </style>
 </head>
 <body>
@@ -1099,28 +1121,28 @@
             <span>3. ಜಮಾ-ಖರ್ಚು ವರದಿ</span>
           </label>
           <label class="reports-option">
-            <input type="radio" name="reportType" value="monthly-receipt-payment">
-            <span>4. ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</span>
-          </label>
-          <label class="reports-option">
             <input type="radio" name="reportType" value="general-ledgers">
-            <span>5. ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ</span>
+            <span>4. ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ</span>
           </label>
           <label class="reports-option">
             <input type="radio" name="reportType" value="bank-ledgers">
-            <span>6. ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ</span>
+            <span>5. ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ</span>
           </label>
           <label class="reports-option">
             <input type="radio" name="reportType" value="bank-donation">
-            <span>7. ಬ್ಯಾಂಕ್‌ ಧನಸಹಾಯದ ವರದಿ</span>
+            <span>6. ಬ್ಯಾಂಕ್‌ ಧನಸಹಾಯದ ವರದಿ</span>
           </label>
           <label class="reports-option">
             <input type="radio" name="reportType" value="donation-desc">
-            <span>8. ಧನ ಸಹಾಯದ ಮೊತ್ತದ ಇಳಿಕೆ ಕ್ರಮದ ವರದಿ</span>
+            <span>7. ಧನ ಸಹಾಯದ ಮೊತ್ತದ ಇಳಿಕೆ ಕ್ರಮದ ವರದಿ</span>
           </label>
           <label class="reports-option">
             <input type="radio" name="reportType" value="donation">
-            <span>9. ಧನಸಹಾಯದ ವರದಿ</span>
+            <span>8. ಧನಸಹಾಯದ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
+            <input type="radio" name="reportType" value="monthly-receipt-payment">
+            <span>9. ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</span>
           </label>
         </div>
       </fieldset>
