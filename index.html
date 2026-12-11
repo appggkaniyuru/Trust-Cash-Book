@@ -893,6 +893,104 @@ body.cashbook-authenticated {
   #dataManagementPanel .trust-user-grid .field { grid-template-columns:1fr !important; gap:3px !important; }
 }
 
+
+/* Final refinement: keep Data Management labels on one line and add raised colour title boxes. */
+#dataManagementPanel > .field {
+  grid-template-columns:max-content minmax(0,1fr) !important;
+  column-gap:12px !important;
+}
+#dataManagementPanel > .field > label {
+  white-space:nowrap !important;
+  word-break:keep-all !important;
+  overflow-wrap:normal !important;
+  font-size:11px !important;
+  line-height:1.2 !important;
+}
+#dataManagementPanel > .field:has(#financialYearInput) {
+  grid-template-columns:max-content minmax(0,1fr) !important;
+}
+#dataManagementPanel .trust-user-grid .field {
+  grid-template-columns:128px minmax(0,1fr) !important;
+  column-gap:8px !important;
+}
+#dataManagementPanel .trust-user-grid .field > label {
+  white-space:nowrap !important;
+  word-break:keep-all !important;
+  overflow-wrap:normal !important;
+  font-size:11px !important;
+  line-height:1.2 !important;
+}
+#dataManagementPanel .trust-user-grid .field input:not([type="checkbox"]) {
+  min-width:0 !important;
+}
+#dataManagementPanel #financialYearInput { min-width:0 !important; }
+
+/* Main module headings: raised 3D boxes, similar to the coloured report selectors. */
+#dataManagementPanel > .app-top-row > h2,
+#ledgerPanel .ledger-page-heading h2,
+#voucherPanel .ledger-heading h2,
+#donationPanel > .app-top-row h2 {
+  display:inline-flex !important;
+  align-items:center !important;
+  width:max-content !important;
+  max-width:100% !important;
+  min-height:36px !important;
+  padding:7px 15px !important;
+  margin:0 0 7px !important;
+  border:1px solid #8aa9c8 !important;
+  border-radius:7px !important;
+  color:#173d5b !important;
+  font-size:15px !important;
+  font-weight:700 !important;
+  line-height:1.25 !important;
+  background:linear-gradient(180deg,#e9f4ff 0%,#c8e0f5 100%) !important;
+  box-shadow:0 3px 0 #8eacc8, 0 6px 12px rgba(35,68,100,.16), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.75) !important;
+}
+#ledgerPanel .ledger-page-heading h2 {
+  background:linear-gradient(180deg,#e8f5f2 0%,#c7e7df 100%) !important;
+  border-color:#83b8a9 !important;
+  box-shadow:0 3px 0 #83b8a9,0 6px 12px rgba(31,88,73,.14),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+#voucherPanel .ledger-heading h2 {
+  background:linear-gradient(180deg,#fff1df 0%,#f8d5ad 100%) !important;
+  border-color:#d6a36b !important;
+  box-shadow:0 3px 0 #d6a36b,0 6px 12px rgba(112,73,28,.14),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+#donationPanel > .app-top-row h2 {
+  background:linear-gradient(180deg,#f1ebff 0%,#d9cdf5 100%) !important;
+  border-color:#a99acb !important;
+  box-shadow:0 3px 0 #a99acb,0 6px 12px rgba(76,58,117,.14),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+#dataManagementPanel > .app-top-row > h2 {
+  background:linear-gradient(180deg,#e8f1ff 0%,#cbdcf8 100%) !important;
+}
+
+@media(max-width:700px) {
+  #dataManagementPanel > .field {
+    grid-template-columns:minmax(118px, max-content) minmax(0,1fr) !important;
+    gap:7px !important;
+  }
+  #dataManagementPanel > .field > label { font-size:10px !important; }
+  #dataManagementPanel .trust-user-grid .field {
+    grid-template-columns:118px minmax(0,1fr) !important;
+    gap:6px !important;
+  }
+  #dataManagementPanel .trust-user-grid .field > label { font-size:10px !important; }
+  #dataManagementPanel > .app-top-row > h2,
+  #ledgerPanel .ledger-page-heading h2,
+  #voucherPanel .ledger-heading h2,
+  #donationPanel > .app-top-row h2 {
+    min-height:32px !important;
+    padding:6px 11px !important;
+    font-size:13px !important;
+  }
+}
+@media(max-width:390px) {
+  #dataManagementPanel > .field { grid-template-columns:112px minmax(0,1fr) !important; }
+  #dataManagementPanel .trust-user-grid .field { grid-template-columns:112px minmax(0,1fr) !important; }
+}
+
 </style>
 </head>
 <body>
