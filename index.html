@@ -558,6 +558,196 @@
   #receiptStockAdminBox #rbList .year-item strong { font-size:12px; }
 }
 
+
+/* Data Management: Word-style 14pt layout, compact spacing */
+#dataManagementPanel {
+  font-size: 14pt !important;
+  line-height: 1.35 !important;
+  padding: 18px 22px !important;
+}
+#dataManagementPanel h2,
+#dataManagementPanel h3 {
+  font-size: 14pt !important;
+  line-height: 1.3 !important;
+  margin: 8px 0 10px !important;
+  color: #111 !important;
+}
+#dataManagementPanel .app-top-row {
+  gap: 8px 14px !important;
+  margin-bottom: 8px !important;
+}
+#dataManagementPanel > .field {
+  display: grid !important;
+  grid-template-columns: 155px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  max-width: 100% !important;
+  margin: 7px 0 !important;
+}
+#dataManagementPanel > .field label {
+  margin: 0 !important;
+  font-size: 14pt !important;
+  font-weight: 400 !important;
+}
+#dataManagementPanel > .field input,
+#dataManagementPanel > .field textarea {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 5px 9px !important;
+  font: inherit !important;
+  font-size: 14pt !important;
+  border-radius: 4px !important;
+}
+#dataManagementPanel > .field textarea {
+  min-height: 58px !important;
+  height: 58px !important;
+  padding-top: 7px !important;
+}
+#dataManagementPanel > #saveOrganizationButton,
+#dataManagementPanel .trust-user-actions .app-btn,
+#dataManagementPanel > #createYearButton {
+  min-height: 38px !important;
+  padding: 6px 13px !important;
+  font-size: 14pt !important;
+  border-radius: 4px !important;
+}
+#dataManagementPanel .app-meta,
+#dataManagementPanel p.app-meta,
+#dataManagementPanel small.app-meta {
+  font-size: 12pt !important;
+  line-height: 1.4 !important;
+}
+#dataManagementPanel .trust-user-box {
+  margin: 12px 0 14px !important;
+  padding: 12px 14px !important;
+  border-radius: 5px !important;
+}
+#dataManagementPanel .trust-user-box h3 {
+  margin: 2px 0 7px !important;
+}
+#dataManagementPanel .trust-user-box > p {
+  margin: 4px 0 9px !important;
+}
+#dataManagementPanel .trust-user-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 7px 16px !important;
+  max-width: 100% !important;
+}
+#dataManagementPanel .trust-user-grid .field {
+  display: grid !important;
+  grid-template-columns: minmax(115px, 38%) minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 2px 0 !important;
+  max-width: 100% !important;
+}
+#dataManagementPanel .trust-user-grid .field label {
+  margin: 0 !important;
+  font-size: 14pt !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+}
+#dataManagementPanel .trust-user-grid .field input:not([type="checkbox"]) {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 4px 8px !important;
+  font: inherit !important;
+  font-size: 14pt !important;
+  border-radius: 4px !important;
+}
+#dataManagementPanel .trust-user-grid .field:has(#rbActive) {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+}
+#dataManagementPanel .trust-user-grid .field label:has(#rbActive) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  white-space: nowrap !important;
+}
+#dataManagementPanel #rbActive {
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+}
+#dataManagementPanel .trust-user-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+}
+#dataManagementPanel .trust-user-list {
+  gap: 6px !important;
+  max-width: 100% !important;
+  margin-top: 8px !important;
+}
+#dataManagementPanel .trust-user-row {
+  min-height: 38px !important;
+  padding: 5px 9px !important;
+  gap: 8px !important;
+  border-radius: 4px !important;
+  font-size: 14pt !important;
+}
+#dataManagementPanel .trust-user-row button {
+  font-size: 12pt !important;
+  padding: 5px 10px !important;
+}
+#dataManagementPanel > hr {
+  margin: 12px 0 !important;
+  border-top: 1px solid #999 !important;
+}
+#dataManagementPanel .year-list {
+  gap: 6px !important;
+  max-width: 100% !important;
+  margin-top: 8px !important;
+}
+#dataManagementPanel .year-item {
+  min-height: 38px !important;
+  padding: 6px 9px !important;
+  border-radius: 4px !important;
+  font-size: 14pt !important;
+}
+#dataManagementPanel .year-item .app-btn {
+  font-size: 12pt !important;
+  padding: 5px 10px !important;
+}
+#dataManagementPanel #financialYearInput {
+  font-size: 14pt !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  border-radius: 4px !important;
+}
+#dataManagementPanel #financialYearPeriod {
+  margin-top: 4px !important;
+}
+@media (max-width: 700px) {
+  #dataManagementPanel { padding: 14px !important; }
+  #dataManagementPanel > .field {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+  #dataManagementPanel .trust-user-grid {
+    grid-template-columns: 1fr !important;
+    gap: 5px !important;
+  }
+  #dataManagementPanel .trust-user-grid .field {
+    grid-template-columns: minmax(112px, 40%) minmax(0, 1fr) !important;
+  }
+}
+@media (max-width: 390px) {
+  #dataManagementPanel .trust-user-grid .field {
+    grid-template-columns: 1fr !important;
+    gap: 3px !important;
+  }
+}
+
 </style>
 </head>
 <body>
