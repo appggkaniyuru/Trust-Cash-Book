@@ -115,10 +115,7 @@
     .report-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:14px; }
     .report-summary article { padding:13px; border:1px solid #d6deea; border-radius:9px; background:#f8fbff; }
     .report-summary strong { display:block; margin-top:6px; font-size:18px; }
-    @media(max-width:750px){.reports-date-row{grid-template-columns:1fr 1fr}.reports-options{grid-template-columns:1fr}.report-summary{grid-template-columns:1fr 1fr}}
-
-    /* Reports main page */
-    #reportsPanel { padding:18px; }
+    @media(max-width:750px){.reports-date-row{grid-template-columns:1fr 1fr}.reports-options{grid-template-columns:repeat(3,minmax(0,1fr)); }
     .reports-date-row {
       display:grid; grid-template-columns:150px minmax(180px,1fr) 150px minmax(180px,1fr);
       gap:12px; align-items:center; margin:8px 0 22px;
@@ -141,17 +138,36 @@
     }
     .reports-option {
       display:flex; align-items:center; gap:14px; min-width:0;
-      cursor:pointer; font-weight:600;
+      cursor:pointer; font-weight:700;
     }
     .reports-option input {
       width:16px; height:16px; flex:0 0 auto; margin:0;
       accent-color:#2875bd;
     }
     .reports-option span {
-      display:flex; align-items:center; min-height:39px; width:100%;
-      padding:7px 12px; background:#ffc28f; border:1px solid #b85b9a;
-      color:#23445d; font-size:15px; line-height:1.35;
+      display:flex; align-items:center; min-height:42px; width:100%;
+      padding:8px 12px;
+      background:linear-gradient(180deg,#e7f4ff 0%,#b9dcf5 52%,#8ebfe6 100%);
+      border:1px solid #78a9d5; border-radius:8px;
+      color:#183b5b; font-size:14px; font-weight:700; line-height:1.35;
+      box-shadow:0 4px 0 #729fc6, 0 7px 12px rgba(35,55,80,.14);
+      transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
     }
+
+    .reports-option:hover span {
+      filter:brightness(1.04); transform:translateY(-2px);
+      box-shadow:0 6px 0 #729fc6, 0 10px 16px rgba(35,55,80,.18);
+    }
+    .reports-option:active span {
+      transform:translateY(2px);
+      box-shadow:0 1px 0 #729fc6, 0 3px 6px rgba(35,55,80,.13);
+    }
+    .reports-option:has(input:checked) span {
+      background:linear-gradient(180deg,#d7edff 0%,#9fcdf1 55%,#76b1e3 100%);
+      border-color:#477eae;
+      box-shadow:inset 0 1px 2px rgba(255,255,255,.75), 0 4px 0 #5e91bd, 0 8px 14px rgba(35,55,80,.2);
+    }
+
     .reports-actions {
       display:flex; justify-content:center; gap:28px; flex-wrap:wrap;
       margin:18px 0 8px;
@@ -1717,43 +1733,43 @@ body.cashbook-authenticated {
       <fieldset class="reports-choice-box">
         <legend>ವರದಿ ಆಯ್ಕೆಮಾಡಿ</legend>
         <div class="reports-options">
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="cash-fd-bank" checked>
-            <span>1. Cash / FD / Bank Balance ವರದಿ</span>
-          </label>
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="cash-bank-book">
-            <span>2. ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ</span>
-          </label>
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="receipt-payment">
-            <span>3. ಜಮಾ-ಖರ್ಚು ವರದಿ</span>
-          </label>
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="general-ledgers">
-            <span>4. ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ</span>
-          </label>
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="bank-ledgers">
-            <span>5. ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ</span>
-          </label>
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="bank-donation">
-            <span>6. ಬ್ಯಾಂಕ್‌ ಧನಸಹಾಯದ ವರದಿ</span>
-          </label>
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="donation-desc">
-            <span>7. ಧನ ಸಹಾಯದ ಮೊತ್ತದ ಇಳಿಕೆ ಕ್ರಮದ ವರದಿ</span>
-          </label>
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="donation">
-            <span>8. ಧನಸಹಾಯದ ವರದಿ</span>
-          </label>
-          <label class="reports-option">
-            <input type="radio" name="reportType" value="monthly-receipt-payment">
-            <span>9. ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</span>
-          </label>
-        </div>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="cash-fd-bank" checked>
+    <span>Cash / FD / Bank Balance ವರದಿ</span>
+  </label>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="cash-bank-book">
+    <span>ನಗದು-ಬ್ಯಾಂಕ್ ಪುಸ್ತಕದ ವರದಿ</span>
+  </label>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="receipt-payment">
+    <span>ಜಮಾ-ಖರ್ಚು ವರದಿ</span>
+  </label>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="monthly-receipt-payment">
+    <span>ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</span>
+  </label>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="general-ledgers">
+    <span>ಸಾಮಾನ್ಯ ಖಾತೆಗಳ ವರದಿ</span>
+  </label>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="bank-ledgers">
+    <span>ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ವರದಿ</span>
+  </label>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="bank-donation">
+    <span>ಬ್ಯಾಂಕ್ ಧನಸಹಾಯದ ವರದಿ</span>
+  </label>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="donation-desc">
+    <span>ಧನ ಸಹಾಯದ ಮೊತ್ತದ ಇಳಿಕೆ ಕ್ರಮದ ವರದಿ</span>
+  </label>
+  <label class="reports-option">
+    <input type="radio" name="reportType" value="donation">
+    <span>ಧನಸಹಾಯದ ವರದಿ</span>
+  </label>
+</div>
       </fieldset>
 
       <div class="reports-actions">
