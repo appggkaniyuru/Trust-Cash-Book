@@ -1713,7 +1713,7 @@ body.cashbook-authenticated {
   
 <div class="tile" id="voucherBulkUploadBox" style="margin-top:14px">
   <div class="ledger-list-heading"><h3>Voucher Bulk Upload / Download</h3><span>CSV File Import / Export</span></div>
-  <p class="app-meta">CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ Import ಮಾಡಿ. ಸಾಮಾನ್ಯ Dr / Cr Voucher ದಾಖಲೆಗಳು ಮಾತ್ರ; Contra ಮತ್ತು FD Renewal ಅನ್ನು Voucher Form ಮೂಲಕ ದಾಖಲಿಸಿ.</p>
+  <p class="app-meta">CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ Import ಮಾಡಿ. ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪ್ರತಿ Batchಗೆ 2500 ದಾಖಲೆಗಳು ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಸಾಮಾನ್ಯ Dr / Cr Voucher ಮಾತ್ರ; Contra ಮತ್ತು FD Renewal ಅನ್ನು Voucher Form ಮೂಲಕ ದಾಖಲಿಸಿ.</p>
   <div class="ledger-actions">
     <input type="file" id="voucherCsvFile" accept=".csv,text/csv" style="max-width:320px;font-size:12px">
     <button type="button" class="app-btn primary" id="importVoucherButton">Import Vouchers</button>
@@ -1788,7 +1788,7 @@ body.cashbook-authenticated {
         <div class="app-top-row"><h3>Donation List</h3><strong id="donationRecordCount">0 Records</strong></div>
         <div class="ledger-list-box" id="donationBulkUploadBox">
           <div class="ledger-list-heading"><h3>Donation Bulk Upload / Download</h3><span>CSV File Import / Export</span></div>
-          <p class="app-meta">CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ Import ಮಾಡಿ. Receipt Book No ಮತ್ತು Receipt No ಕಡ್ಡಾಯ. ಗರಿಷ್ಠ 1000 ದಾಖಲೆಗಳು.</p>
+          <p class="app-meta">CSV UTF-8 ರೂಪದಲ್ಲಿ Save ಮಾಡಿ Import ಮಾಡಿ. Receipt Book No ಮತ್ತು Receipt No ಕಡ್ಡಾಯ. ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪ್ರತಿ Batchಗೆ 2500 ದಾಖಲೆಗಳು ಕಳುಹಿಸಲಾಗುತ್ತದೆ.</p>
           <div class="ledger-actions">
             <input type="file" id="donationCsvFile" accept=".csv,text/csv" style="max-width:320px;font-size:12px">
             <button type="button" class="app-btn primary" id="importDonationButton">Import Donations</button>
@@ -4149,12 +4149,20 @@ document.getElementById("importDonationButton").addEventListener("click",async()
   btn.disabled=true;
   try{
     const rows=parseCsvMatrix(await input.files[0].text());
-    if(rows.length>1000)throw new Error("ಒಂದು ಬಾರಿ ಗರಿಷ್ಠ 1000 Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬಹುದು.");
-    const items=rows.map((r)=>({BookNo:r.receiptbooknumber,ReceiptNumber:Number(r.receiptnumber),Date:r.date,DonerName:r.donername,Amount:Number(String(r.amount).replace(/,/g,"")),PayMode:r.paymode,BankLedgerID:Number(r.bankledgerid||0),UTRNumber:r.utrnumber,Narration:r.narration}));
+    if(!rows.length)throw new Error("CSV ಫೈಲ್‌ನಲ್ಲಿ Donation ದಾಖಲೆಗಳಿಲ್ಲ.");
+    const items=rows.map(r=>({BookNo:r.receiptbooknumber,ReceiptNumber:Number(r.receiptnumber),Date:r.date,DonerName:r.donername,Amount:Number(String(r.amount).replace(/,/g,"")),PayMode:r.paymode,BankLedgerID:Number(r.bankledgerid||0),UTRNumber:r.utrnumber,Narration:r.narration}));
     if(items.some(x=>!x.BookNo||!x.ReceiptNumber||!x.Date||!x.DonerName||!x.Amount))throw new Error("CSVಯಲ್ಲಿ Book No, Receipt No, Date, Doner Name ಮತ್ತು Amount ಕಡ್ಡಾಯ.");
-    if(!confirm(items.length+" Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬೇಕೇ? ಈಗಿರುವ ದಾಖಲೆಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ."))return;
-    const r=await apiWithSession("importDonations",{items});if(!r.ok)throw new Error(r.message||"Import ವಿಫಲವಾಗಿದೆ.");
-    input.value="";donationImportMsg(r.message,true);await loadDonationScreen();
+    if(!confirm(items.length+" Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬೇಕೇ? ಈಗಿರುವ ದಾಖಲೆಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಪ್ರತಿ ಬಾರಿ ಗರಿಷ್ಠ 2500 ದಾಖಲೆಗಳ Batch ಆಗಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ."))return;
+    const batchSize=2500,totalBatches=Math.ceil(items.length/batchSize);let imported=0;
+    for(let offset=0;offset<items.length;offset+=batchSize){
+      const batch=items.slice(offset,offset+batchSize),batchNo=Math.floor(offset/batchSize)+1;
+      donationImportMsg("Donation Import ನಡೆಯುತ್ತಿದೆ: Batch "+batchNo+"/"+totalBatches+" ("+Math.min(offset+batch.length,items.length)+"/"+items.length+")",true);
+      const r=await apiWithSession("importDonations",{items:batch});
+      if(!r||!r.ok)throw new Error("Batch "+batchNo+" ವಿಫಲವಾಗಿದೆ. ಈಗಾಗಲೇ Save ಆದವು: "+imported+". "+(r&&r.message||"ತಿಳಿಯದ ದೋಷ."));
+      imported+=Number(r.imported||batch.length);
+    }
+    input.value="";donationImportMsg(imported+" Donation ದಾಖಲೆಗಳು ಯಶಸ್ವಿಯಾಗಿ Google Sheetsನಲ್ಲಿ Save ಆಗಿವೆ.",true);
+    await loadDonationScreen();
   }catch(e){donationImportMsg("Import ದೋಷ: "+e.message,false);}finally{btn.disabled=false;}
 });
 
@@ -4328,12 +4336,20 @@ document.getElementById("importVoucherButton").addEventListener("click",async()=
  btn.disabled=true;
  try{
   const rows=parseCsvMatrix(await input.files[0].text());
-  if(rows.length>1000)throw new Error("ಒಂದು ಬಾರಿ ಗರಿಷ್ಠ 1000 Voucher ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬಹುದು.");
+  if(!rows.length)throw new Error("CSV ಫೈಲ್‌ನಲ್ಲಿ Voucher ದಾಖಲೆಗಳಿಲ್ಲ.");
   const items=rows.map(r=>({VoucherDate:r.voucherdate,LedgerID:Number(r.ledgerid),BankLedgerID:Number(r.bankledgerid||0),DrCr:r.drcr,Amount:Number(String(r.amount).replace(/,/g,"")),PayMode:r.paymode,Narration:r.narration}));
   if(items.some(x=>!x.VoucherDate||!x.LedgerID||!x.Amount))throw new Error("CSVಯಲ್ಲಿ VoucherDate, LedgerID ಮತ್ತು Amount ಕಡ್ಡಾಯ.");
-  if(!confirm(items.length+" Voucher ದಾಖಲೆಗಳನ್ನು ಪ್ರಸ್ತುತ Financial Yearಗೆ Import ಮಾಡಬೇಕೇ?"))return;
-  const r=await apiWithSession("importVouchers",{items});if(!r.ok)throw new Error(r.message||"Voucher Import ವಿಫಲವಾಗಿದೆ.");
-  input.value="";voucherImportMsg(r.message,true);await Promise.all([loadVoucherHistory(),loadVoucherBalances()]);
+  if(!confirm(items.length+" Voucher ದಾಖಲೆಗಳನ್ನು ಪ್ರಸ್ತುತ Financial Yearಗೆ Import ಮಾಡಬೇಕೇ? ಪ್ರತಿ ಬಾರಿ ಗರಿಷ್ಠ 2500 ದಾಖಲೆಗಳ Batch ಆಗಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ."))return;
+  const batchSize=2500,totalBatches=Math.ceil(items.length/batchSize);let imported=0;
+  for(let offset=0;offset<items.length;offset+=batchSize){
+    const batch=items.slice(offset,offset+batchSize),batchNo=Math.floor(offset/batchSize)+1;
+    voucherImportMsg("Voucher Import ನಡೆಯುತ್ತಿದೆ: Batch "+batchNo+"/"+totalBatches+" ("+Math.min(offset+batch.length,items.length)+"/"+items.length+")",true);
+    const r=await apiWithSession("importVouchers",{items:batch});
+    if(!r||!r.ok)throw new Error("Batch "+batchNo+" ವಿಫಲವಾಗಿದೆ. ಈಗಾಗಲೇ Save ಆದವು: "+imported+". "+(r&&r.message||"ತಿಳಿಯದ ದೋಷ."));
+    imported+=Number(r.imported||batch.length);
+  }
+  input.value="";voucherImportMsg(imported+" Voucher ದಾಖಲೆಗಳು ಯಶಸ್ವಿಯಾಗಿ Google Sheetsನಲ್ಲಿ Save ಆಗಿವೆ.",true);
+  await Promise.all([loadVoucherHistory(),loadVoucherBalances()]);
  }catch(e){voucherImportMsg("Import ದೋಷ: "+e.message,false);}finally{btn.disabled=false;}
 });
 
