@@ -1776,10 +1776,13 @@ body.cashbook-authenticated {
           <div class="field"><label for="donationBook">ರಶೀದಿ ಪುಸ್ತಕ ಸಂಖ್ಯೆ *</label><select id="donationBook" required><option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option></select></div>
           <div class="field"><label for="donationReceiptNo">ರಶೀದಿ ಸಂಖ್ಯೆ</label><input id="donationReceiptNo" readonly placeholder="ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬರುತ್ತದೆ"></div>
           <div class="field donation-full"><label for="donationDonor">ದಾನಿಯ ಹೆಸರು *</label><input id="donationDonor" required maxlength="255"></div>
-          <div class="field"><label for="donationPayMode">ಪಾವತಿ ವಿಧ *</label><select id="donationPayMode"><option value="Cash">Cash</option><option value="Bank">Bank</option></select></div>
-          <div class="field"><label for="donationAmount">ಮೊತ್ತ (₹) *</label><input id="donationAmount" type="number" min="0.01" step="0.01" required></div>
+          <div class="field"><label for="donationPayMode">ದೇಣಿಗೆ ವಿಧ *</label><select id="donationPayMode"><option value="Cash">Cash Donation</option><option value="Bank">Bank Donation</option><option value="Material">Material Donation</option></select></div>
+          <div class="field" id="donationAmountWrap"><label for="donationAmount">ಮೊತ್ತ (₹) *</label><input id="donationAmount" type="number" min="0.01" step="0.01" required></div>
           <div class="field" id="donationBankWrap" hidden><label for="donationBank">Bank Ledger *</label><select id="donationBank"><option value="">Bank ಆಯ್ಕೆಮಾಡಿ</option></select></div>
           <div class="field" id="donationUtrWrap" hidden><label for="donationUtr">UTR Number *</label><input id="donationUtr" maxlength="100"></div>
+          <div class="field donation-full" id="donationMaterialNameWrap" hidden><label for="donationMaterialName">ವಸ್ತುವಿನ ಹೆಸರು * (ಅಕ್ಕಿ, ತೆಂಗಿನಕಾಯಿ, ಬಾಳೆಎಲೆ, ತರಕಾರಿ ಇತ್ಯಾದಿ)</label><input id="donationMaterialName" maxlength="150"></div>
+          <div class="field" id="donationQuantityWrap" hidden><label for="donationQuantity">ಪ್ರಮಾಣ *</label><input id="donationQuantity" type="number" min="0.001" step="0.001"></div>
+          <div class="field" id="donationUnitWrap" hidden><label for="donationUnit">ಅಳತೆ / Unit *</label><select id="donationUnit"><option value="">ಆಯ್ಕೆಮಾಡಿ</option><option>Kg</option><option>Quintal</option><option>Number</option><option>Bundle</option><option>Bag</option><option>Packet</option><option>Liter</option><option>Other</option></select></div>
           <div class="field donation-full"><label for="donationNarration">ವಿವರಣೆ</label><textarea id="donationNarration" rows="2"></textarea></div>
         </div>
         <div class="trust-user-actions"><button class="app-btn primary" id="donationSaveButton" type="submit">SAVE</button><button class="app-btn" id="donationNewButton" type="button">NEW</button><button class="app-btn" id="donationRefreshButton" type="button">Refresh List</button></div>
@@ -1801,12 +1804,12 @@ body.cashbook-authenticated {
         <div class="table-wrap donation-table-wrap">
           <table class="donation-list-table">
             <colgroup>
-              <col style="width:9%"><col style="width:7%"><col style="width:7%">
-              <col style="width:15%"><col style="width:8%"><col style="width:9%">
-              <col style="width:15%"><col style="width:11%"><col style="width:10%"><col style="width:9%">
+              <col style="width:8%"><col style="width:6%"><col style="width:6%">
+              <col style="width:12%"><col style="width:9%"><col style="width:8%">
+              <col style="width:12%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:8%">
             </colgroup>
-            <thead><tr><th>ದಿನಾಂಕ</th><th>Receipt Book</th><th>Receipt No</th><th>ದಾನಿಯ ಹೆಸರು</th><th>ಪಾವತಿ ವಿಧ</th><th>ಮೊತ್ತ (₹)</th><th>Bank Ledger</th><th>UTR</th><th>ವಿವರಣೆ</th><th>Action</th></tr></thead>
-            <tbody id="donationListBody"><tr><td colspan="10" class="donation-empty">Donation ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr></tbody>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>Receipt Book</th><th>Receipt No</th><th>ದಾನಿಯ ಹೆಸರು</th><th>ದೇಣಿಗೆ ವಿಧ</th><th>ಮೊತ್ತ (₹)</th><th>Bank Ledger</th><th>UTR</th><th>ವಸ್ತು</th><th>ಪ್ರಮಾಣ</th><th>ವಿವರಣೆ</th><th>Action</th></tr></thead>
+            <tbody id="donationListBody"><tr><td colspan="12" class="donation-empty">Donation ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr></tbody>
             <tfoot id="donationListFoot"></tfoot>
           </table>
         </div>
@@ -2440,20 +2443,33 @@ function updateDonationReceiptNo(){
   if(editId){const item=donationItemsCache.find(x=>x.ID===editId);field.value=item?String(item.ReceiptNumber):"";field.placeholder="ಈಗಿರುವ Receipt No";return;}
   field.value=b?String(b.CurrentReceiptNo):"";field.placeholder=b?"ಮುಂದಿನ ರಶೀದಿ ಸಂಖ್ಯೆ":"ಮೊದಲು Receipt Book ಆಯ್ಕೆಮಾಡಿ";
 }
-function updateDonationPayMode(){const bank=document.getElementById("donationPayMode").value==="Bank";document.getElementById("donationBankWrap").hidden=!bank;document.getElementById("donationUtrWrap").hidden=!bank;document.getElementById("donationBank").required=bank;document.getElementById("donationUtr").required=bank;if(!bank){document.getElementById("donationBank").value="";document.getElementById("donationUtr").value="";}}
+function updateDonationPayMode(){
+  const mode=document.getElementById("donationPayMode").value, bank=mode==="Bank", material=mode==="Material";
+  document.getElementById("donationBankWrap").hidden=!bank;document.getElementById("donationUtrWrap").hidden=!bank;
+  document.getElementById("donationBank").required=bank;document.getElementById("donationUtr").required=bank;
+  document.getElementById("donationAmountWrap").hidden=material;document.getElementById("donationAmount").required=!material;
+  ["donationMaterialNameWrap","donationQuantityWrap","donationUnitWrap"].forEach(id=>document.getElementById(id).hidden=!material);
+  document.getElementById("donationMaterialName").required=material;document.getElementById("donationQuantity").required=material;document.getElementById("donationUnit").required=material;
+  if(!bank){document.getElementById("donationBank").value="";document.getElementById("donationUtr").value="";}
+  if(!material){document.getElementById("donationMaterialName").value="";document.getElementById("donationQuantity").value="";document.getElementById("donationUnit").value="";}
+}
 function renderDonationList(items){
   const body=document.getElementById("donationListBody"),foot=document.getElementById("donationListFoot");body.replaceChildren();foot.replaceChildren();
   const count=document.getElementById("donationRecordCount");count.textContent=(items.length||0)+" Records";
-  if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=10;td.textContent="Donation ದಾಖಲೆಗಳಿಲ್ಲ.";tr.appendChild(td);body.appendChild(tr);}
-  let total=0,cashTotal=0,bankTotal=0;
-  items.forEach(x=>{const amountValue=Number(x.Amount||0);total+=amountValue;if(String(x.PayMode||"").toLowerCase()==="bank")bankTotal+=amountValue;else cashTotal+=amountValue;const tr=document.createElement("tr");
-    [donationDateDisplay(x.Date),x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,x.PayMode,"₹ "+donationMoney(amountValue),x.PayMode==="Bank"?x.BankLedger:"",x.UTRNumber,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});
+  if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=12;td.textContent="Donation ದಾಖಲೆಗಳಿಲ್ಲ.";tr.appendChild(td);body.appendChild(tr);}
+  let cashTotal=0,bankTotal=0,materialCount=0;
+  items.forEach(x=>{
+    const mode=String(x.PayMode||""),amountValue=Number(x.Amount||0);
+    if(mode==="Cash")cashTotal+=amountValue;else if(mode==="Bank")bankTotal+=amountValue;else if(mode==="Material")materialCount++;
+    const tr=document.createElement("tr");
+    const quantityText=mode==="Material"?(String(x.Quantity||"")+" "+String(x.Unit||"" )).trim():"";
+    [donationDateDisplay(x.Date),x.ReceiptBookNumber,x.ReceiptNumber,x.DonerName,mode==="Material"?"Material Donation":mode+" Donation",mode==="Material"?"—":"₹ "+donationMoney(amountValue),mode==="Bank"?x.BankLedger:"",x.UTRNumber,mode==="Material"?x.MaterialName:"",quantityText,x.Narration].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"":String(v);tr.appendChild(td);});
     const action=document.createElement("td"),edit=document.createElement("button"),del=document.createElement("button");
     edit.type=del.type="button";edit.className="app-btn";del.className="app-btn danger";edit.textContent="Edit";del.textContent="Delete";edit.style.marginRight="5px";
     edit.addEventListener("click",()=>editDonation(x.ID));del.addEventListener("click",()=>deleteDonationRow(x.ID));action.append(edit,del);tr.appendChild(action);body.appendChild(tr);
   });
-  const totalRow=document.createElement("tr"),summary=document.createElement("th");summary.colSpan=10;summary.style.textAlign="center";summary.style.fontWeight="700";summary.style.padding="9px 6px";
-  summary.textContent="ನಗದು ರೂಪದಲ್ಲಿ ಧನ ಸಹಾಯ - ₹ "+donationMoney(cashTotal)+"  +  ಬ್ಯಾಂಕ್ ಖಾತೆಗಳಿಗೆ ಧನ ಸಹಾಯ ಜಮೆ - ₹ "+donationMoney(bankTotal)+"  =  ಒಟ್ಟು ಧನ ಸಹಾಯ ₹ "+donationMoney(total);
+  const totalRow=document.createElement("tr"),summary=document.createElement("th");summary.colSpan=12;summary.style.textAlign="center";summary.style.fontWeight="700";summary.style.padding="9px 6px";
+  summary.textContent="Cash Donation: ₹ "+donationMoney(cashTotal)+"  |  Bank Donation: ₹ "+donationMoney(bankTotal)+"  |  Material Donation ದಾಖಲೆಗಳು: "+materialCount+" (Cash/Bank/FD Balanceಗೆ ಸೇರಿಲ್ಲ)";
   totalRow.appendChild(summary);foot.appendChild(totalRow);
 }
 function clearDonationForm(){document.getElementById("donationForm").reset();document.getElementById("donationDate").value=donationTodayDDMMYYYY();document.getElementById("donationEditId").value="";document.getElementById("donationSaveButton").textContent="SAVE";document.getElementById("donationBook").disabled=false;updateDonationPayMode();updateDonationReceiptNo();donationMsg("ಹೊಸ Donation ನಮೂದಿಸಲು ಸಿದ್ಧ.",true);}
@@ -2465,7 +2481,8 @@ function editDonation(id){
   document.getElementById("donationBook").disabled=true;document.getElementById("donationReceiptNo").value=x.ReceiptNumber;
   document.getElementById("donationDonor").value=x.DonerName;document.getElementById("donationPayMode").value=x.PayMode;
   updateDonationPayMode();document.getElementById("donationBank").value=x.BankLedgerID||"";
-  document.getElementById("donationAmount").value=x.Amount;document.getElementById("donationUtr").value=x.UTRNumber||"";
+  document.getElementById("donationAmount").value=x.Amount||"";document.getElementById("donationUtr").value=x.UTRNumber||"";
+  document.getElementById("donationMaterialName").value=x.MaterialName||"";document.getElementById("donationQuantity").value=x.Quantity||"";document.getElementById("donationUnit").value=x.Unit||"";
   document.getElementById("donationNarration").value=x.Narration||"";document.getElementById("donationSaveButton").textContent="UPDATE";
   document.getElementById("donationForm").scrollIntoView({behavior:"smooth",block:"start"});donationMsg("Donation Edit ಮಾಡಲು ವಿವರಗಳನ್ನು ಬದಲಾಯಿಸಿ UPDATE ಒತ್ತಿ.",true);
 }
@@ -2481,7 +2498,8 @@ document.getElementById("donationPayMode").addEventListener("change",updateDonat
 document.getElementById("donationForm").addEventListener("submit",async e=>{
   e.preventDefault();const btn=document.getElementById("donationSaveButton");btn.disabled=true;
   try{
-    const data={ID:Number(document.getElementById("donationEditId").value||0),Date:donationDateToISO(document.getElementById("donationDate").value),BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:document.getElementById("donationPayMode").value,Amount:Number(document.getElementById("donationAmount").value),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,Narration:document.getElementById("donationNarration").value};
+    const mode=document.getElementById("donationPayMode").value;
+    const data={ID:Number(document.getElementById("donationEditId").value||0),Date:donationDateToISO(document.getElementById("donationDate").value),BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:mode,Amount:mode==="Material"?0:Number(document.getElementById("donationAmount").value||0),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,MaterialName:document.getElementById("donationMaterialName").value,Quantity:Number(document.getElementById("donationQuantity").value||0),Unit:document.getElementById("donationUnit").value,Narration:document.getElementById("donationNarration").value};
     const r=await apiWithSession("saveDonation",{data});if(!r.ok)throw new Error(r.message||"Donation Save ವಿಫಲವಾಗಿದೆ.");
     await loadDonationScreen();clearDonationForm();donationMsg(r.message,true);
   }catch(err){donationMsg(err.message,false);}finally{btn.disabled=false;}
@@ -3076,7 +3094,7 @@ function applyDonationRegisterCompactTypography(root) {
   if (!table) return;
   // Narrow the short-value columns; give the donor/bank/narration columns
   // the recovered width so the report fits without oversized blank columns.
-  const widths = ["4%","8%","6%","7%","22%","8%","7%","17%","9%","12%"];
+  const widths = ["4%","7%","5%","6%","15%","7%","6%","12%","8%","7%","13%","10%"];
   const colgroup = table.querySelector("colgroup");
   if (colgroup) [...colgroup.children].forEach((col,i)=>{
     if(widths[i]) col.style.setProperty("width",widths[i],"important");
@@ -3093,7 +3111,7 @@ function applyDonationRegisterCompactTypography(root) {
   });
   // Long bank name, UTR and narration stay smaller than other fields.
   table.querySelectorAll("tr").forEach(row => {
-    [7,8,9].forEach(index => {
+    [7,8,9,10,11].forEach(index => {
       const cell=row.children[index];
       if(cell){
         cell.style.setProperty("font-size","7px","important");
@@ -3147,7 +3165,7 @@ async function createDonationDescendingReport() {
     output.innerHTML="";
     const items=await getDonationsForReport(from,to);
     const grouped=new Map();
-    items.forEach(x=>{
+    items.filter(x=>["Cash","Bank"].includes(String(x.PayMode||""))).forEach(x=>{
       const name=String(x.DonerName||"").trim();
       if(!name)return;
       const key=name.toLocaleLowerCase("kn");
@@ -3185,8 +3203,8 @@ async function createDonationRegisterReport() {
       donationReportISO(a.Date).localeCompare(donationReportISO(b.Date)) ||
       Number(a.ReceiptBookNumber||0)-Number(b.ReceiptBookNumber||0) ||
       Number(a.ReceiptNumber||0)-Number(b.ReceiptNumber||0));
-    let cashTotal=0,bankTotal=0;
-    rows.forEach(x=>{const v=Number(x.Amount||0);if(String(x.PayMode||"").toLowerCase()==="bank")bankTotal+=v;else cashTotal+=v;});
+    let cashTotal=0,bankTotal=0,materialCount=0;
+    rows.forEach(x=>{const v=Number(x.Amount||0);if(x.PayMode==="Bank")bankTotal+=v;else if(x.PayMode==="Cash")cashTotal+=v;else if(x.PayMode==="Material")materialCount++;});
     const total=cashTotal+bankTotal;
     const body=rows.map((x,i)=>`<tr>
       <td class="dr-center">${i+1}</td>
@@ -3194,20 +3212,22 @@ async function createDonationRegisterReport() {
       <td class="dr-center">${escapeReportText(x.ReceiptBookNumber??"")}</td>
       <td class="dr-center">${escapeReportText(x.ReceiptNumber??"")}</td>
       <td>${escapeReportText(x.DonerName||"")}</td>
-      <td class="dr-money">${donationReportMoney(x.Amount)}</td>
-      <td class="dr-center">${escapeReportText(x.PayMode||"")}</td>
+      <td class="dr-money">${x.PayMode==="Material"?"—":donationReportMoney(x.Amount)}</td>
+      <td class="dr-center">${escapeReportText(x.PayMode==="Material"?"Material Donation":x.PayMode||"")}</td>
       <td>${escapeReportText(x.PayMode==="Bank"?(x.BankLedger||""):"")}</td>
       <td>${escapeReportText(x.PayMode==="Bank"?(x.UTRNumber||""):"")}</td>
+      <td>${escapeReportText(x.PayMode==="Material"?(x.MaterialName||""):"")}</td>
+      <td class="dr-center">${escapeReportText(x.PayMode==="Material"?(String(x.Quantity||"")+" "+String(x.Unit||"")).trim():"")}</td>
       <td>${escapeReportText(x.Narration||"")}</td>
     </tr>`).join("");
     output.innerHTML=`<div class="donation-report donation-register-report">
-      ${donationReportHeader("ಧನಸಹಾಯದ ವರದಿ",from,to)}
+      ${donationReportHeader("ಧನಸಹಾಯ ಮತ್ತು ವಸ್ತುರೂಪದ ದೇಣಿಗೆ ವರದಿ",from,to)}
       <table class="don-report-table donation-register-table" style="border:1.5px solid #000;border-collapse:collapse;width:100%;table-layout:fixed">
-        <colgroup><col style="width:4%"><col style="width:8%"><col style="width:6%"><col style="width:7%"><col style="width:22%"><col style="width:8%"><col style="width:7%"><col style="width:17%"><col style="width:9%"><col style="width:12%"></colgroup>
-        <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಿನಾಂಕ</th><th>ಪುಸ್ತಕ ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ರಶೀದಿ ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಾನಿಗಳ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th><th>ಪಾವತಿ ವಿಧ</th><th>ಬ್ಯಾಂಕ್ ಖಾತೆಯ ಹೆಸರು</th><th>UTR Number</th><th>ವಿವರಣೆ</th></tr></thead>
-        <tbody>${body||'<tr><td colspan="10" class="dr-center">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ಧನಸಹಾಯದ ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
+        <colgroup><col style="width:4%"><col style="width:7%"><col style="width:5%"><col style="width:6%"><col style="width:15%"><col style="width:7%"><col style="width:6%"><col style="width:12%"><col style="width:8%"><col style="width:7%"><col style="width:13%"><col style="width:10%"></colgroup>
+        <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಿನಾಂಕ</th><th>ಪುಸ್ತಕ ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ರಶೀದಿ ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಾನಿಗಳ ಹೆಸರು</th><th>ಮೊತ್ತ (₹)</th><th>ದೇಣಿಗೆ ವಿಧ</th><th>ಬ್ಯಾಂಕ್ ಖಾತೆಯ ಹೆಸರು</th><th>UTR Number</th><th>ವಸ್ತುವಿನ ಹೆಸರು</th><th>ಪ್ರಮಾಣ / Unit</th><th>ವಿವರಣೆ</th></tr></thead>
+        <tbody>${body||'<tr><td colspan="12" class="dr-center">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ದೇಣಿಗೆ ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
         <tfoot>
-          <tr><th colspan="10" style="text-align:center!important;border:1px solid #000!important;padding:9px 6px!important">ನಗದು ರೂಪದಲ್ಲಿ ಧನ ಸಹಾಯ - ${donationReportMoney(cashTotal)} &nbsp; + &nbsp; ಬ್ಯಾಂಕ್ ಖಾತೆಗಳಿಗೆ ಧನ ಸಹಾಯ ಜಮೆ - ${donationReportMoney(bankTotal)} &nbsp; = &nbsp; ಒಟ್ಟು ಧನ ಸಹಾಯ ${donationReportMoney(total)}</th></tr>
+          <tr><th colspan="12" style="text-align:center!important;border:1px solid #000!important;padding:9px 6px!important">Cash Donation - ${donationReportMoney(cashTotal)} &nbsp; + &nbsp; Bank Donation - ${donationReportMoney(bankTotal)} &nbsp; = &nbsp; ಒಟ್ಟು ಹಣದ ದೇಣಿಗೆ ${donationReportMoney(total)} &nbsp; | &nbsp; Material Donation ದಾಖಲೆಗಳು: ${materialCount} (Balanceಗೆ ಸೇರಿಲ್ಲ)</th></tr>
         </tfoot>
       </table></div>`;
     applyDonationReportGrid(output);
@@ -4104,13 +4124,13 @@ function downloadCsvFile(filename,headers,items){
   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 document.getElementById("downloadDonationTemplate").addEventListener("click",()=>downloadCsvFile("Donation_Import_Template.csv",
-  ["ReceiptBookNumber","ReceiptNumber","Date","DonerName","Amount","PayMode","BankLedgerID","UTRNumber","Narration"],[
-  {ReceiptBookNumber:"001",ReceiptNumber:"1",Date:"2025-04-01",DonerName:"ದಾನಿಯ ಹೆಸರು",Amount:"500.00",PayMode:"Cash",BankLedgerID:"",UTRNumber:"",Narration:""}]));
+  ["ReceiptBookNumber","ReceiptNumber","Date","DonerName","Amount","PayMode","BankLedgerID","UTRNumber","MaterialName","Quantity","Unit","Narration"],[
+  {ReceiptBookNumber:"001",ReceiptNumber:"1",Date:"2025-04-01",DonerName:"ದಾನಿಯ ಹೆಸರು",Amount:"500.00",PayMode:"Cash",BankLedgerID:"",UTRNumber:"",MaterialName:"",Quantity:"",Unit:"",Narration:""}]));
 document.getElementById("exportDonationCsvButton").addEventListener("click",async()=>{
   try{const r=await apiWithSession("getDonationList");if(!r.ok)throw new Error(r.message);
     if(!(r.items||[]).length)throw new Error("Download ಮಾಡಲು Donation ದಾಖಲೆಗಳಿಲ್ಲ.");
-    const items=r.items.map(x=>({ID:x.ID,ReceiptBookNumber:x.ReceiptBookNumber,ReceiptNumber:x.ReceiptNumber,Date:x.Date,DonerName:x.DonerName,Amount:Number(x.Amount||0).toFixed(2),PayMode:x.PayMode,BankLedgerID:x.BankLedgerID||"",BankLedger:x.BankLedger||"",UTRNumber:x.UTRNumber||"",Narration:x.Narration||""}));
-    downloadCsvFile("Donation_Export.csv",["ID","ReceiptBookNumber","ReceiptNumber","Date","DonerName","Amount","PayMode","BankLedgerID","BankLedger","UTRNumber","Narration"],items);
+    const items=r.items.map(x=>({ID:x.ID,ReceiptBookNumber:x.ReceiptBookNumber,ReceiptNumber:x.ReceiptNumber,Date:x.Date,DonerName:x.DonerName,Amount:Number(x.Amount||0).toFixed(2),PayMode:x.PayMode,BankLedgerID:x.BankLedgerID||"",BankLedger:x.BankLedger||"",UTRNumber:x.UTRNumber||"",MaterialName:x.MaterialName||"",Quantity:x.Quantity||"",Unit:x.Unit||"",Narration:x.Narration||""}));
+    downloadCsvFile("Donation_Export.csv",["ID","ReceiptBookNumber","ReceiptNumber","Date","DonerName","Amount","PayMode","BankLedgerID","BankLedger","UTRNumber","MaterialName","Quantity","Unit","Narration"],items);
     donationImportMsg(items.length+" Donation ದಾಖಲೆಗಳ CSV Download ಪ್ರಾರಂಭವಾಗಿದೆ.",true);
   }catch(e){donationImportMsg(e.message,false);}
 });
@@ -4121,8 +4141,8 @@ document.getElementById("importDonationButton").addEventListener("click",async()
   try{
     const rows=parseCsvMatrix(await input.files[0].text());
     if(!rows.length)throw new Error("CSV ಫೈಲ್‌ನಲ್ಲಿ Donation ದಾಖಲೆಗಳಿಲ್ಲ.");
-    const items=rows.map(r=>({BookNo:r.receiptbooknumber,ReceiptNumber:Number(r.receiptnumber),Date:r.date,DonerName:r.donername,Amount:Number(String(r.amount).replace(/,/g,"")),PayMode:r.paymode,BankLedgerID:Number(r.bankledgerid||0),UTRNumber:r.utrnumber,Narration:r.narration}));
-    if(items.some(x=>!x.BookNo||!x.ReceiptNumber||!x.Date||!x.DonerName||!x.Amount))throw new Error("CSVಯಲ್ಲಿ Book No, Receipt No, Date, Doner Name ಮತ್ತು Amount ಕಡ್ಡಾಯ.");
+    const items=rows.map(r=>({BookNo:r.receiptbooknumber,ReceiptNumber:Number(r.receiptnumber),Date:r.date,DonerName:r.donername,Amount:Number(String(r.amount||"0").replace(/,/g,"")),PayMode:r.paymode,BankLedgerID:Number(r.bankledgerid||0),UTRNumber:r.utrnumber,MaterialName:r.materialname,Quantity:Number(r.quantity||0),Unit:r.unit,Narration:r.narration}));
+    if(items.some(x=>!x.BookNo||!x.ReceiptNumber||!x.Date||!x.DonerName||!x.PayMode||((x.PayMode==="Material")?(!x.MaterialName||!x.Quantity||!x.Unit):(!x.Amount))))throw new Error("CSVಯಲ್ಲಿ Book No, Receipt No, Date, Doner Name ಮತ್ತು ಆಯ್ಕೆ ಮಾಡಿದ Donation ವಿಧಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ವಿವರಗಳು ಕಡ್ಡಾಯ.");
     if(!confirm(items.length+" Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬೇಕೇ? ಈಗಿರುವ ದಾಖಲೆಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಪ್ರತಿ ಬಾರಿ ಗರಿಷ್ಠ 2500 ದಾಖಲೆಗಳ Batch ಆಗಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ."))return;
     const batchSize=2500,totalBatches=Math.ceil(items.length/batchSize);let imported=0;
     for(let offset=0;offset<items.length;offset+=batchSize){
