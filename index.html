@@ -1876,7 +1876,7 @@ body.cashbook-authenticated {
         <button class="app-btn" id="reportPdfButton" type="button">Export PDF</button>
         <button class="app-btn" id="reportExcelButton" type="button">Export Excel</button>
       </div>
-      <div class="reports-note" id="reportsMessage">ವರದಿ ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ದಿನಾಂಕ ನಮೂದಿಸಿ.</div>
+      <div class="reports-note" id="reportsMessage">ವರದಿ ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ದಿನಾಂಕ ನಮೂದಿಸಿ. ದಿನಾಂಕಕ್ಕೆ ಹೊಂದುವ Financial Year Cash Bookನಿಂದ ವರದಿ ಸಿದ್ಧವಾಗುತ್ತದೆ.</div>
       <div id="reportResult"></div>
     </section>
   </main>
@@ -2559,11 +2559,6 @@ async function createCashFdBankBalanceReport() {
   const output = document.getElementById("reportResult");
   if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
   if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " + formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " + formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
-    return false;
-  }
   const selected = document.querySelector('input[name="reportType"]:checked');
   if (!selected || selected.value !== "cash-fd-bank") {
     message.textContent = "ಪ್ರಸ್ತುತ 1. Cash / FD / Bank Balance ವರದಿಯನ್ನು ಮಾತ್ರ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ.";
@@ -2666,13 +2661,6 @@ async function createCashBankBookReport() {
   }
   if (from > to) {
     message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು.";
-    return false;
-  }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
-      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
-      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
     return false;
   }
 
@@ -2828,13 +2816,6 @@ async function createReceiptPaymentReport() {
   const output = document.getElementById("reportResult");
   if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
   if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
-      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
-      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
-    return false;
-  }
 
   message.textContent = "ಜಮಾ-ಖರ್ಚು ವರದಿ Google Sheetsನಿಂದ ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
   output.innerHTML = "";
@@ -2940,13 +2921,6 @@ async function createLedgerActivityReport(reportKind) {
   const output = document.getElementById("reportResult");
   if (!from || !to) { message.textContent = "ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."; return false; }
   if (from > to) { message.textContent = "ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು."; return false; }
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ FY " + fyBounds.label + "ಗೆ ವರದಿ ದಿನಾಂಕಗಳು " +
-      formatReportDateDDMMYYYY(fyBounds.start) + " ರಿಂದ " +
-      formatReportDateDDMMYYYY(fyBounds.end) + " ಒಳಗೆ ಇರಬೇಕು.";
-    return false;
-  }
 
   message.textContent = "ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳ ಖಾತೆ ವ್ಯವಹಾರಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
   output.innerHTML = "";
@@ -3050,14 +3024,10 @@ function donationReportPeriod() {
   const to = document.getElementById("reportToDate").value;
   if (!from || !to) throw new Error("ದಯವಿಟ್ಟು ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತಿಮ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ.");
   if (from > to) throw new Error("ಪ್ರಾರಂಭದ ದಿನಾಂಕವು ಅಂತಿಮ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬೇಕು.");
-  const fyBounds = getSelectedFinancialYearBounds();
-  if (fyBounds && (from < fyBounds.start || to > fyBounds.end)) {
-    throw new Error("ಆಯ್ಕೆ ಮಾಡಿದ Financial Year ಅವಧಿಯೊಳಗಿನ ದಿನಾಂಕಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.");
-  }
   return {from,to};
 }
 async function getDonationsForReport(from,to) {
-  const result = await apiWithSession("getDonationList");
+  const result = await apiWithSession("getDonationList", { fromDate: from, toDate: to });
   if (!result || !result.ok) throw new Error(result?.message || "Donation ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
   return (result.items || []).filter(x => {
     const d = donationReportISO(x.Date);
