@@ -1868,6 +1868,10 @@ body.cashbook-authenticated {
             <span>ಧನಸಹಾಯದ ವರದಿ</span>
           </label>
           <label class="reports-option">
+            <input type="radio" name="reportType" value="material-donation">
+            <span>ವಸ್ತುರೂಪದ ಸೇವಾ ವರದಿ</span>
+          </label>
+          <label class="reports-option">
             <input type="radio" name="reportType" value="monthly-receipt-payment">
             <span>ಮಾಸಿಕ ಜಮಾ-ಖರ್ಚಿನ ವರದಿ</span>
           </label>
@@ -2449,7 +2453,7 @@ function updateDonationPayMode(){
   document.getElementById("donationBank").required=bank;document.getElementById("donationUtr").required=bank;
   document.getElementById("donationAmountWrap").hidden=material;document.getElementById("donationAmount").required=!material;
   ["donationMaterialNameWrap","donationQuantityWrap","donationUnitWrap"].forEach(id=>document.getElementById(id).hidden=!material);
-  document.getElementById("donationMaterialName").required=material;document.getElementById("donationQuantity").required=material;document.getElementById("donationUnit").required=material;
+  document.getElementById("donationMaterialName").required=material;document.getElementById("donationQuantity").required=false;document.getElementById("donationUnit").required=false;
   if(!bank){document.getElementById("donationBank").value="";document.getElementById("donationUtr").value="";}
   if(!material){document.getElementById("donationMaterialName").value="";document.getElementById("donationQuantity").value="";document.getElementById("donationUnit").value="";}
 }
@@ -2499,7 +2503,7 @@ document.getElementById("donationForm").addEventListener("submit",async e=>{
   e.preventDefault();const btn=document.getElementById("donationSaveButton");btn.disabled=true;
   try{
     const mode=document.getElementById("donationPayMode").value;
-    const data={ID:Number(document.getElementById("donationEditId").value||0),Date:donationDateToISO(document.getElementById("donationDate").value),BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:mode,Amount:mode==="Material"?0:Number(document.getElementById("donationAmount").value||0),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,MaterialName:document.getElementById("donationMaterialName").value,Quantity:Number(document.getElementById("donationQuantity").value||0),Unit:document.getElementById("donationUnit").value,Narration:document.getElementById("donationNarration").value};
+    const data={ID:Number(document.getElementById("donationEditId").value||0),Date:donationDateToISO(document.getElementById("donationDate").value),BookID:Number(document.getElementById("donationBook").value),DonerName:document.getElementById("donationDonor").value,PayMode:mode,Amount:mode==="Material"?0:Number(document.getElementById("donationAmount").value||0),BankLedger:document.getElementById("donationBank").value,UTRNumber:document.getElementById("donationUtr").value,MaterialName:document.getElementById("donationMaterialName").value,Quantity:document.getElementById("donationQuantity").value.trim(),Unit:document.getElementById("donationUnit").value,Narration:document.getElementById("donationNarration").value};
     const r=await apiWithSession("saveDonation",{data});if(!r.ok)throw new Error(r.message||"Donation Save ವಿಫಲವಾಗಿದೆ.");
     await loadDonationScreen();clearDonationForm();donationMsg(r.message,true);
   }catch(err){donationMsg(err.message,false);}finally{btn.disabled=false;}
@@ -3238,6 +3242,51 @@ async function createDonationRegisterReport() {
 }
 
 
+async function createMaterialDonationReport() {
+  const message=document.getElementById("reportsMessage"),output=document.getElementById("reportResult");
+  try {
+    const {from,to}=donationReportPeriod();
+    message.textContent="ವಸ್ತುರೂಪದ ಸೇವಾ ದಾಖಲೆಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...";
+    output.innerHTML="";
+    const items=await getDonationsForReport(from,to);
+    const rows=items.filter(x=>String(x.PayMode||"")==="Material").slice().sort((a,b)=>
+      donationReportISO(a.Date).localeCompare(donationReportISO(b.Date)) ||
+      Number(a.ReceiptBookNumber||0)-Number(b.ReceiptBookNumber||0) ||
+      Number(a.ReceiptNumber||0)-Number(b.ReceiptNumber||0));
+    const body=rows.map((x,i)=>{
+      const quantity=String(x.Quantity??"").trim();
+      const unit=String(x.Unit??"").trim();
+      return `<tr>
+        <td class="dr-center">${i+1}</td>
+        <td class="dr-center">${formatReportDateDDMMYYYY(donationReportISO(x.Date))}</td>
+        <td class="dr-center">${escapeReportText(x.ReceiptBookNumber??"")}</td>
+        <td class="dr-center">${escapeReportText(x.ReceiptNumber??"")}</td>
+        <td>${escapeReportText(x.DonerName||"")}</td>
+        <td>${escapeReportText(x.MaterialName||"")}</td>
+        <td class="dr-center">${escapeReportText(quantity)}</td>
+        <td class="dr-center">${escapeReportText(unit)}</td>
+        <td>${escapeReportText(x.Narration||"")}</td>
+      </tr>`;
+    }).join("");
+    output.innerHTML=`<div class="donation-report material-service-report">
+      ${donationReportHeader("ವಸ್ತುರೂಪದ ಸೇವಾ ವರದಿ",from,to)}
+      <table class="don-report-table donation-register-table" style="border:1.5px solid #000;border-collapse:collapse;width:100%;table-layout:fixed">
+        <colgroup><col style="width:5%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:18%"><col style="width:17%"><col style="width:9%"><col style="width:8%"><col style="width:15%"></colgroup>
+        <thead><tr><th>ಕ್ರಮ ಸಂಖ್ಯೆ</th><th>ದಿನಾಂಕ</th><th>ಪುಸ್ತಕ ಸಂಖ್ಯೆ</th><th>ರಶೀದಿ ಸಂಖ್ಯೆ</th><th>ದಾನಿಗಳ ಹೆಸರು</th><th>ವಸ್ತುವಿನ ಹೆಸರು</th><th>ಪ್ರಮಾಣ</th><th>ಅಳತೆ / Unit</th><th>ವಿವರಣೆ</th></tr></thead>
+        <tbody>${body||'<tr><td colspan="9" class="dr-center">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಗಳಲ್ಲಿ ವಸ್ತುರೂಪದ ಸೇವಾ ದಾಖಲೆಗಳಿಲ್ಲ.</td></tr>'}</tbody>
+        <tfoot><tr><th colspan="9" style="text-align:center!important;border:1px solid #000!important;padding:9px 6px!important">ಒಟ್ಟು ವಸ್ತುರೂಪದ ಸೇವಾ ದಾಖಲೆಗಳು: ${rows.length} (Cash / Bank / FD Balanceಗೆ ಸೇರಿಲ್ಲ)</th></tr></tfoot>
+      </table></div>`;
+    applyDonationReportGrid(output);
+    applyDonationRegisterCompactTypography(output);
+    message.textContent=`ವಸ್ತುರೂಪದ ಸೇವಾ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ. ${rows.length} ದಾಖಲೆಗಳು.`;
+    return true;
+  } catch(e) {
+    message.textContent="ವಸ್ತುರೂಪದ ಸೇವಾ ವರದಿ ದೋಷ: "+(e.message||e);
+    return false;
+  }
+}
+
+
 async function createMonthlyReceiptPaymentReport() {
   const message=document.getElementById("reportsMessage");
   const output=document.getElementById("reportResult");
@@ -3326,6 +3375,7 @@ async function createSelectedCashBookReport() {
   if (selected?.value === "bank-donation") return createBankDonationReport();
   if (selected?.value === "donation-desc") return createDonationDescendingReport();
   if (selected?.value === "donation") return createDonationRegisterReport();
+  if (selected?.value === "material-donation") return createMaterialDonationReport();
   if (selected?.value === "monthly-receipt-payment") return createMonthlyReceiptPaymentReport();
   document.getElementById("reportsMessage").textContent =
     "ಆಯ್ಕೆ ಮಾಡಿದ ವರದಿ ಪ್ರಸ್ತುತ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.";
@@ -3348,7 +3398,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
       ? document.querySelector("#reportResult .receipt-payment-report")
       : (selectedReportType === "general-ledgers" || selectedReportType === "bank-ledgers")
         ? document.querySelector("#reportResult .ledger-activity-report")
-        : (selectedReportType === "bank-donation" || selectedReportType === "donation-desc" || selectedReportType === "donation" || selectedReportType === "monthly-receipt-payment")
+        : (selectedReportType === "bank-donation" || selectedReportType === "donation-desc" || selectedReportType === "donation" || selectedReportType === "material-donation" || selectedReportType === "monthly-receipt-payment")
           ? document.querySelector("#reportResult .donation-report")
           : document.querySelector("#reportResult .cfb-print-report");
   const button = document.getElementById("reportPdfButton");
@@ -3370,7 +3420,7 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
   try {
     const options = {
       margin: [5, 5, 5, 5],
-      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : selectedReportType === "general-ledgers" ? "General_Ledger_Report" : selectedReportType === "bank-ledgers" ? "Bank_Ledger_Report" : selectedReportType === "bank-donation" ? "Bank_Donation_Report" : selectedReportType === "donation-desc" ? "Donation_Descending_Report" : selectedReportType === "donation" ? "Donation_Register_Report" : selectedReportType === "monthly-receipt-payment" ? "Monthly_Receipt_Payment_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
+      filename: `${selectedReportType === "cash-bank-book" ? "Cash_Bank_Book" : selectedReportType === "receipt-payment" ? "Receipt_Payment_Report" : selectedReportType === "general-ledgers" ? "General_Ledger_Report" : selectedReportType === "bank-ledgers" ? "Bank_Ledger_Report" : selectedReportType === "bank-donation" ? "Bank_Donation_Report" : selectedReportType === "donation-desc" ? "Donation_Descending_Report" : selectedReportType === "donation" ? "Donation_Register_Report" : selectedReportType === "material-donation" ? "Material_Service_Report" : selectedReportType === "monthly-receipt-payment" ? "Monthly_Receipt_Payment_Report" : "Cash_FD_Bank_Balance"}_${from.replace(/-/g,"")}_to_${to.replace(/-/g,"")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: {
         scale: 2,
@@ -3396,14 +3446,14 @@ document.getElementById("reportPdfButton").addEventListener("click", async () =>
 
 document.getElementById("reportExcelButton").addEventListener("click", async () => {
   const selectedType = document.querySelector('input[name="reportType"]:checked')?.value || "";
-  if (selectedType === "bank-donation" || selectedType === "donation-desc" || selectedType === "donation" || selectedType === "monthly-receipt-payment") {
-    const createReport = selectedType === "bank-donation" ? createBankDonationReport : selectedType === "donation-desc" ? createDonationDescendingReport : selectedType === "donation" ? createDonationRegisterReport : createMonthlyReceiptPaymentReport;
+  if (selectedType === "bank-donation" || selectedType === "donation-desc" || selectedType === "donation" || selectedType === "material-donation" || selectedType === "monthly-receipt-payment") {
+    const createReport = selectedType === "bank-donation" ? createBankDonationReport : selectedType === "donation-desc" ? createDonationDescendingReport : selectedType === "donation" ? createDonationRegisterReport : selectedType === "material-donation" ? createMaterialDonationReport : createMonthlyReceiptPaymentReport;
     if (!(await createReport())) return;
     const report = document.querySelector("#reportResult .donation-report");
     if (!report) return;
     const from = formatReportDateDDMMYYYY(document.getElementById("reportFromDate").value);
     const to = formatReportDateDDMMYYYY(document.getElementById("reportToDate").value);
-    const filename = selectedType === "bank-donation" ? "Bank_Donation_Report" : selectedType === "donation-desc" ? "Donation_Descending_Report" : selectedType === "donation" ? "Donation_Register_Report" : "Monthly_Receipt_Payment_Report";
+    const filename = selectedType === "bank-donation" ? "Bank_Donation_Report" : selectedType === "donation-desc" ? "Donation_Descending_Report" : selectedType === "donation" ? "Donation_Register_Report" : selectedType === "material-donation" ? "Material_Service_Report" : "Monthly_Receipt_Payment_Report";
     const excelHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
       body{font-family:Arial,"Nirmala UI",sans-serif;color:#111}
       table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0}
@@ -4141,8 +4191,8 @@ document.getElementById("importDonationButton").addEventListener("click",async()
   try{
     const rows=parseCsvMatrix(await input.files[0].text());
     if(!rows.length)throw new Error("CSV ಫೈಲ್‌ನಲ್ಲಿ Donation ದಾಖಲೆಗಳಿಲ್ಲ.");
-    const items=rows.map(r=>({BookNo:r.receiptbooknumber,ReceiptNumber:Number(r.receiptnumber),Date:r.date,DonerName:r.donername,Amount:Number(String(r.amount||"0").replace(/,/g,"")),PayMode:r.paymode,BankLedgerID:Number(r.bankledgerid||0),UTRNumber:r.utrnumber,MaterialName:r.materialname,Quantity:Number(r.quantity||0),Unit:r.unit,Narration:r.narration}));
-    if(items.some(x=>!x.BookNo||!x.ReceiptNumber||!x.Date||!x.DonerName||!x.PayMode||((x.PayMode==="Material")?(!x.MaterialName||!x.Quantity||!x.Unit):(!x.Amount))))throw new Error("CSVಯಲ್ಲಿ Book No, Receipt No, Date, Doner Name ಮತ್ತು ಆಯ್ಕೆ ಮಾಡಿದ Donation ವಿಧಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ವಿವರಗಳು ಕಡ್ಡಾಯ.");
+    const items=rows.map(r=>({BookNo:r.receiptbooknumber,ReceiptNumber:Number(r.receiptnumber),Date:r.date,DonerName:r.donername,Amount:Number(String(r.amount||"0").replace(/,/g,"")),PayMode:r.paymode,BankLedgerID:Number(r.bankledgerid||0),UTRNumber:r.utrnumber,MaterialName:r.materialname,Quantity:r.quantity||"",Unit:r.unit,Narration:r.narration}));
+    if(items.some(x=>!x.BookNo||!x.ReceiptNumber||!x.Date||!x.DonerName||!x.PayMode||((x.PayMode==="Material")?(!x.MaterialName):(!x.Amount))))throw new Error("CSVಯಲ್ಲಿ Book No, Receipt No, Date, Doner Name ಮತ್ತು ಆಯ್ಕೆ ಮಾಡಿದ Donation ವಿಧಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ವಿವರಗಳು ಕಡ್ಡಾಯ.");
     if(!confirm(items.length+" Donation ದಾಖಲೆಗಳನ್ನು Import ಮಾಡಬೇಕೇ? ಈಗಿರುವ ದಾಖಲೆಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಪ್ರತಿ ಬಾರಿ ಗರಿಷ್ಠ 2500 ದಾಖಲೆಗಳ Batch ಆಗಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ."))return;
     const batchSize=2500,totalBatches=Math.ceil(items.length/batchSize);let imported=0;
     for(let offset=0;offset<items.length;offset+=batchSize){
