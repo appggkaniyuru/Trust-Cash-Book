@@ -282,9 +282,12 @@
     .ledger-status input { width:auto !important; height:auto !important; }
     #ledgerPanel .ledger-actions .app-btn { min-width:112px; padding:7px 12px; font-size:11px; }
     #ledgerPanel .app-message { margin-top:8px; padding:8px 10px; font-size:11px; }
-    .ledger-list-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .ledger-list-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .ledger-list-heading h3 { margin:0; }
-    #ledgerRecordCount { font-size:11px; color:#173d5b; }
+    .ledger-list-tools { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+    .ledger-sort-label { display:inline-flex; align-items:center; gap:4px; margin:0; font-size:11px; font-weight:700; color:#334e68; white-space:nowrap; }
+    .ledger-sort-select { height:30px; max-width:260px; padding:4px 8px; border:1px solid #b9cde2; border-radius:7px; background:#fff; color:#263746; font:inherit; font-size:11px; cursor:pointer; }
+    #ledgerRecordCount { font-size:11px; color:#173d5b; white-space:nowrap; }
     .ledger-table-wrap { width:100%; overflow-x:auto; margin-top:10px; }
     .ledger-table { width:100%; min-width:800px; border-collapse:collapse; font-size:10px; }
     .ledger-table th {
@@ -1571,7 +1574,16 @@ body.cashbook-authenticated {
   <div class="ledger-list-box">
     <div class="ledger-list-heading">
       <h3>Ledger List</h3>
-      <span id="ledgerRecordCount">0 Records</span>
+      <div class="ledger-list-tools">
+        <label class="ledger-sort-label" for="ledgerSortFilter">A↕ Sort &amp; Filter</label>
+        <select id="ledgerSortFilter" class="ledger-sort-select" title="Ledger ಪಟ್ಟಿಯನ್ನು ಕ್ರಮಬದ್ಧವಾಗಿ ವಿಂಗಡಿಸಿ">
+          <option value="id-asc" selected>Ledger ID: ಚಿಕ್ಕದರಿಂದ ದೊಡ್ಡದಕ್ಕೆ (1–9)</option>
+          <option value="id-desc">Ledger ID: ದೊಡ್ಡದರಿಂದ ಚಿಕ್ಕದಕ್ಕೆ (9–1)</option>
+          <option value="name-asc">Ledger Name: A–Z</option>
+          <option value="name-desc">Ledger Name: Z–A</option>
+        </select>
+        <span id="ledgerRecordCount">0 Records</span>
+      </div>
     </div>
     <div class="ledger-table-wrap">
       <table class="ledger-table">
@@ -3916,7 +3928,14 @@ async function loadLedgerList() {
       throw new Error(result?.message || "Ledger ಪಟ್ಟಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.");
     }
 
-    const items = result.items || [];
+    const items = [...(result.items || [])];
+    const sortMode = document.getElementById("ledgerSortFilter")?.value || "id-asc";
+    items.sort((a, b) => {
+      if (sortMode === "id-desc") return Number(b.LedgerID || 0) - Number(a.LedgerID || 0);
+      if (sortMode === "name-asc") return String(a.LedgerName || "").localeCompare(String(b.LedgerName || ""), "kn");
+      if (sortMode === "name-desc") return String(b.LedgerName || "").localeCompare(String(a.LedgerName || ""), "kn");
+      return Number(a.LedgerID || 0) - Number(b.LedgerID || 0);
+    });
     count.textContent = items.length + " Records";
     tbody.innerHTML = "";
 
@@ -3983,6 +4002,7 @@ async function loadLedgerList() {
 }
 
 document.getElementById("refreshLedgerBtn").addEventListener("click", loadLedgerList);
+document.getElementById("ledgerSortFilter").addEventListener("change", loadLedgerList);
 
 document.getElementById("ledgerForm").addEventListener("submit", async function(e) {
   e.preventDefault();
