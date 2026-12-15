@@ -566,22 +566,43 @@
     @media(max-width:600px){ .trust-user-grid { grid-template-columns:1fr; } }
 
 
-/* Donation form: compact four-row layout matching the requested form. */
+/* Donation form: compact controls with the date-default checkbox beside the date. */
 #donationPanel .donation-form-grid{
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:8px 12px; max-width:100%; align-items:start;
+  gap:7px 10px; max-width:100%; align-items:start;
 }
 #donationPanel .donation-form-grid .field{
   margin:0; max-width:none; min-width:0; width:100%;
 }
-#donationPanel .donation-form-grid label{margin-bottom:5px;}
+#donationPanel .donation-form-grid label{
+  margin:0 0 4px; font-size:11px; line-height:1.3;
+}
 #donationPanel .donation-form-grid input,
 #donationPanel .donation-form-grid select,
-#donationPanel .donation-form-grid textarea{width:100%; max-width:100%; box-sizing:border-box;}
+#donationPanel .donation-form-grid textarea{
+  width:100%; max-width:100%; box-sizing:border-box;
+  font-size:12px; padding:5px 8px; border-radius:7px;
+}
 #donationPanel .donation-form-grid input,
-#donationPanel .donation-form-grid select{height:40px;}
-#donationPanel .donation-form-grid textarea{min-height:68px;}
+#donationPanel .donation-form-grid select{height:33px; min-height:33px;}
+#donationPanel .donation-form-grid textarea{height:48px; min-height:48px; resize:vertical;}
 #donationPanel .donation-form-grid .donation-full{grid-column:1/-1;}
+#donationPanel .donation-date-controls{
+  display:flex; align-items:center; gap:8px; min-width:0;
+}
+#donationPanel .donation-date-controls > input{
+  flex:0 1 170px; width:170px; min-width:130px;
+}
+#donationPanel .donation-date-default{
+  display:inline-flex; align-items:center; gap:5px;
+  margin:0 !important; white-space:nowrap; font-size:11px !important;
+  font-weight:600; color:#334e68;
+}
+#donationPanel .donation-date-default input{
+  width:16px !important; height:16px !important; min-height:16px !important;
+  margin:0; padding:0; accent-color:#2875bd;
+}
+#donationPanel .donation-form-grid .field:has(textarea){margin-top:1px;}
 #donationPanel .donation-list-table{width:100%; min-width:0; table-layout:fixed; border-collapse:collapse;}\n#donationPanel .donation-list-table th,#donationPanel .donation-list-table td{border:1px solid #222 !important;}
 #donationPanel .donation-list-table th,
 #donationPanel .donation-list-table td{padding:6px 4px; overflow-wrap:anywhere; vertical-align:middle;}
@@ -591,8 +612,10 @@
 #donationPanel .donation-list-table td:nth-child(10){white-space:nowrap;}
 #donationPanel .donation-list-table td:nth-child(10) .app-btn{display:inline-flex!important;margin:2px 1px!important;padding:5px 6px!important;}
 @media(max-width:700px){
-  #donationPanel .donation-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  #donationPanel .donation-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
   #donationPanel .donation-form-grid .donation-full{grid-column:1/-1;}
+  #donationPanel .donation-date-controls{flex-wrap:wrap;gap:5px;}
+  #donationPanel .donation-date-controls > input{flex:0 1 150px;width:150px;}
   #donationPanel .donation-list-table{min-width:900px;}
 }
 
@@ -1775,7 +1798,13 @@ body.cashbook-authenticated {
       <form id="donationForm" class="trust-user-box">
         <input type="hidden" id="donationEditId">
         <div class="trust-user-grid donation-form-grid">
-          <div class="field"><label for="donationDate">ದಿನಾಂಕ * (dd-mm-yyyy)</label><input id="donationDate" type="text" inputmode="numeric" placeholder="dd-mm-yyyy" maxlength="10" autocomplete="off" required><label class="voucher-check" for="donationDateDefault" style="margin-top:5px"><input type="checkbox" id="donationDateDefault"> ಮುಂದಿನ Donationಗಳಿಗೆ ಇದೇ ದಿನಾಂಕ Default</label></div>
+          <div class="field donation-date-field">
+            <label for="donationDate">ದಿನಾಂಕ * (dd-mm-yyyy)</label>
+            <div class="donation-date-controls">
+              <input id="donationDate" type="text" inputmode="numeric" placeholder="dd-mm-yyyy" maxlength="10" autocomplete="off" required>
+              <label class="donation-date-default" for="donationDateDefault"><input type="checkbox" id="donationDateDefault"> Default</label>
+            </div>
+          </div>
           <div class="field"><label for="donationBook">ರಶೀದಿ ಪುಸ್ತಕ ಸಂಖ್ಯೆ *</label><select id="donationBook" required><option value="">Receipt Book ಆಯ್ಕೆಮಾಡಿ</option></select></div>
           <div class="field"><label for="donationReceiptNo">ರಶೀದಿ ಸಂಖ್ಯೆ</label><input id="donationReceiptNo" readonly placeholder="ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬರುತ್ತದೆ"></div>
           <div class="field donation-full"><label for="donationDonor">ದಾನಿಯ ಹೆಸರು *</label><input id="donationDonor" required maxlength="255"></div>
