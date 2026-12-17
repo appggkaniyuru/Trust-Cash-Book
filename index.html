@@ -3948,7 +3948,7 @@ async function loadLedgerList() {
           item.LedgerID,
           item.LedgerName,
           item.LedgerType,
-          item.BankAccountNo || "-",
+          String(item.BankAccountNo ?? "").trim() || "-",
           Number(item.OpeningBalance || 0).toLocaleString("en-IN", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -4696,9 +4696,12 @@ function updateVoucherMode() {
   // For FD renewal, restrict the main Ledger Name dropdown to Bank Interest only.
   const ledgerSelect = document.getElementById("vLedger");
   const previousLedger = ledgerSelect.value;
-  let ledgerItems = voucherState.ledgers.filter(x =>
-    !["Cash", "Bank"].includes(String(x.LedgerType || "").trim())
-  );
+  // Contra Entry needs Cash to be selectable in the main Ledger dropdown.
+  // Bank remains in its dedicated Bank Ledger dropdown.
+  let ledgerItems = voucherState.ledgers.filter(x => {
+    const type = String(x.LedgerType || "").trim();
+    return contra ? type !== "Bank" : !["Cash", "Bank"].includes(type);
+  });
   if (isFDRenewal) {
     ledgerItems = ledgerItems.filter(x => {
       const name = String(x.LedgerName || "").toLowerCase();
