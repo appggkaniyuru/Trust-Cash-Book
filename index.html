@@ -1401,7 +1401,6 @@ body.cashbook-authenticated {
           <div class="app-meta">Login: <strong id="activeGmail"></strong> · Role: <strong id="activeRoleLabel">User</strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
         </div>
         <div class="app-top-actions">
-          <button class="app-btn" id="openChangePasswordButton" type="button">Password ಬದಲಾಯಿಸಿ</button>
           <button class="app-btn" id="logoutAppButton" type="button">Logout</button>
         </div>
       </div>
@@ -2280,7 +2279,6 @@ body.cashbook-authenticated {
         document.getElementById("myCurrentPassword").focus();
       }
     }
-    document.getElementById("openChangePasswordButton").addEventListener("click", () => showMyPasswordPanel(true));
     document.getElementById("adminChangePasswordButton").addEventListener("click", () => showMyPasswordPanel(true));
     document.getElementById("cancelMyPasswordButton").addEventListener("click", () => showMyPasswordPanel(false));
     document.getElementById("saveMyPasswordButton").addEventListener("click", async () => {
