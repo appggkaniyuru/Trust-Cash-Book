@@ -556,6 +556,13 @@
 }
 
   
+    .app-top-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .password-change-panel { position:fixed; inset:0; z-index:9999; background:rgba(15,35,55,.48); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .password-change-panel[hidden] { display:none !important; }
+    .password-change-card { width:min(100%,480px); background:#fff; color:#18324b; border-radius:14px; padding:20px; box-shadow:0 18px 55px rgba(0,0,0,.25); }
+    .password-change-card h3 { margin:0 0 8px; }
+    .password-change-card .field { margin:12px 0; }
+    .password-change-card input { width:100%; box-sizing:border-box; min-height:40px; }
     /* Admin-only Cash Book user management */
     .trust-user-box { border:1px solid #d4e0ec; border-radius:12px; padding:16px; margin:18px 0 22px; background:#fbfdff; }
     .trust-user-box h3 { margin:0 0 8px; color:#17456e; font-size:17px; }
@@ -1393,7 +1400,25 @@ body.cashbook-authenticated {
           <h1>Cash Book</h1>
           <div class="app-meta">Login: <strong id="activeGmail"></strong> · Role: <strong id="activeRoleLabel">User</strong> · ಆಯ್ಕೆ ಮಾಡಿದ Cash Book: <strong id="activeYear">ಆಯ್ಕೆಮಾಡಿಲ್ಲ</strong></div>
         </div>
-        <button class="app-btn" id="logoutAppButton" type="button">Logout</button>
+        <div class="app-top-actions">
+          <button class="app-btn" id="openChangePasswordButton" type="button">Password ಬದಲಾಯಿಸಿ</button>
+          <button class="app-btn" id="logoutAppButton" type="button">Logout</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="changePasswordPanel" class="password-change-panel" hidden aria-label="Change Password">
+      <div class="password-change-card">
+        <h3>ನನ್ನ Login Password ಬದಲಾಯಿಸಿ</h3>
+        <p class="app-meta">Admin ಮತ್ತು User ಇಬ್ಬರೂ ತಮ್ಮದೇ Password ಅನ್ನು ಇಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.</p>
+        <div class="field"><label for="myCurrentPassword">ಪ್ರಸ್ತುತ Password</label><input id="myCurrentPassword" type="password" autocomplete="current-password" maxlength="256"></div>
+        <div class="field"><label for="myNewPassword">ಹೊಸ Password (ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು)</label><input id="myNewPassword" type="password" autocomplete="new-password" maxlength="256"></div>
+        <div class="field"><label for="myConfirmPassword">Confirm New Password</label><input id="myConfirmPassword" type="password" autocomplete="new-password" maxlength="256"></div>
+        <div class="trust-user-actions">
+          <button class="app-btn primary" id="saveMyPasswordButton" type="button">Password Save ಮಾಡಿ</button>
+          <button class="app-btn" id="cancelMyPasswordButton" type="button">Cancel</button>
+        </div>
+        <div id="myPasswordMessage" class="app-message" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -2192,6 +2217,102 @@ body.cashbook-authenticated {
     const activeRole = () => String(sessionStorage.getItem("cashBookRole") || "USER").toUpperCase();
     const isAdmin = () => activeRole() === "ADMIN";
 
+    // 15-minute inactivity timeout for both Admin and Users.
+    const CASHBOOK_IDLE_MS = 15 * 60 * 1000;
+    let cashBookIdleTimer = null;
+    let cashBookHeartbeatTimer = null;
+    let cashBookLastActivity = Date.now();
+    let cashBookLogoutInProgress = false;
+
+    function stopCashBookSessionWatchers() {
+      if (cashBookIdleTimer) clearTimeout(cashBookIdleTimer);
+      if (cashBookHeartbeatTimer) clearInterval(cashBookHeartbeatTimer);
+      cashBookIdleTimer = null;
+      cashBookHeartbeatTimer = null;
+    }
+    function scheduleCashBookIdleLogout() {
+      if (cashBookIdleTimer) clearTimeout(cashBookIdleTimer);
+      if (!appToken()) return;
+      const remaining = Math.max(0, CASHBOOK_IDLE_MS - (Date.now() - cashBookLastActivity));
+      cashBookIdleTimer = setTimeout(() => {
+        if (Date.now() - cashBookLastActivity >= CASHBOOK_IDLE_MS) logoutApp("idle");
+        else scheduleCashBookIdleLogout();
+      }, remaining);
+    }
+    function noteCashBookActivity() {
+      if (!appToken() || cashBookLogoutInProgress) return;
+      cashBookLastActivity = Date.now();
+      scheduleCashBookIdleLogout();
+    }
+    ["pointerdown", "keydown", "touchstart", "scroll", "click"].forEach(eventName => {
+      document.addEventListener(eventName, noteCashBookActivity, { passive:true, capture:true });
+    });
+    function startCashBookSessionWatchers() {
+      stopCashBookSessionWatchers();
+      cashBookLastActivity = Date.now();
+      scheduleCashBookIdleLogout();
+      // Refresh the backend session while the user remains active.
+      cashBookHeartbeatTimer = setInterval(async () => {
+        if (!appToken()) return;
+        if (Date.now() - cashBookLastActivity >= CASHBOOK_IDLE_MS) {
+          logoutApp("idle");
+          return;
+        }
+        try {
+          const check = await callCashBookApi("validateCashBookSession", { token: appToken() });
+          if (!check || !check.ok) logoutApp("expired");
+        } catch (_) { /* temporary network failure: idle timer remains authoritative */ }
+      }, 5 * 60 * 1000);
+    }
+
+    function showMyPasswordPanel(show) {
+      const panel = document.getElementById("changePasswordPanel");
+      if (!panel) return;
+      panel.hidden = !show;
+      if (show) {
+        ["myCurrentPassword", "myNewPassword", "myConfirmPassword"].forEach(id => document.getElementById(id).value = "");
+        const msg = document.getElementById("myPasswordMessage");
+        msg.textContent = "";
+        msg.className = "app-message";
+        document.getElementById("myCurrentPassword").focus();
+      }
+    }
+    document.getElementById("openChangePasswordButton").addEventListener("click", () => showMyPasswordPanel(true));
+    document.getElementById("cancelMyPasswordButton").addEventListener("click", () => showMyPasswordPanel(false));
+    document.getElementById("saveMyPasswordButton").addEventListener("click", async () => {
+      const currentPassword = document.getElementById("myCurrentPassword").value;
+      const newPassword = document.getElementById("myNewPassword").value;
+      const confirmPassword = document.getElementById("myConfirmPassword").value;
+      const msg = document.getElementById("myPasswordMessage");
+      const btn = document.getElementById("saveMyPasswordButton");
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        msg.textContent = "ಮೂರು Password ವಿವರಗಳನ್ನೂ ನಮೂದಿಸಿ.";
+        msg.className = "app-message error";
+        return;
+      }
+      if (newPassword.length < 10) {
+        msg.textContent = "ಹೊಸ Password ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳಿರಬೇಕು.";
+        msg.className = "app-message error";
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        msg.textContent = "ಹೊಸ Password ಮತ್ತು Confirm Password ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.";
+        msg.className = "app-message error";
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const result = await apiWithSession("changeMyCashBookPassword", { currentPassword, newPassword, confirmPassword });
+        if (!result || !result.ok) throw new Error(result?.message || "Password ಬದಲಾವಣೆ ವಿಫಲವಾಗಿದೆ.");
+        msg.textContent = result.message || "Password ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ.";
+        msg.className = "app-message ok";
+        ["myCurrentPassword", "myNewPassword", "myConfirmPassword"].forEach(id => document.getElementById(id).value = "");
+      } catch (err) {
+        msg.textContent = err.message || "Server ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ.";
+        msg.className = "app-message error";
+      } finally { btn.disabled = false; }
+    });
+
     function applyRolePermissions() {
       const admin = isAdmin();
       document.querySelectorAll('#mainMenuPanel [data-open-panel], #mainMenuPanel [data-module="Ledger Entry"], #mainMenuPanel [data-module="Voucher Entry"]').forEach(el => {
@@ -2365,6 +2486,7 @@ body.cashbook-authenticated {
         document.getElementById("activeYear").textContent = result.selectedFinancialYear;
       }
       if (isAdmin()) { await refreshTrustUserList(); await refreshReceiptStock().catch(e=>receiptStockMsg(e.message,false)); }
+      startCashBookSessionWatchers();
     }
     function normalizeFinancialYearInput(raw) {
       const value = String(raw || "").trim().replace(/[\s–—]/g, "-");
@@ -3889,15 +4011,22 @@ if (backToMenuButton) {
       } catch (err) { setAppMessage("yearMessage", err.message, false); }
       finally { btn.disabled = false; btn.textContent = "Create New Cash Book"; }
     });
-    async function logoutApp() {
+    async function logoutApp(reason) {
+      if (cashBookLogoutInProgress) return;
+      cashBookLogoutInProgress = true;
+      stopCashBookSessionWatchers();
       const token = appToken();
       try { if (token) await callCashBookApi("logoutCashBook", { token }); } catch (_) {}
       sessionStorage.removeItem("cashBookSessionToken");
       sessionStorage.removeItem("cashBookGmailId");
       sessionStorage.removeItem("cashBookRole");
+      sessionStorage.removeItem("cashBookUserId");
       appShell.style.display = "none"; document.body.classList.remove("cashbook-authenticated"); loginCard.style.display = "block";
+      showMyPasswordPanel(false);
       showAppPanel("mainMenuPanel");
-      showMessage("Logout ಯಶಸ್ವಿಯಾಗಿದೆ.", "ok");
+      const timedOut = reason === "idle" || reason === "expired";
+      showMessage(timedOut ? "15 ನಿಮಿಷಗಳ Inactivity ಕಾರಣ ಸ್ವಯಂಚಾಲಿತ Logout ಆಗಿದೆ. ಮತ್ತೆ Login ಮಾಡಿ." : "Logout ಯಶಸ್ವಿಯಾಗಿದೆ.", timedOut ? "error" : "ok");
+      cashBookLogoutInProgress = false;
     }
     document.getElementById("logoutAppButton").addEventListener("click", logoutApp);
 
@@ -3908,7 +4037,13 @@ if (backToMenuButton) {
       try {
         const result = await callCashBookApi("validateCashBookSession", { token });
         if (result && result.ok) await openCashBookApp(sessionStorage.getItem("cashBookGmailId"));
-        else sessionStorage.clear();
+        else {
+          sessionStorage.clear();
+          appShell.style.display = "none";
+          document.body.classList.remove("cashbook-authenticated");
+          loginCard.style.display = "block";
+          showMessage("Session ಅವಧಿ ಮುಗಿದಿದೆ. ಮತ್ತೆ Login ಮಾಡಿ.", "error");
+        }
       } catch (_) { /* user can login again */ }
     })();
 
