@@ -1449,7 +1449,10 @@ body.cashbook-authenticated {
 
       <!-- ADMIN ONLY: Cash Book Users -->
       <section id="trustUserManagement" class="trust-user-box">
-        <h3>Cash Book Users – User Management</h3>
+        <div class="app-top-row">
+          <h3>Cash Book Users – User Management</h3>
+          <button class="app-btn" id="adminChangePasswordButton" type="button">Admin Password ಬದಲಾಯಿಸಿ</button>
+        </div>
         <p class="app-meta">Admin ಮಾತ್ರ User ID ರಚಿಸಬಹುದು ಮತ್ತು Password ರಚಿಸಬಹುದು / ಬದಲಾಯಿಸಬಹುದು. Userಗಳಿಗೆ Reports ವೀಕ್ಷಣೆ ಮತ್ತು PDF Download ಮಾತ್ರ.</p>
         <div class="trust-user-grid">
           <div class="field">
@@ -2278,6 +2281,7 @@ body.cashbook-authenticated {
       }
     }
     document.getElementById("openChangePasswordButton").addEventListener("click", () => showMyPasswordPanel(true));
+    document.getElementById("adminChangePasswordButton").addEventListener("click", () => showMyPasswordPanel(true));
     document.getElementById("cancelMyPasswordButton").addEventListener("click", () => showMyPasswordPanel(false));
     document.getElementById("saveMyPasswordButton").addEventListener("click", async () => {
       const currentPassword = document.getElementById("myCurrentPassword").value;
