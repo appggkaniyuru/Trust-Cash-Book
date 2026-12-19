@@ -1498,6 +1498,8 @@ body.cashbook-authenticated {
       <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
       <section id="receiptStockAdminBox" class="trust-user-box">
         <h3>Receipt Book Stock – ರಶೀದಿ ಪುಸ್ತಕ ನಿರ್ವಹಣೆ</h3>
+        <p class="app-meta">ಪ್ರಸ್ತುತ Cash Book Financial Yearಗೆ ಸೇರಿದ ರಶೀದಿ ಪುಸ್ತಕಗಳು ಮಾತ್ರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ. ಪ್ರತಿ Financial Yearಗೆ ಪ್ರತ್ಯೇಕ ರಶೀದಿ ಪುಸ್ತಕ ನಿರ್ವಹಣೆ ಇರುತ್ತದೆ.</p>
+        <div id="receiptStockFinancialYear" class="app-message ok" style="display:block;margin-top:7px">Financial Year: ಆಯ್ಕೆಮಾಡಿದ Cash Book</div>
         <p class="app-meta">Current Receipt No ಎಂದರೆ ಮುಂದಿನದಾಗಿ ನೀಡಬೇಕಾದ ರಶೀದಿ ಸಂಖ್ಯೆ. Donation Save ಯಶಸ್ವಿಯಾದ ನಂತರ ಮಾತ್ರ ಮುಂದಿನ ಸಂಖ್ಯೆಗೆ ಹೆಚ್ಚುತ್ತದೆ.</p>
         <div class="trust-user-grid">
           <div class="field"><label for="rbBookNo">Book No</label><input id="rbBookNo" maxlength="30" placeholder="001"></div>
@@ -2551,6 +2553,18 @@ body.cashbook-authenticated {
       setAppMessage("yearMessage", financialYear + " Cash Book ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ.", true);
       const dash = await apiWithSession("getCashBookDashboard");
       if (dash && dash.ok) renderYearList(dash.cashBooks || []);
+      // The selected FY has its own Spreadsheet. Reload its Receipt Book Stock
+      // immediately so records from the previously selected FY are never left on screen.
+      if (isAdmin()) {
+        clearReceiptStockForm();
+        await refreshReceiptStock();
+      }
+      // If Donation Entry is visible, reload its FY-specific receipt books and donations.
+      const donationPanel = document.getElementById("donationPanel");
+      if (donationPanel && donationPanel.classList.contains("active")) {
+        await loadDonationScreen();
+        clearDonationForm();
+      }
     }
     document.querySelectorAll("[data-open-panel]").forEach(button => button.addEventListener("click", () => showAppPanel(button.dataset.openPanel)));
     
@@ -2698,7 +2712,39 @@ document.getElementById("donationNewButton").addEventListener("click",clearDonat
 document.getElementById("donationRefreshButton").addEventListener("click",()=>loadDonationScreen().catch(e=>donationMsg(e.message,false)));
 document.getElementById("donationBackButton").addEventListener("click",()=>showAppPanel("mainMenuPanel"));
 function clearReceiptStockForm(){["rbBookID","rbBookNo","rbFrom","rbTo","rbCurrent"].forEach(id=>document.getElementById(id).value="");document.getElementById("rbActive").checked=true;receiptStockMsg("ಹೊಸ Receipt Book ಸೇರಿಸಲು ಸಿದ್ಧ.",true);}
-async function refreshReceiptStock(){if(!isAdmin())return;const r=await apiWithSession("getReceiptBookStock");if(!r.ok)throw new Error(r.message);const host=document.getElementById("rbList");host.replaceChildren();(r.items||[]).forEach(x=>{const row=document.createElement("div");row.className="year-item";const label=document.createElement("strong");label.textContent=`Book ${x.BookNo} | ${x.FromReceiptNo}-${x.ToReceiptNo} | Next: ${x.CurrentReceiptNo} | ${x.IsActive?"Active":"Inactive"}`;const b=document.createElement("button");b.className="app-btn";b.type="button";b.textContent="Edit";b.addEventListener("click",()=>{document.getElementById("rbBookID").value=x.BookID;document.getElementById("rbBookNo").value=x.BookNo;document.getElementById("rbFrom").value=x.FromReceiptNo;document.getElementById("rbTo").value=x.ToReceiptNo;document.getElementById("rbCurrent").value=x.CurrentReceiptNo;document.getElementById("rbActive").checked=x.IsActive;});row.append(label,b);host.appendChild(row);});if(!(r.items||[]).length)host.textContent="Receipt Book ದಾಖಲೆಗಳಿಲ್ಲ.";}
+async function refreshReceiptStock(){
+  if(!isAdmin())return;
+  const r=await apiWithSession("getReceiptBookStock");
+  if(!r.ok)throw new Error(r.message);
+  const activeFY=String(document.getElementById("activeYear")?.textContent||"").trim();
+  const responseFY=String(r.financialYear||"").trim();
+  const fyLabel=document.getElementById("receiptStockFinancialYear");
+  const host=document.getElementById("rbList");
+  host.replaceChildren();
+  if(!responseFY || (activeFY && responseFY!==activeFY)){
+    if(fyLabel){fyLabel.textContent="Financial Year ಹೊಂದಾಣಿಕೆಯಾಗಿಲ್ಲ. Refresh ಮಾಡಿ.";fyLabel.className="app-message error";}
+    host.textContent="ಆಯ್ಕೆ ಮಾಡಿದ Financial Yearನ Receipt Book ಪಟ್ಟಿ ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ.";
+    clearReceiptStockForm();
+    throw new Error("Receipt Book Stock Financial Year ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ Refresh ಮಾಡಿ.");
+  }
+  if(fyLabel){fyLabel.textContent="ಪ್ರಸ್ತುತ Financial Year: "+responseFY+" — ಈ ವರ್ಷದ ರಶೀದಿ ಪುಸ್ತಕಗಳು ಮಾತ್ರ";fyLabel.className="app-message ok";}
+  (r.items||[]).forEach(x=>{
+    const row=document.createElement("div");row.className="year-item";
+    const label=document.createElement("strong");
+    label.textContent=`Book ${x.BookNo} | ${x.FromReceiptNo}-${x.ToReceiptNo} | Next: ${x.CurrentReceiptNo} | ${x.IsActive?"Active":"Inactive"}`;
+    const b=document.createElement("button");b.className="app-btn";b.type="button";b.textContent="Edit";
+    b.addEventListener("click",()=>{
+      document.getElementById("rbBookID").value=x.BookID;
+      document.getElementById("rbBookNo").value=x.BookNo;
+      document.getElementById("rbFrom").value=x.FromReceiptNo;
+      document.getElementById("rbTo").value=x.ToReceiptNo;
+      document.getElementById("rbCurrent").value=x.CurrentReceiptNo;
+      document.getElementById("rbActive").checked=x.IsActive;
+    });
+    row.append(label,b);host.appendChild(row);
+  });
+  if(!(r.items||[]).length)host.textContent=responseFY+"ಕ್ಕೆ Receipt Book ದಾಖಲೆಗಳಿಲ್ಲ.";
+}
 document.getElementById("rbSaveButton").addEventListener("click",async()=>{try{const data={BookID:Number(document.getElementById("rbBookID").value||0),BookNo:document.getElementById("rbBookNo").value,FromReceiptNo:Number(document.getElementById("rbFrom").value),ToReceiptNo:Number(document.getElementById("rbTo").value),CurrentReceiptNo:Number(document.getElementById("rbCurrent").value),IsActive:document.getElementById("rbActive").checked};const r=await apiWithSession("saveReceiptBookStock",{data});if(!r.ok)throw new Error(r.message);receiptStockMsg(r.message,true);clearReceiptStockForm();await refreshReceiptStock();}catch(e){receiptStockMsg(e.message,false);}});
 document.getElementById("rbClearButton").addEventListener("click",clearReceiptStockForm);
 document.getElementById("rbRefreshButton").addEventListener("click",()=>refreshReceiptStock().catch(e=>receiptStockMsg(e.message,false)));
