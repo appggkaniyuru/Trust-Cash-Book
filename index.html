@@ -1495,23 +1495,6 @@ body.cashbook-authenticated {
       <p class="app-meta">ಒಂದು Gmail IDಗೆ ಪ್ರತ್ಯೇಕ Financial Year Spreadsheet.</p>
       <div id="yearList" class="year-list"><div class="app-meta">ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div></div>
 
-      <hr style="border:0;border-top:1px solid #e5eaf2;margin:24px 0">
-      <section id="receiptStockAdminBox" class="trust-user-box">
-        <h3>Receipt Book Stock – ರಶೀದಿ ಪುಸ್ತಕ ನಿರ್ವಹಣೆ</h3>
-        <p class="app-meta">ಪ್ರಸ್ತುತ Cash Book Financial Yearಗೆ ಸೇರಿದ ರಶೀದಿ ಪುಸ್ತಕಗಳು ಮಾತ್ರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ. ಪ್ರತಿ Financial Yearಗೆ ಪ್ರತ್ಯೇಕ ರಶೀದಿ ಪುಸ್ತಕ ನಿರ್ವಹಣೆ ಇರುತ್ತದೆ.</p>
-        <div id="receiptStockFinancialYear" class="app-message ok" style="display:block;margin-top:7px">Financial Year: ಆಯ್ಕೆಮಾಡಿದ Cash Book</div>
-        <p class="app-meta">Current Receipt No ಎಂದರೆ ಮುಂದಿನದಾಗಿ ನೀಡಬೇಕಾದ ರಶೀದಿ ಸಂಖ್ಯೆ. Donation Save ಯಶಸ್ವಿಯಾದ ನಂತರ ಮಾತ್ರ ಮುಂದಿನ ಸಂಖ್ಯೆಗೆ ಹೆಚ್ಚುತ್ತದೆ.</p>
-        <div class="trust-user-grid">
-          <div class="field"><label for="rbBookNo">Book No</label><input id="rbBookNo" maxlength="30" placeholder="001"></div>
-          <div class="field"><label for="rbFrom">From Receipt No</label><input id="rbFrom" type="number" min="1"></div>
-          <div class="field"><label for="rbTo">To Receipt No</label><input id="rbTo" type="number" min="1"></div>
-          <div class="field"><label for="rbCurrent">Current Receipt No (ಮುಂದಿನ ಸಂಖ್ಯೆ)</label><input id="rbCurrent" type="number" min="1"></div>
-          <div class="field"><label><input id="rbActive" type="checkbox" checked> Active</label></div>
-        </div>
-        <input type="hidden" id="rbBookID">
-        <div class="trust-user-actions"><button class="app-btn primary" id="rbSaveButton" type="button">Save Receipt Book</button><button class="app-btn" id="rbClearButton" type="button">New / Clear</button><button class="app-btn" id="rbRefreshButton" type="button">Refresh List</button></div>
-        <div id="rbMessage" class="app-message"></div><div id="rbList" class="trust-user-list"></div>
-      </section>
     </section>
  
 <!-- LEDGER ENTRY PANEL -->
@@ -1836,6 +1819,27 @@ body.cashbook-authenticated {
 
     <section id="donationPanel" class="app-panel">
       <div class="app-top-row"><div><h2>Donation Entry</h2><p class="app-meta">Access Table: tblDonation · Receipt Book: tblReceiptBookStock</p></div><button class="app-btn" id="donationBackButton" type="button">Main Menuಗೆ ಹಿಂತಿರುಗಿ</button></div>
+      <div id="donationSubMenu" class="menu-grid" style="margin:10px 0 14px">
+        <button class="menu-card" id="openReceiptStockMenu" type="button"><strong>1. Receipt Book Stock – ರಶೀದಿ ಪುಸ್ತಕ ನಿರ್ವಹಣೆ</strong><span>Admin ಮಾತ್ರ · ಹೊಸ ಪುಸ್ತಕ, Edit, Delete ಮತ್ತು Stock ಪರಿಶೀಲನೆ</span></button>
+        <button class="menu-card" id="openDonationEntryMenu" type="button"><strong>2. Donation Entry – ದೇಣಿಗೆ ನಮೂದು</strong><span>Cash / Bank / Material Donation ನಮೂದಿಸಿ</span></button>
+      </div>
+      <div id="receiptStockAdminBox" class="trust-user-box" hidden>
+        <div class="app-top-row"><h3>Receipt Book Stock – ರಶೀದಿ ಪುಸ್ತಕ ನಿರ್ವಹಣೆ</h3><button class="app-btn" id="receiptStockBackButton" type="button">Donation Menuಗೆ ಹಿಂತಿರುಗಿ</button></div>
+        <p class="app-meta">ಪ್ರಸ್ತುತ ಆಯ್ಕೆ ಮಾಡಿದ Financial Yearಗೆ ಸೇರಿದ ರಶೀದಿ ಪುಸ್ತಕಗಳು ಮಾತ್ರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ. ಪ್ರತಿ Financial Yearಗೆ ಪ್ರತ್ಯೇಕ Stock.</p>
+        <div id="receiptStockFinancialYear" class="app-message ok" style="display:block;margin-top:7px">Financial Year: ಆಯ್ಕೆಮಾಡಿದ Cash Book</div>
+        <p class="app-meta">Current Receipt No ಎಂದರೆ ಮುಂದಿನದಾಗಿ ನೀಡಬೇಕಾದ ರಶೀದಿ ಸಂಖ್ಯೆ. Donation Save ಯಶಸ್ವಿಯಾದ ನಂತರ ಮಾತ್ರ ಮುಂದಿನ ಸಂಖ್ಯೆಗೆ ಹೆಚ್ಚುತ್ತದೆ.</p>
+        <div class="trust-user-grid">
+          <div class="field"><label for="rbBookNo">Book No</label><input id="rbBookNo" maxlength="30" placeholder="001"></div>
+          <div class="field"><label for="rbFrom">From Receipt No</label><input id="rbFrom" type="number" min="1"></div>
+          <div class="field"><label for="rbTo">To Receipt No</label><input id="rbTo" type="number" min="1"></div>
+          <div class="field"><label for="rbCurrent">Current Receipt No (ಮುಂದಿನ ಸಂಖ್ಯೆ)</label><input id="rbCurrent" type="number" min="1"></div>
+          <div class="field"><label><input id="rbActive" type="checkbox" checked> Active</label></div>
+        </div>
+        <input type="hidden" id="rbBookID">
+        <div class="trust-user-actions"><button class="app-btn primary" id="rbSaveButton" type="button">Save Receipt Book</button><button class="app-btn" id="rbClearButton" type="button">New / Clear</button><button class="app-btn" id="rbRefreshButton" type="button">Refresh List</button></div>
+        <div id="rbMessage" class="app-message"></div><div id="rbList" class="trust-user-list"></div>
+      </div>
+      <div id="donationEntryContent">
       <form id="donationForm" class="trust-user-box">
         <input type="hidden" id="donationEditId">
         <div class="trust-user-grid donation-form-grid">
@@ -1887,6 +1891,7 @@ body.cashbook-authenticated {
           </table>
         </div>
       </section>
+      </div><!-- /donationEntryContent -->
     </section>
 
     <section id="reportsPanel" class="app-panel">
@@ -2326,7 +2331,9 @@ body.cashbook-authenticated {
       document.getElementById("ledgerPanel").hidden = !admin;
       document.getElementById("voucherPanel").hidden = !admin;
       document.getElementById("donationPanel").hidden = false;
-      document.getElementById("receiptStockAdminBox").hidden = !admin;
+      document.getElementById("openReceiptStockMenu").hidden = !admin;
+      document.getElementById("receiptStockAdminBox").hidden = true;
+      document.getElementById("donationEntryContent").hidden = false;
       const excelButton = document.getElementById("reportExcelButton");
       if (excelButton) excelButton.hidden = !admin;
       document.getElementById("activeRoleLabel").textContent = admin ? "Admin" : "User (Donation Entry + Reports)";
@@ -2489,7 +2496,7 @@ body.cashbook-authenticated {
       if (result.selectedFinancialYear) {
         document.getElementById("activeYear").textContent = result.selectedFinancialYear;
       }
-      if (isAdmin()) { await refreshTrustUserList(); await refreshReceiptStock().catch(e=>receiptStockMsg(e.message,false)); }
+      if (isAdmin()) { await refreshTrustUserList(); }
       startCashBookSessionWatchers();
     }
     function normalizeFinancialYearInput(raw) {
@@ -2555,7 +2562,7 @@ body.cashbook-authenticated {
       if (dash && dash.ok) renderYearList(dash.cashBooks || []);
       // The selected FY has its own Spreadsheet. Reload its Receipt Book Stock
       // immediately so records from the previously selected FY are never left on screen.
-      if (isAdmin()) {
+      if (isAdmin() && !document.getElementById("receiptStockAdminBox").hidden) {
         clearReceiptStockForm();
         await refreshReceiptStock();
       }
@@ -2587,7 +2594,7 @@ document.querySelectorAll("[data-module]").forEach(button => {
     }
     if (button.dataset.module === "Donation Entry") {
       showAppPanel("donationPanel");
-      loadDonationScreen();
+      showDonationSubMenu("donation");
       return;
     }
 
@@ -2616,6 +2623,29 @@ document.addEventListener("keydown", function(event) {
     if (form && typeof form.requestSubmit === "function") form.requestSubmit();
     else document.getElementById("donationSaveButton").click();
   }
+});
+
+// Donation Entry sub-menu: Receipt Book Stock is Admin-only.
+function showDonationSubMenu(mode){
+  const stockMode=mode==="stock";
+  if(stockMode&&!isAdmin()){
+    showAppPanel("donationPanel");
+    document.getElementById("receiptStockAdminBox").hidden=true;
+    document.getElementById("donationEntryContent").hidden=false;
+    return;
+  }
+  document.getElementById("receiptStockAdminBox").hidden=!stockMode;
+  document.getElementById("donationEntryContent").hidden=stockMode;
+  document.getElementById("donationSubMenu").hidden=false;
+  if(stockMode) refreshReceiptStock().catch(e=>receiptStockMsg(e.message,false));
+  else loadDonationScreen().catch(e=>donationMsg(e.message,false));
+}
+document.getElementById("openReceiptStockMenu").addEventListener("click",()=>showDonationSubMenu("stock"));
+document.getElementById("openDonationEntryMenu").addEventListener("click",()=>showDonationSubMenu("donation"));
+document.getElementById("receiptStockBackButton").addEventListener("click",()=>{
+  document.getElementById("receiptStockAdminBox").hidden=true;
+  document.getElementById("donationEntryContent").hidden=true;
+  document.getElementById("donationSubMenu").hidden=false;
 });
 
 // Donation Entry: available to Admin and User; receipt stock maintenance is Admin-only.
@@ -2741,7 +2771,13 @@ async function refreshReceiptStock(){
       document.getElementById("rbCurrent").value=x.CurrentReceiptNo;
       document.getElementById("rbActive").checked=x.IsActive;
     });
-    row.append(label,b);host.appendChild(row);
+    const del=document.createElement("button");del.className="app-btn";del.type="button";del.textContent="Delete";del.style.color="#b42318";
+    del.addEventListener("click",async()=>{
+      if(!confirm("Receipt Book "+x.BookNo+" ಅನ್ನು Delete ಮಾಡಬೇಕೇ? ಈ ಪುಸ್ತಕದಲ್ಲಿ Donation ದಾಖಲೆಗಳಿದ್ದರೆ Delete ಆಗುವುದಿಲ್ಲ."))return;
+      try{const out=await apiWithSession("deleteReceiptBookStock",{bookId:x.BookID});if(!out.ok)throw new Error(out.message||"Delete ವಿಫಲವಾಗಿದೆ.");receiptStockMsg(out.message,true);clearReceiptStockForm();await refreshReceiptStock();}
+      catch(e){receiptStockMsg(e.message,false);}
+    });
+    row.append(label,b,del);host.appendChild(row);
   });
   if(!(r.items||[]).length)host.textContent=responseFY+"ಕ್ಕೆ Receipt Book ದಾಖಲೆಗಳಿಲ್ಲ.";
 }
