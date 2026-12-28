@@ -2696,7 +2696,6 @@ function exportDonationCollectionReport(){
 }
 document.getElementById("openDonationCollectionReport").addEventListener("click",()=>{
   document.getElementById("donationForm").hidden=true;
-  document.getElementById("donationListBox").hidden=true;
   document.getElementById("donationCollectionReportBox").hidden=false;
   const today=todayISODate(), activeFY=String(document.getElementById("activeYear")?.textContent||"").trim();
   const fyMatch=activeFY.match(/^(\d{4})-(\d{2,4})$/);
@@ -2711,7 +2710,6 @@ document.getElementById("openDonationCollectionReport").addEventListener("click"
 document.getElementById("closeDonationCollectionReport").addEventListener("click",()=>{
   document.getElementById("donationCollectionReportBox").hidden=true;
   document.getElementById("donationForm").hidden=false;
-  document.getElementById("donationListBox").hidden=false;
 });
 document.getElementById("runDonationCollectionReport").addEventListener("click",runDonationCollectionReport);
 document.getElementById("printDonationCollectionReport").addEventListener("click",()=>{
