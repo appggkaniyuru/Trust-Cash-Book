@@ -1315,6 +1315,62 @@ body.cashbook-authenticated {
 }
 
 </style>
+<style>
+
+/* Compact Donation submenus and collection summary cards */
+#donationPanel #donationSubMenu{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:9px !important;
+  margin:8px 0 11px !important;
+}
+#donationPanel #donationSubMenu .menu-card{
+  min-width:0 !important;
+  min-height:76px !important;
+  padding:10px 12px !important;
+  border-radius:9px !important;
+}
+#donationPanel #donationSubMenu .menu-card strong{
+  font-size:14px !important;
+  line-height:1.25 !important;
+  margin-bottom:4px !important;
+}
+#donationPanel #donationSubMenu .menu-card span{
+  font-size:11px !important;
+  line-height:1.3 !important;
+}
+#donationPanel #donationCollectionReportOutput > .trust-user-grid{
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:8px !important;
+  max-width:100% !important;
+  margin-top:10px !important;
+}
+#donationPanel #donationCollectionReportOutput > .trust-user-grid .trust-user-box{
+  min-width:0 !important;
+  margin:0 !important;
+  padding:9px 11px !important;
+  border-radius:8px !important;
+}
+#donationPanel #donationCollectionReportOutput > .trust-user-grid .trust-user-box strong{
+  font-size:12px !important;
+}
+#donationPanel #donationCollectionReportOutput > .trust-user-grid .trust-user-box h3{
+  font-size:16px !important;
+  line-height:1.25 !important;
+  overflow-wrap:anywhere !important;
+  margin:4px 0 0 !important;
+}
+@media(max-width:760px){
+  #donationPanel #donationSubMenu{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  #donationPanel #donationCollectionReportOutput > .trust-user-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+@media(max-width:480px){
+  #donationPanel #donationSubMenu{grid-template-columns:1fr !important;}
+  #donationPanel #donationCollectionReportOutput > .trust-user-grid{grid-template-columns:1fr 1fr !important;}
+}
+
+</style>
 </head>
 <body>
   <main class="login-card">
